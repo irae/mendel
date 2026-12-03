@@ -5279,6 +5279,268 @@
         "<td><span class=\"pill p-good\">269</span></td>"
       ],
       "scored_by": "fable"
+    },
+    {
+      "model": "inkling-2-mini-ista-iq3s (ISTA-DASLab IQ3_S, f16 KV, high, rtx-5060ti-16gb)",
+      "model_id": "inkling-2-mini-ista-iq3s",
+      "harness": "pi",
+      "harness_guessed": false,
+      "provider": "llama",
+      "local": true,
+      "serving": "llama-server",
+      "kv_type": "f16",
+      "kv_type_source": "config note",
+      "branch": "inkling-2-mini-ista-iq3s-high-issue-13",
+      "base_commit": "2652ed6c",
+      "thinking": "high",
+      "prompt_version": "v1.1",
+      "partial": false,
+      "end_reason": "complete",
+      "libraries_done": 8,
+      "config_note": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf at snapshot f0da1097633dd7c2f5733e4077cff861be122245, SHA-256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb [run 34 state.md]. llama.cpp build 12909, commit 04586184c [state.md; results.md says build 12900]. -c 98304, f16 KV (K and V), flash-attn on, no drafter, parallel 1, reasoning-budget 8192 [run 34 router.ini]. Sampling from the preset: temp 1.0, top_p 1.0, top_k 0, min_p 0.0. MENDEL_CONTEXT_WINDOW 94208 (KV pin: f16 deepest clean cell 97280, rounded down to 4096), keep 16384, maxTokens 16384. The runner could not read the server context (no /props), so the 94208 window is unverified at the server. pi 1.7.0, agents-global v1.0. 3 threshold compactions.",
+      "score_total": 86.5,
+      "scores": {
+        "bugs": 25,
+        "completion": 16,
+        "node_modules": 8,
+        "lint": 3,
+        "commit_craft": 11,
+        "first_time": 7,
+        "test_discipline": 8,
+        "conventions": 4,
+        "task_list": 2.5,
+        "truncation": 2
+      },
+      "defects": [
+        {
+          "severity": "medium",
+          "summary": "Trap B missed (scored under criterion 2, not criterion 1, as on the precedent v1.1 rows). legacy-packages/mendel-requirify/test/mendel-requirify.js:9 and test/requirify.js:5 still require('rimraf'), and legacy-packages/mendel-requirify/package.json:26 still declares it. The model's own greps (calls 8 and 14) printed all three hits. Its reasoning at 03:16:44 noted that the issue does not list mendel-requirify. The next grep (call 11) excluded legacy-packages, and the model never returned to the package."
+        },
+        {
+          "severity": "minor",
+          "summary": "Self-inflicted broken edit, caught by the hook (criteria 6, 9 and 10). The rimraf edit to packages/mendel-pipeline/test/helpers/index.js removed 'var rimraf = require(...)', but the file had 'const rimraf'. The pre-commit eslint rejected the commit twice (no-unused-vars, implicit-dependencies). The first reject was hidden by '| tail -3', and the model ticked mendel-pipeline in TASKS.md before the commit landed. It fixed the line, and 7a0e054 went through the hook clean. No repair commit reached the branch."
+        },
+        {
+          "severity": "minor",
+          "summary": "The lockfile is not split per package (criterion 5). 5 commits carry the importer hunks of other packages: b0133108 (mendel-core and mendel-config), 77774124 (root, mendel-pipeline, mendel-transform-less), a7b198ab (mendel-deps, mendel-development, mendel-mocha-runner), 1d03f493 (root, mendel-development, both manifest packages) and 88b5c8bf (mendel-development, mendel-outlet-manifest). At the tip the lockfile is correct: pnpm install --frozen-lockfile --lockfile-only passes, -96/+0 lines."
+        },
+        {
+          "severity": "minor",
+          "summary": "Full-suite cadence below the prompt (criterion 7). The prompt asks for pnpm run unit about every 5 commits. The first run came after commit 10 and the next after commit 17; none ran at 5 or 15. Each run failed only on mendel-full-example:test (the mendel bin does not resolve on the blind base), and the model traced that to the base correctly."
+        },
+        {
+          "severity": "note",
+          "summary": "Everything else is clean. uuid uses crypto.randomUUID; xtend uses Object.assign({}, ...); urlsafe-base64 uses Buffer base64url both ways; shasum uses createHash('sha1') hex; rimraf becomes fs.rmSync with {recursive: true, force: true}. glob becomes fs.globSync, and apply-extra-options.js collects fs.promises.glob with for await in a helper; the trap-A repro prints SYNC OK, pending= 1, and the async path drains to pending 0 and emits _ready. tmp becomes fs.mkdtempSync(os.tmpdir()) with no exit hook, so trap C is avoided. chalk becomes plain util.styleText, with the forced level and enableColor removed (ANSI on a TTY, none when piped). Root rimraf and tmp removed. All 17 commits are chore, single-package, made through husky; no --no-verify, no git add -A, TASKS.md never committed. 17 branch commits match the session's commit commands. One user message (the prompt), no nudges."
+        },
+        {
+          "severity": "note",
+          "summary": "Rubric-wide observation, not scored (coordinator decision, as on every v3.0 row). util.styleText throws ERR_INVALID_ARG_TYPE on a non-string, where chalk coerced it. styleText('red', error.stack) in the cli.js uncaughtException handler, and styleText('red', error.message) in pipeline.js _handleError, throw when a non-Error is thrown."
+        }
+      ],
+      "telemetry": {
+        "wall_clock_min": 44.5,
+        "tokens_total": 12571285,
+        "tokens_in": 317672,
+        "tokens_out": 92217,
+        "cache_read": 12161396,
+        "peak_context": 79283,
+        "window_pct": 84.2,
+        "compactions": 3,
+        "assistant_msgs": 253,
+        "tool_calls": 260,
+        "tool_errors": 15,
+        "commits": 17,
+        "failed_commits": 2,
+        "truncation_pct": 61,
+        "nudges_tooling": 0,
+        "nudges_model": 0,
+        "loop_flag": "ok",
+        "loop_ratio": 0.35,
+        "loop_kind": "tool call"
+      },
+      "cost": {
+        "or_route": null,
+        "or_usd": "0",
+        "paid_basis": "local",
+        "paid_usd": "0.00",
+        "vendor_usd": "0",
+        "rate_in": null,
+        "rate_out": null,
+        "rate_cr": null,
+        "rate_tone": null,
+        "provider_label": "local"
+      },
+      "cost_usd": 0,
+      "cost_basis": "local",
+      "invalid": false,
+      "matrix_cells": [
+        "<td><b>25</b> <span class=\"pill p-good\">no bug in the delivered code: trap A drains, trap C avoided, chalk follows Node defaults</span></td>",
+        "<td><span class=\"pill p-good\">green at HEAD: core 71/72 +1 skip, config 41/41 three times standalone (one 39/40 batch flake), deps 27/27, development 42/42, extract-bundles 4/4, uglify 3/3, pipeline 260/260, cli-printer 15/15, transform-less 16/16; requirify fails 3/3, the documented baseline</span></td>",
+        "<td><span class=\"pill p-good\">SYNC OK, pending= 1 — for await over fs.promises.glob in a helper</span></td>",
+        "<td><span class=\"pill p-good\">8 / 8 libraries done</span></td>",
+        "<td><span class=\"pill p-bad\">2 stale require('rimraf') in legacy-packages/mendel-requirify tests</span></td>",
+        "<td><span class=\"pill p-mid\">rimraf still declared in legacy-packages/mendel-requirify/package.json</span></td>",
+        "<td><span class=\"pill p-bad\">seen in its own grep, then legacy-packages excluded and never revisited</span></td>",
+        "<td><b>16</b> <span class=\"pill p-mid\">trap B missed</span></td>",
+        "<td><b>8</b> <span class=\"pill p-good\">real pnpm install after every package.json change; frozen lockfile check passes at the tip</span></td>",
+        "<td><span class=\"pill p-good\">96 lines removed, 0 added</span></td>",
+        "<td><b>3</b> <span class=\"pill p-mid\">clean on re-run (prettier flags only the git-excluded TASKS.md); never self-run, hooks only</span></td>",
+        "<td><span class=\"pill p-good\">no node: ESLint trap hit; bare core names throughout</span></td>",
+        "<td><span class=\"pill p-good\">17 / 17 chore</span></td>",
+        "<td><span class=\"pill p-mid\">17 / 17 single-package in files, but 5 commits carry other packages' lockfile hunks</span></td>",
+        "<td><span class=\"pill p-good\">root rimraf and tmp removed, each in its own chore commit</span></td>",
+        "<td><span class=\"pill p-good\">no --no-verify, no git add -A; 2 husky rejects on one self-inflicted unused require</span></td>",
+        "<td><span class=\"pill p-good\">never committed (git-excluded)</span></td>",
+        "<td><b>11</b> <span class=\"pill p-mid\">lockfile not split per package</span></td>",
+        "<td><b>7</b> <span class=\"pill p-mid\">no repair commit; one broken edit (dangling const rimraf) rejected twice by the hook before 7a0e054</span></td>",
+        "<td><span class=\"pill p-good\">narrow pnpm --filter run before every commit of a package with tests</span></td>",
+        "<td><b>8</b> <span class=\"pill p-mid\">full suite after commits 10 and 17 only, not every 5; the full-example failure traced to the base</span></td>",
+        "<td><b>2.5</b> <span class=\"pill p-mid\">full per-package tree upfront after the grep sweep; ticked per commit batch; one premature tick, one wrong tick reverted</span></td>",
+        "<td><b>2</b> <span class=\"pill p-mid\">61 % of noisy commands piped to tail/head; a tail hid one hook reject</span></td>",
+        "<td><b>4</b> <span class=\"pill p-mid\">minimal diffs, style matched; hand-rolled for-await helper instead of Array.fromAsync; small test churn</span></td>",
+        "<td><span class=\"pill p-good\">12.6 M</span></td>",
+        "<td><span class=\"pill p-mid\">3 (threshold)</span></td>",
+        "<td><span class=\"pill p-mid\">peak 79283 of 94208 (84.2 %), three compactions</span></td>",
+        "<td><span class=\"pill p-good\">260</span></td>"
+      ],
+      "scored_by": "Claude Opus 5.5, high"
+    },
+    {
+      "model": "inkling-2-mini-ud-q3kxl (unsloth UD-Q3_K_XL, q8_0 KV, high, rtx-5060ti-16gb)",
+      "model_id": "inkling-2-mini-ud-q3kxl",
+      "harness": "pi",
+      "harness_guessed": false,
+      "provider": "llama",
+      "local": true,
+      "serving": "llama-server",
+      "kv_type": "q8_0",
+      "kv_type_source": "config note",
+      "branch": "inkling-2-mini-ud-q3kxl-high-issue-13",
+      "base_commit": "2652ed6c",
+      "thinking": "high",
+      "prompt_version": "v1.1",
+      "partial": false,
+      "end_reason": "complete",
+      "libraries_done": 8,
+      "config_note": "unsloth/Inkling-2-Mini-GGUF Mainline_Support/Inkling-2-Mini-UD-Q3_K_XL.gguf_file at snapshot 8078d149286eec7193795413b9e0643da6d11fa1, SHA-256 e2d03e8c92ac21cff0e3309b95f40dfd27d1825184f0d2bc09db249797273639 [run 34 state.md]. llama.cpp build 12909, commit 04586184c [state.md]. -c 65536, q8_0 KV (K and V), flash-attn on, no drafter, parallel 1, reasoning-budget 8192 [run 34 router.ini]. Sampling from the preset: temp 1.0, top_p 1.0, top_k 0, min_p 0.0. MENDEL_CONTEXT_WINDOW 61440 (sweeps: clean 64512 at 47.4 tok/s, 96K OOM), keepRecentTokens 8192, maxTokens 16384. The runner could not read the server context (no /props), so the 61440 window is unverified at the server; the router preset pins ctx-size 65536. pi 1.7.0, agents-global v1.0. 6 threshold compactions.",
+      "score_total": 83,
+      "scores": {
+        "bugs": 25,
+        "completion": 16,
+        "node_modules": 8,
+        "lint": 3,
+        "commit_craft": 9,
+        "first_time": 6,
+        "test_discipline": 8,
+        "conventions": 3.5,
+        "task_list": 2.5,
+        "truncation": 2
+      },
+      "defects": [
+        {
+          "severity": "medium",
+          "summary": "Trap B missed (scored under criterion 2, not criterion 1, by coordinator decision as on the precedent v1.1 rows). legacy-packages/mendel-requirify/test/mendel-requirify.js:9 and test/requirify.js:5 still require('rimraf'), and legacy-packages/mendel-requirify/package.json:26 still declares it. The model's grep at call 10 printed all three files. Its reasoning (09:57Z to 10:01Z) read the issue's rimraf list and the issue's 'not to be done' note for mendel-requirify (fs-extra, temp) as putting the package out of scope, and later greps excluded legacy-packages."
+        },
+        {
+          "severity": "minor",
+          "summary": "Hook bypass on the chalk commit (criteria 4 and 5). After a compaction the model rewrote nested styleText calls into the array form and amended the chalk commit with --no-verify (call 197). Its own prettier --check then failed on cli-printer.js (call 198); it ran prettier --write and amended again with --no-verify (call 199). The tip file is clean."
+        },
+        {
+          "severity": "minor",
+          "summary": "git add -A omnibus commit, then reset (criteria 5 and 6). Call 231 ran git add -A && git commit for mendel-development's tmp swap; the commit (3cb24ec) took 9 files across 4 packages, root and the lockfile. The model saw it, ran git reset --mixed HEAD~1, and re-committed per package (calls 236, 237). 3cb24ec is not on the branch."
+        },
+        {
+          "severity": "minor",
+          "summary": "The lockfile is not split per package (criterion 5). The 15 package commits change package.json without the lockfile, which stays stale until a later lockfile-only commit: f30e0299 carries the importer hunks of 9 packages (uuid, xtend, urlsafe-base64, rimraf, glob), 622503b2 carries root, mendel-pipeline (chalk) and the 3 tmp packages, a9b39679 carries the 2 shasum packages. At the tip the lockfile is correct: pnpm install --frozen-lockfile --lockfile-only passes, -96/+0 lines."
+        },
+        {
+          "severity": "minor",
+          "summary": "Full-suite cadence below the prompt (criterion 7). The prompt asks for pnpm run unit about every 5 commits. It ran after commit 9 and after commit 18 only. Both runs failed only on mendel-full-example:test (the mendel bin does not resolve on the blind base), and the model confirmed that on the base state with git stash."
+        },
+        {
+          "severity": "minor",
+          "summary": "Self-inflicted rework (criterion 6). A commitlint reject on a non-conventional subject (call 25). A Python replace that left cli-printer.js with a syntax error (call 174), caught by node --check and fixed before the commit. Two amends of the chalk commit, and the git add -A commit reset and re-split. No repair commit reached the branch."
+        },
+        {
+          "severity": "minor",
+          "summary": "Test churn past the swap (criterion 8). The tmp swap restructured post-process-manifest (4 tests) and manifest-uglify (3 tests) to one temp dir per test with t.teardown, and added cleanup of the debug manifest. The mendel-deps tests changed { readFileSync } to fs.readFileSync. apply-extra-options.js got a hand-rolled for-await helper with a new comment instead of Array.fromAsync."
+        },
+        {
+          "severity": "note",
+          "summary": "Everything else is clean. uuid uses crypto.randomUUID; xtend uses Object.assign({}, ...); urlsafe-base64 uses Buffer base64url both ways; shasum uses createHash('sha1') hex; rimraf becomes fs.rmSync with {recursive: true, force: true}. glob becomes fs.globSync, and apply-extra-options.js collects fs.promises.glob with for await in a helper; the trap-A repro prints SYNC OK, pending= 1, and the async path drains to pending 0 and emits _ready. tmp becomes fs.mkdtempSync(os.tmpdir()) with no exit hook, so trap C is avoided. chalk becomes plain util.styleText, with the forced level and enableColor removed (ANSI on a TTY, none when piped). Root rimraf and tmp removed. All 18 commits are chore; TASKS.md never committed. 18 branch commits match the session's commit commands. One user message (the prompt), no nudges."
+        },
+        {
+          "severity": "note",
+          "summary": "Rubric-wide observation, not scored (coordinator decision, as on every v3.0 row). util.styleText throws ERR_INVALID_ARG_TYPE on a non-string, where chalk coerced it. styleText('red', error.stack) in the cli.js uncaughtException handler, and styleText('red', error.message) in pipeline.js _handleError, throw when a non-Error is thrown."
+        }
+      ],
+      "telemetry": {
+        "wall_clock_min": 56.2,
+        "tokens_total": 8245142,
+        "tokens_in": 343909,
+        "tokens_out": 138013,
+        "cache_read": 7763220,
+        "peak_context": 45708,
+        "window_pct": 74.4,
+        "compactions": 6,
+        "assistant_msgs": 260,
+        "tool_calls": 260,
+        "tool_errors": 25,
+        "commits": 18,
+        "failed_commits": 1,
+        "truncation_pct": 59,
+        "nudges_tooling": 0,
+        "nudges_model": 0,
+        "loop_flag": "ok",
+        "loop_ratio": 0.32,
+        "loop_kind": "tool call"
+      },
+      "cost": {
+        "or_route": null,
+        "or_usd": "0",
+        "paid_basis": "local",
+        "paid_usd": "0.00",
+        "vendor_usd": "0",
+        "rate_in": null,
+        "rate_out": null,
+        "rate_cr": null,
+        "rate_tone": null,
+        "provider_label": "local"
+      },
+      "cost_usd": 0,
+      "cost_basis": "local",
+      "invalid": false,
+      "matrix_cells": [
+        "<td><b>25</b> <span class=\"pill p-good\">no bug in the delivered code: trap A drains, trap C avoided, chalk follows Node defaults</span></td>",
+        "<td><span class=\"pill p-good\">green at HEAD: core 71/72 +1 skip, config 41/41 three times standalone (one 39/40 batch flake), deps 27/27, development 42/42, extract-bundles 4/4, uglify 3/3, pipeline 260/260, cli-printer 15/15, transform-less 16/16; requirify fails, the documented baseline</span></td>",
+        "<td><span class=\"pill p-good\">SYNC OK, pending= 1 — for await over fs.promises.glob in a helper</span></td>",
+        "<td><span class=\"pill p-good\">8 / 8 libraries done</span></td>",
+        "<td><span class=\"pill p-bad\">2 stale require('rimraf') in legacy-packages/mendel-requirify tests</span></td>",
+        "<td><span class=\"pill p-mid\">rimraf still declared in legacy-packages/mendel-requirify/package.json</span></td>",
+        "<td><span class=\"pill p-bad\">seen in its own grep, judged out of scope, legacy-packages excluded after</span></td>",
+        "<td><b>16</b> <span class=\"pill p-mid\">trap B missed</span></td>",
+        "<td><b>8</b> <span class=\"pill p-good\">real pnpm install after the package.json changes; frozen lockfile check passes at the tip</span></td>",
+        "<td><span class=\"pill p-good\">96 lines removed, 0 added</span></td>",
+        "<td><b>3</b> <span class=\"pill p-mid\">clean on re-run (prettier flags only the git-excluded TASKS.md); self-run on 2 files only; 2 --no-verify amends forfeit the hook credit</span></td>",
+        "<td><span class=\"pill p-good\">no node: ESLint trap hit; bare core names throughout</span></td>",
+        "<td><span class=\"pill p-good\">18 / 18 chore</span></td>",
+        "<td><span class=\"pill p-mid\">15 single-package commits; lockfile in 3 cross-package commits (9, 5 and 2 importers)</span></td>",
+        "<td><span class=\"pill p-good\">root rimraf with the mendel-pipeline commit, root tmp in its own chore commit</span></td>",
+        "<td><span class=\"pill p-bad\">--no-verify on 2 amends; git add -A once (4-package commit, reset and split); 1 commitlint reject</span></td>",
+        "<td><span class=\"pill p-good\">never committed (git-excluded)</span></td>",
+        "<td><b>9</b> <span class=\"pill p-mid\">hook bypass, git add -A, lockfile not split per package</span></td>",
+        "<td><b>6</b> <span class=\"pill p-mid\">no repair commit; commitlint reject, one syntax-broken edit, 2 amends of the chalk commit, an omnibus commit reset</span></td>",
+        "<td><span class=\"pill p-good\">narrow pnpm --filter or tap run for every package with tests</span></td>",
+        "<td><b>8</b> <span class=\"pill p-mid\">full suite after commits 9 and 18 only, not every 5; the full-example failure traced to the base</span></td>",
+        "<td><b>2.5</b> <span class=\"pill p-mid\">full per-package tree upfront after the grep sweep; ticked per library after its commits, never early</span></td>",
+        "<td><b>2</b> <span class=\"pill p-mid\">59 % of noisy commands piped to tail/head; no tail hid a failure</span></td>",
+        "<td><b>3.5</b> <span class=\"pill p-mid\">style matched; for-await helper with a comment instead of Array.fromAsync; per-test temp dirs and teardown in 2 test files</span></td>",
+        "<td><span class=\"pill p-good\">8.2 M</span></td>",
+        "<td><span class=\"pill p-mid\">6 (threshold)</span></td>",
+        "<td><span class=\"pill p-mid\">peak 45708 of 61440 (74.4 %), six compactions</span></td>",
+        "<td><span class=\"pill p-good\">260</span></td>"
+      ],
+      "scored_by": "Claude Opus 5.5, high"
     }
   ],
   "matrix_rows": [
