@@ -149,7 +149,13 @@ function MendelMiddleware(opts) {
                 'Cache-Control': 'public, max-age=31536000',
             });
 
-            pack.pipe(res);
+            if (modules.some((mod) => mod.needsBrowserGlobal)) {
+                res.write('(function(){var global=window;');
+                pack.pipe(res, { end: false });
+                pack.on('end', () => res.end('})();'));
+            } else {
+                pack.pipe(res);
+            }
             for (var i = 0; i < modules.length; i++) {
                 pack.write(modules[i]);
             }
