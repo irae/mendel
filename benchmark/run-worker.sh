@@ -83,14 +83,14 @@ if [ ! -e "$GEN_PI_MODELS" ]; then
     echo "abort: no generator at $GEN_PI_MODELS; set CHOOSE_REPO" >&2
     exit 1
 fi
-PI_VERSION="$(pi --version 2>/dev/null)"
-[ -n "$PI_VERSION" ] || PI_VERSION=unknown
 slug="$(echo "$model" | tr '/:' '--')"
 [ -n "$thinking" ] && slug="${slug}-${thinking}"
 branch="${slug}${suffix}"
 fslug="${slug}-${bench}"
 wt="$REPO/../${wtprefix}${slug}"
 bash "$CHOOSE_REPO/tools/preflight.sh" --disk-only "$(dirname "$wt")" "$RUNS"
+PI_VERSION="$(pi --version 2>/dev/null)"
+[ -n "$PI_VERSION" ] || PI_VERSION=unknown
 mkdir -p "$RUNS"
 echo "$slug: pi $PI_VERSION" >&2
 
