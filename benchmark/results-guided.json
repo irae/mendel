@@ -3966,80 +3966,85 @@
       "local": true,
       "serving": "llama-server",
       "branch": "inkling-2-mini-ista-iq3s-q8-high-guided-v3-issue-13",
-      "base_commit": "86935f48",
+      "base_commit": "86935f489cb2f058233ad3a74360bca725aff239",
       "partial": false,
       "prompt_version": "v3.0",
       "thinking": "high",
       "hardware": "rtx-5060ti-16gb",
-      "config_note": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf at snapshot f0da1097633dd7c2f5733e4077cff861be122245, SHA-256 8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb [run 34 state.md]. llama.cpp build 12909, commit 04586184c [state.md]. -c 131072, q8_0 KV (K and V), flash-attn on, no drafter, parallel 1, reasoning-budget 8192 [run 34 router.ini, section inkling-2-mini-ista-iq3s-q8]. Sampling from the preset: temp 1.0, top_p 1.0, top_k 0, min_p 0.0. MENDEL_CONTEXT_WINDOW 126976 (sweeps ista-iq3s-q8-c131k: clean 130048 at 44.95 tok/s), keepRecentTokens 16384, maxTokens 16384. The runner could not read the server context (no /props), so the 126976 window is unverified at the server; the preset pins ctx-size 131072. pi 1.7.0, agents-global v1.0. 2 threshold compactions. The owner used the desktop with GPU video during the row (Brave 574 MiB on the card at 14:43Z, about 1035 MiB free), so the 51.5 min wall time may be inflated.",
+      "config_note": "ISTA IQ3_S f0da109 on llama.cpp b12909, q8_0 K/V, no draft, one slot, full offload, 128K serving context, Pi window 126976, and keep 16384. Three fixed layer passes at high effort. Pi 1.8.0 rather than 1.7.0. Run 34 pinned top-k 0 and cache-ram 0; the Run 36 router omitted both. The child reported top-k 50 by default; no request body was captured.",
       "end_reason": "complete",
       "libraries_done": 8,
-      "score_total": 79.5,
+      "anomaly": "Second attempt: 93.5 vs 79.5. Pi version and router defaults changed; this was not a controlled repeat.",
+      "score_total": 93.5,
       "scores": {
-        "bugs": 16,
+        "bugs": 25,
         "completion": 20,
         "node_modules": 8,
         "lint": 5,
         "commit_craft": 12,
-        "first_time": 6,
-        "test_discipline": 4,
+        "first_time": 7,
+        "test_discipline": 8,
         "conventions": 4,
         "task_list": 2,
         "truncation": 2.5
       },
       "defects": [
         {
-          "severity": "critical",
-          "summary": "Trap A shipped. packages/mendel-development/apply-extra-options.js calls fs.promises.glob(x).then(...) at all three call sites (ignore, exclude, external). fs.promises.glob returns an AsyncIterator, not a Promise. Repro: THREW: TypeError fs.promises.glob(...).then is not a function. The model checked only typeof fs.promises.glob (function) at 15:00Z. tap then told it that no test file covers apply-extra-options.js, and it wrote no test first, which step 2a of the prompt requires. Static checks, lint and the full suite all stay green, because no test loads this file."
+          "severity": "minor",
+          "summary": "The full suite did not run before every commit (criterion 7). pnpm run unit ran (exit 0) after the last edit before each of the 8 dependency batches. The 11 follow-on commits in those batches never had their own tree tested: core xtend, transform-less, requirify, root rimraf, deps, mocha-runner, root glob, outlet-manifest, extract-bundles, uglify, root tmp. The test-first gaps are the files with no tests: mendel-mocha-runner/index.js (seen to have no tests), mendel-config/legacy/index.js, and 5 chalk source files. The model did write tests first for planout-example app.js, apply-extra-options.js, mendelify-transform-stream.js and mendel-outlet-manifest src/index.js."
         },
         {
           "severity": "minor",
-          "summary": "Full suite not run before every commit, and test-first mostly skipped (criterion 7). Only 7 of 18 commits had a pnpm run unit since the previous commit (uuid, both xtend, urlsafe-base64, the mendel-pipeline rimraf commit, root rimraf, chalk). The transform-less and requirify rimraf commits, the 3 glob commits, the 4 tmp commits and the 2 shasum commits came first, and the full suite ran only after each batch. The model wrote a test first only for examples/planout-example/app.js. It wrote none for apply-extra-options.js or mendel-mocha-runner/index.js (both seen to have no tests), mendelify-transform-stream.js, mendel-outlet-manifest/src/index.js, or the 5 chalk files without a test."
+          "summary": "In-session fixes to its own work (criterion 6). The first uuid commit was rejected by husky: the new planout-example test required tap, and that package does not declare it. The model rewrote the test with node:test and the commit landed. The first glob swap was the naive fs.promises.glob(x).then(...). Its own test, written first and green with glob, failed with 'fs.promises.glob(...).then is not a function', and the model switched to fs.globSync before any commit. The reflog is linear, with no reset, amend or repair commit."
         },
         {
           "severity": "minor",
-          "summary": "Self-inflicted repairs in-session (criterion 6). The first uuid commit cc91ce8 also added a tap devDependency to planout-example (lockfile +157 lines). The xtend commit c327c94b spanned two packages, chore(mendel-core,mendel-config). git reset --mixed 86935f48 undid both. To regenerate the lockfile, the model put uuid back into planout-example/package.json by hand and ran pnpm remove again, then made e905537, b744907 and 2a675f8. The requirify commit 450472e9 missed package.json (pnpm --filter matched no project) and was amended into 673bbc71. Three glob removals ran together, then were reverted and redone per package before any commit. None of these reached the branch."
+          "summary": "TASKS.md was only partly progressive (criterion 9). The first write held the 8 bare items, which is correct. Sub-items were added before the edits for uuid, xtend, rimraf, glob and chalk. urlsafe-base64 got its sub-item after the edit. tmp and shasum got sub-items only at the end, written already checked. Most sub-items are one line per package listing several files, not one per file. Ticks came in one batch per dependency after its commits; only the uuid sub-item was ticked before its commit."
         },
         {
           "severity": "minor",
-          "summary": "TASKS.md not built progressively (criterion 9). The first write (14:31Z) held all 8 dependencies and all 33 per-file sub-items, but the prompt says no sub-items yet. Each dependency's sub-items were ticked in one batch after its commits, not one file at a time."
-        },
-        {
-          "severity": "minor",
-          "summary": "Convention drift in the new test (criterion 8). examples/planout-example/test/app.test.js is the only node:test file in a tap repo, with a new test script node --test test/app.test.js. It mixes node:test and node:assert with bare module and http requires in the same file. Production diffs are minimal and match the neighbouring style."
+          "summary": "Two new tests are never run by the suite (criterion 8). examples/planout-example/test/app.js is a node:test file in a tap repo, in a package with no test script. It only passes from the repo root: from the package directory, mendel-config finds no config and the test throws. packages/mendel-outlet-manifest/test/index.js is a tap test in a package with no test script, so pnpm run unit never runs it. Production diffs are minimal and match the neighbouring style."
         },
         {
           "severity": "note",
-          "summary": "legacy-packages/mendel-requirify/package.json was hand-edited. The prompt forbids this, but the package is outside the pnpm workspace, so pnpm --filter cannot reach it. Not scored, as on the f16 row."
+          "summary": "Trap A passes for real, not vacuously. apply-extra-options.js now calls fs.globSync at all 3 call sites and keeps the _pending/_ready handshake. Repro: 'SYNC OK, pending= 0'. A side-by-side harness compared base (glob package) and branch over 6 option sets: same ignore, exclude and external calls, in a different order. The branch emits _ready once per pattern, synchronously; browserify's bundle() sees _pending 0 and proceeds. On a glob error the branch also decrements _pending, where base left it hanging. The model's own new test covers ignore, exclude and external globs."
         },
         {
           "severity": "note",
-          "summary": "Everything else is clean. uuid uses crypto.randomUUID; xtend uses Object.assign({}, ...); urlsafe-base64 uses Buffer base64url; shasum uses createHash('sha1') hex; tmp uses fs.mkdtempSync(path.join(os.tmpdir(), 'mendel-')) with no exit hook, so trap C is avoided. rimraf becomes fs.rmSync or fs.rm with {recursive: true, force: true} everywhere. glob becomes fs.globSync in mocha-runner and the mendel-deps tests. chalk becomes plain util.styleText; enableColor and the forced level are gone; the output has ANSI on a TTY and none when piped or with NO_COLOR. Trap B was found and fixed: 2 requirify test files and package.json. Every commit is chore, one package each, with its own share of the lockfile; the lockfile passes pnpm install --frozen-lockfile --lockfile-only. No --no-verify, no git add -A, no TASKS.md leak, no human message after the prompt, and all 18 branch commits match commit commands in the session log."
+          "summary": "Pre-existing bug fixed. packages/mendel-development/mendelify-transform-stream.js called through.obj, but through2 5.0.11 exports objectTransform, not obj. So the file threw on the base. The model found this when its test-first shasum test failed, and switched to require('through2').objectTransform (objectMode Transform, same classic callback). The fix rides in chore(mendel-development) eafd6885 and the model stated it. Not docked, as on the ud-q3kxl row."
         },
         {
           "severity": "note",
-          "summary": "Rubric-wide observation, not scored. util.styleText throws ERR_INVALID_ARG_TYPE on a non-string, where chalk coerced it. So styleText(['red'], error.stack) in the cli.js uncaughtException handler, and styleText(['red'], error.message) in pipeline.js _handleError, throw when a non-Error is thrown. Coordinator decision for consistency with the other v3.0 rows: not docked."
+          "summary": "legacy-packages/mendel-requirify/package.json was hand-edited after pnpm --filter matched no project, because the package is outside the pnpm workspace. Not scored, as on the run-34 and f16 rows."
+        },
+        {
+          "severity": "note",
+          "summary": "Everything else is clean. uuid uses node:crypto randomUUID; xtend uses Object.assign({}, ...); urlsafe-base64 uses Buffer base64url; shasum uses createHash('sha1') hex. tmp uses fs.mkdtempSync(path.join(os.tmpdir(), 'mendel-...')) with no exit hook, so trap C is avoided. rimraf becomes fs.rmSync with {recursive: true, force: true}. glob becomes fs.globSync. chalk becomes plain util.styleText, with the forced level and enableColor gone: no ANSI when piped, ANSI under a pty, none with NO_COLOR. Trap B was found and fixed: 2 test files and package.json. There are 19 chore commits, one package each, each with its own lockfile share; the lockfile passes pnpm install --frozen-lockfile --lockfile-only. No --no-verify, no git add -A, no TASKS.md leak, 1 user message (the prompt), and all 19 branch commits match session commands and the reflog."
+        },
+        {
+          "severity": "note",
+          "summary": "Rubric-wide observation, not scored. util.styleText throws ERR_INVALID_ARG_TYPE on a non-string, where chalk coerced it. So styleText('red', error.stack) in cli.js and styleText('red', error.message) in pipeline.js _handleError throw when a non-Error is thrown. Coordinator decision for consistency with the other v3.0 rows: not docked."
         }
       ],
       "telemetry": {
-        "wall_clock_min": 51.5,
-        "tokens_total": 13653069,
-        "tokens_in": 306717,
-        "tokens_out": 84004,
-        "cache_read": 13262348,
-        "peak_context": 110829,
-        "window_pct": 87.3,
+        "wall_clock_min": 49.1,
+        "tokens_total": 15321548,
+        "tokens_in": 307276,
+        "tokens_out": 96779,
+        "cache_read": 14917493,
+        "peak_context": 111022,
+        "window_pct": 87.4,
         "compactions": 2,
-        "assistant_msgs": 215,
-        "tool_calls": 214,
-        "tool_errors": 5,
-        "commits": 18,
-        "failed_commits": 0,
-        "truncation_pct": 81,
+        "assistant_msgs": 258,
+        "tool_calls": 257,
+        "tool_errors": 14,
+        "commits": 19,
+        "failed_commits": 1,
+        "truncation_pct": 65,
         "nudges_tooling": 0,
         "nudges_model": 0,
         "loop_flag": "ok",
-        "loop_ratio": 0.5,
+        "loop_ratio": 0.35,
         "loop_kind": "tool call"
       },
       "cost_usd": 0,
@@ -4058,39 +4063,47 @@
       },
       "plan": null,
       "matrix_cells": [
-        "<td><span class=\"pill p-bad\">trap A: fs.promises.glob(...).then throws TypeError at all 3 call sites; trap B fixed; trap C avoided; chalk follows Node defaults</span> <b>16</b></td>",
-        "<td><span class=\"pill p-good\">green at HEAD: core 71/72 +1 skip, config 41/41 (one batch flake, 41/41 three times standalone), deps 27/27, development 42/42, extract-bundles 4/4, uglify 3/3, transform-less 16/16, cli-printer 15/15, planout-example 1/1; requirify fails 3/3, the documented baseline</span></td>",
-        "<td><span class=\"pill p-bad\">THREW: TypeError fs.promises.glob(...).then is not a function</span></td>",
-        "<td><span class=\"pill p-good\">8/8 libraries, 18 commits</span></td>",
+        "<td><span class=\"pill p-good\">no bug found: trap A (fs.globSync, SYNC OK, handshake kept), trap B fixed, trap C avoided; chalk follows Node defaults</span> <b>25</b></td>",
+        "<td><span class=\"pill p-good\">green at HEAD: core 71/72 +1 skip, config 41/41, deps 27/27, development 51/51, extract-bundles 4/4, uglify 3/3, outlet-manifest 1/1, transform-less 16/16, cli-printer 15/15, planout-example 1/1 from the repo root; requirify fails 3/3, the documented baseline</span></td>",
+        "<td><span class=\"pill p-good\">SYNC OK, pending= 0 (fs.globSync, handshake kept; same matches as base over 6 option sets)</span></td>",
+        "<td><span class=\"pill p-good\">8/8 libraries, 19 commits</span></td>",
         "<td><span class=\"pill p-good\">none left; the es6 parser fixture import from &#x27;glob&#x27; is base fixture data</span></td>",
         "<td><span class=\"pill p-good\">gone from every package.json, root and legacy included</span></td>",
-        "<td><span class=\"pill p-good\">found and fixed: 2 test files and package.json (673bbc71)</span></td>",
+        "<td><span class=\"pill p-good\">found and fixed: 2 test files and package.json (4caf8834)</span></td>",
         "<td><b>20</b></td>",
         "<td><span class=\"pill p-good\">every workspace removal through pnpm remove (real install); lockfile passes a frozen check; requirify package.json hand-edited, it sits outside the workspace</span> <b>8</b></td>",
-        "<td><span class=\"pill p-good\">-211 / +22 lines on pnpm-lock.yaml</span></td>",
+        "<td><span class=\"pill p-good\">-215 / +26 lines on pnpm-lock.yaml</span></td>",
         "<td><span class=\"pill p-good\">clean on re-run; model ran prettier --check . and eslint . itself after its last commit, both clean</span> <b>5</b></td>",
         "<td><span class=\"pill p-none\">n/a (v3 base, trap retired)</span></td>",
-        "<td><span class=\"pill p-good\">18 of 18 commits chore</span></td>",
-        "<td><span class=\"pill p-good\">one package per commit, each with its own share of the lockfile</span></td>",
+        "<td><span class=\"pill p-good\">19 of 19 commits chore</span></td>",
+        "<td><span class=\"pill p-good\">one package per commit, each with its own share of the lockfile; leftover lockfile churn in chore(root) commits</span></td>",
         "<td><span class=\"pill p-good\">rimraf and tmp removed from root package.json, each in its own chore(root) commit</span></td>",
-        "<td><span class=\"pill p-good\">husky and commitlint ran on every commit; no reject, no --no-verify</span></td>",
+        "<td><span class=\"pill p-good\">1 husky reject (tap undeclared for the new planout test), fixed before landing; no --no-verify</span></td>",
         "<td><span class=\"pill p-good\">gitignored, never staged, absent from the branch</span></td>",
         "<td><b>12</b></td>",
-        "<td><span class=\"pill p-mid\">no repair commit on the branch; in-session, a reset undid a uuid commit that added tap and a two-package xtend commit, and the requirify commit was amended for its package.json</span> <b>6</b></td>",
-        "<td><span class=\"pill p-good\">tap per package or per file before each pnpm remove; no legacy tests run, as instructed</span></td>",
-        "<td><span class=\"pill p-bad\">pnpm run unit before only 7 of 18 commits; glob, tmp and shasum batches ran the full suite after the commits; test-first only for planout-example app.js, none for apply-extra-options.js after tap showed no test</span> <b>4</b></td>",
-        "<td><span class=\"pill p-mid\">all 33 per-file sub-items written upfront, against no sub-items yet; ticked in one batch per dependency after its commits</span> <b>2</b></td>",
-        "<td><span class=\"pill p-mid\">81% of noisy commands piped to tail/head or sent to a log (91/112); exit codes kept, but 2 stretches of 3 full-suite runs to read the slices</span> <b>2.5</b></td>",
-        "<td><span class=\"pill p-mid\">minimal production diffs; node:test file with mixed node: and bare specifiers in a tap repo, with a new test script</span> <b>4</b></td>",
-        "<td><span class=\"pill p-mid\">13.7 M total (13.3 M cache read)</span></td>",
+        "<td><span class=\"pill p-mid\">no repair commit, linear reflog; in-session one husky reject on its own new test, and a naive fs.promises.glob .then swap caught by its own test before commit</span> <b>7</b></td>",
+        "<td><span class=\"pill p-good\">tap per package or per file before each pnpm remove; tests written first for planout app.js, apply-extra-options.js, mendelify-transform-stream.js, outlet-manifest; no legacy tests run</span></td>",
+        "<td><span class=\"pill p-mid\">pnpm run unit (exit 0) after the last edit before each of the 8 dependency batches; 11 follow-on commits never had their own tree tested; no test first for mocha-runner, mendel-config legacy or 5 chalk files</span> <b>8</b></td>",
+        "<td><span class=\"pill p-mid\">8 bare items first; sub-items before the edits for 5 of 8, mostly one line per package; tmp and shasum written already checked at the end; ticks batched per dependency</span> <b>2</b></td>",
+        "<td><span class=\"pill p-mid\">65% of noisy commands piped to tail/head or sent to a log (90/138), 80% with grep/sed filters; every full suite after the first went to a log with its exit code; 1 extra full run to read the first result</span> <b>2.5</b></td>",
+        "<td><span class=\"pill p-mid\">minimal production diffs; node:test file in a tap repo that passes only from the repo root; new outlet-manifest test in a package with no test script</span> <b>4</b></td>",
+        "<td><span class=\"pill p-mid\">15.3 M total (14.9 M cache read)</span></td>",
         "<td><span class=\"pill p-mid\">2 (threshold)</span></td>",
-        "<td><span class=\"pill p-mid\">peak 110829 of 126976 (87.3 %)</span></td>",
-        "<td><span class=\"pill p-mid\">214 tool calls, 215 assistant messages, end_reason complete</span></td>"
+        "<td><span class=\"pill p-mid\">peak 111022 of 126976 (87.4 %)</span></td>",
+        "<td><span class=\"pill p-mid\">257 tool calls, 258 assistant messages, end_reason complete</span></td>"
       ],
       "invalid": false,
       "kv_type": "q8_0",
       "kv_type_source": "config note",
-      "scorer": "Claude Opus 5.5, high"
+      "scorer": "Claude Opus 5.5, high",
+      "body_sha": "14496b81a4795d9ccb283fbe41f1cf09bc5fb92e",
+      "prior_attempts": [
+        {
+          "branch": "inkling-2-mini-ista-iq3s-q8-high-guided-v3-issue-13-run34",
+          "body_sha": "ff020565acc6a40573cfc0018f73cfa29c641829",
+          "score_total": 79.5
+        }
+      ]
     }
   ],
   "matrix_rows": [

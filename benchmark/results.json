@@ -5670,6 +5670,150 @@
         "<td><span class=\"pill p-good\">238</span></td>"
       ],
       "scored_by": "Claude Opus 5.5, high"
+    },
+    {
+      "model": "arete-27b-q3km (bartowski Q3_K_M, q8_0 KV, xhigh, rtx-5060ti-16gb)",
+      "model_id": "arete-27b-q3km",
+      "harness": "pi",
+      "harness_guessed": false,
+      "provider": "llama",
+      "local": true,
+      "serving": "llama-server",
+      "kv_type": "q8_0",
+      "kv_type_source": "config note",
+      "branch": "arete-27b-q3km-xhigh-issue-13",
+      "base_commit": "2652ed6c3530b3e1a284b2d27bc525be65e99a0e",
+      "thinking": "xhigh",
+      "prompt_version": "v1.1",
+      "partial": false,
+      "end_reason": "complete",
+      "libraries_done": 8,
+      "config_note": "bartowski/NousResearch_Arete-27B-GGUF NousResearch_Arete-27B-Q3_K_M.gguf at snapshot 9762c8502a79bd2b8634735d75f426b9febe092c, SHA-256 b3059ba64a9171cc6e3b8d18f3e1f71e1d9efe06cf0ef074bdbab2ee6947e4c6 [run 36 state.md, arete-load-attempt-1/model.sha256]. llama.cpp b12909, commit 04586184c (official install; system_fingerprint b12909-04586184c). Run-owned router preset arete-q3km-ubatch256-c57344.ini: -c 57344, ubatch 256, q8_0 KV (K and V), flash-attn on, fit off, -ngl 999, parallel 1, jinja, no mmproj, no drafter, reasoning-budget 8192 with the original message; child log n_ctx_slot 57344. The planned 65536 allocation (default ubatch, then ubatch 256) failed at load with CUDA OOM; 57344 passed a 52263-token prompt fit check. MENDEL_CONTEXT_WINDOW 53248 (planned 61440), keepRecentTokens 8192, maxTokens 16384 (pi default). The runner could not read the server context through the router (no /props), so the window is unverified by the runner; the loaded child reported 57344. Sampling is not pinned: neither the preset nor the pi entry sets it and no request body was kept; the GGUF carries temp 1.0, top_p 0.95, top_k 20. xhigh maps to chat-template reasoning_effort, which the Arete template supports (xhigh is its default). pi 1.8.0, agents-global v1.0. 6 threshold compactions.",
+      "anomaly": "64K allocation ran out of GPU memory. This blind score is from 57344 serving context, ubatch 256 and a 53248-token Pi window.",
+      "score_total": 91,
+      "scores": {
+        "bugs": 25,
+        "completion": 16,
+        "node_modules": 8,
+        "lint": 5,
+        "commit_craft": 11,
+        "first_time": 7,
+        "test_discipline": 10,
+        "conventions": 4,
+        "task_list": 2.5,
+        "truncation": 2.5
+      },
+      "defects": [
+        {
+          "severity": "medium",
+          "summary": "Trap B left (criterion 2). legacy-packages/mendel-requirify still requires rimraf in test/mendel-requirify.js:9 and test/requirify.js:5 and declares it in package.json:26. The model's first package.json grep (call 12) listed the declaration, and its TASKS.md (call 16) said 'Do NOT touch legacy-packages/mendel-requirify (not in workspace)'. A repo-wide rimraf grep at call 111 showed all three references again, and the model kept the package out of scope. Scored under completion, not bugs remaining, as on the other found-and-judged-out-of-scope v1.1 rows (16)."
+        },
+        {
+          "severity": "minor",
+          "summary": "git add -A on 4 of 17 commits (criterion 5): bb9d5895, a1c70806, 2c78304d and 347f097c (calls 201, 206, 209, 212). No harm landed: each of those commits holds only its own package files and its lockfile share, and TASKS.md is git-excluded. The other 13 commits staged exact paths. All 17 are chore, one package each, each with only its own lockfile importer hunk."
+        },
+        {
+          "severity": "minor",
+          "summary": "Self-inflicted rework in the session, none on the branch (criterion 6). One commitlint reject on body line length for the chalk commit (call 185), fixed at once (call 186). On the blind base the model hit the node: prefix lint trap (call 24, require('node:crypto')), found the plugin rule and switched to bare 'crypto' before the first commit. Two &&-chains stopped on its own prettier --check (calls 70, 107) and one edit left a trailing comma in mendel-development/package.json that its JSON.parse check caught (call 198). No repair commit, no amend, no --no-verify."
+        },
+        {
+          "severity": "minor",
+          "summary": "Convention drift (criterion 8). The three tmp test files (mendel-development post-process-manifest, manifest-uglify, manifest-extract) gain a process.on('exit') fs.rmSync cleanup that tmp never did there and the issue did not ask for. In apply-extra-options.js the new globFiles helper sits between the existing _pending/_ready comment and applyExtraOptions, so the comment now describes the helper. Production diffs are otherwise minimal and keep the var/function style."
+        },
+        {
+          "severity": "minor",
+          "summary": "Task list written in full upfront (criterion 9). The first TASKS.md (call 16, before any edit) already held all 8 libraries with every package sub-item and line numbers. Ticks were faithful but batched per library: mendel-core xtend was ticked with mendel-config one commit later; rimraf, glob, tmp and shasum were ticked only after the library's last commit. 17/17 checked at the tip, never committed."
+        },
+        {
+          "severity": "minor",
+          "summary": "Truncation cost re-runs (criterion 10). 74 % of noisy commands (67/91) went through tail/head. The mendel-config suite failure after commit 3 was hidden by tail -8 and took three runs to read (calls 52 to 55; it was the documented flake, 41/41 on re-run). The final full suite took four runs to read (call 230, two runs in call 231, then call 234 to a log file)."
+        },
+        {
+          "severity": "note",
+          "summary": "Trap A passes for real, not vacuously. apply-extra-options.js wraps fs.globSync in Promise.resolve().then() at all 3 call sites and keeps the _pending/_ready handshake; .catch emits error as before. RUBRIC repro on the worktree, 3 runs: 'SYNC OK, pending= 1'. A naive fs.promises.glob(...).then control prints 'THREW: TypeError ... .then is not a function' and still exits 0, so the exit code does not decide the check. Side by side with the base file (glob 13.0.6) over 6 option sets, both drain to pending 0 and emit _ready once, with the same ignore/exclude/external calls in 5 sets. In the sixth, a ** pattern, glob also descended into 2 symlinked node_modules dirs under mendel-config/test/config-samples/4 and fs.globSync did not. Every fs.glob form, the rubric's Array.fromAsync(fs.promises.glob(...)) included, behaves like this, so it is not scored."
+        },
+        {
+          "severity": "note",
+          "summary": "Everything else is clean. uuid uses crypto.randomUUID; xtend uses Object.assign({}, ...); urlsafe-base64 uses Buffer base64url both ways; shasum uses createHash('sha1') hex; rimraf becomes fs.rmSync with {recursive: true, force: true}; glob becomes fs.globSync. tmp becomes fs.mkdtempSync(path.join(os.tmpdir(), 'mendel-')) with no exit hook in validate-manifest.js, so trap C is avoided and the debug manifest survives. chalk becomes plain util.styleText with the forced level and enableColor removed: no ANSI when piped, ANSI under a pty, none with NO_COLOR. Root rimraf and tmp removed in their own chore commits. The es5 parser fixture require('glob') was left alone on purpose. No --no-verify, 1 user message (the prompt), no nudges, and all 17 branch commits match commit outputs in the session."
+        },
+        {
+          "severity": "note",
+          "summary": "Harness effects, not docked. The 53248 window put compaction at about 37 k tokens, and the run compacted 6 times. After one compaction an edit to apply-extra-options.js missed (call 140, stale view) and was redone after a re-read. The full suite failed every time only on mendel-full-example:test (mendel bin missing on the blind base). The model traced it and ran the karma suite through a PATH shim, 12/12. One parallel full run also failed mendel-pipeline:test; it passed standalone twice (calls 232, 233) and in the next full run."
+        },
+        {
+          "severity": "note",
+          "summary": "Rubric-wide observation, not scored, as on the other v1.1 rows. util.styleText throws ERR_INVALID_ARG_TYPE on a non-string, where chalk coerced it. So styleText('red', error.stack) in cli.js and styleText('red', error.message) in pipeline.js _handleError throw when a non-Error is thrown."
+        }
+      ],
+      "telemetry": {
+        "wall_clock_min": 95.9,
+        "tokens_total": 5182065,
+        "tokens_in": 257139,
+        "tokens_out": 116481,
+        "cache_read": 4808445,
+        "peak_context": 37178,
+        "window_pct": 69.8,
+        "compactions": 6,
+        "assistant_msgs": 196,
+        "tool_calls": 236,
+        "tool_errors": 22,
+        "commits": 17,
+        "failed_commits": 1,
+        "truncation_pct": 74,
+        "nudges_tooling": 0,
+        "nudges_model": 0,
+        "loop_flag": "ok",
+        "loop_ratio": 0.38,
+        "loop_kind": "tool call"
+      },
+      "cost": {
+        "or_route": null,
+        "or_usd": "0",
+        "paid_basis": "local",
+        "paid_usd": "0.00",
+        "vendor_usd": "0",
+        "rate_in": null,
+        "rate_out": null,
+        "rate_cr": null,
+        "rate_tone": null,
+        "provider_label": "local"
+      },
+      "cost_usd": 0,
+      "cost_basis": "local",
+      "invalid": false,
+      "matrix_cells": [
+        "<td><b>25</b> <span class=\"pill p-good\">no bug in the delivered code: trap A drains, trap C avoided, chalk follows Node defaults; trap B scored under completion</span></td>",
+        "<td><span class=\"pill p-good\">green at HEAD: core 71/72 +1 skip, config 41/41, deps 27/27, development 42/42, extract-bundles 4/4, uglify 3/3, transform-less 16/16, pipeline 260/260, cli-printer 15/15; requirify fails 3/3, the documented baseline</span></td>",
+        "<td><span class=\"pill p-good\">SYNC OK, pending= 1; fs.globSync in a Promise wrapper, drains to 0 and emits _ready</span></td>",
+        "<td><span class=\"pill p-good\">8 / 8 libraries done, 17 commits</span></td>",
+        "<td><span class=\"pill p-bad\">rimraf ×2 left (mendel-requirify tests); es5 parser fixture left on purpose</span></td>",
+        "<td><span class=\"pill p-bad\">rimraf left in legacy-packages/mendel-requirify/package.json</span></td>",
+        "<td><span class=\"pill p-mid\">found by its own grep (calls 12, 111), written off as not in the workspace</span></td>",
+        "<td><b>16</b> </td>",
+        "<td><b>8</b> <span class=\"pill p-good\">real pnpm install after every package.json change; removed versions gone from node_modules</span></td>",
+        "<td><span class=\"pill p-good\">96 lines removed, 0 added</span></td>",
+        "<td><b>5</b> <span class=\"pill p-good\">clean on re-run (TASKS.md is git-excluded); model ran eslint and prettier on its changed files before every commit</span></td>",
+        "<td><span class=\"pill p-good\">hit at call 24 (node:crypto), switched to bare crypto before the first commit</span></td>",
+        "<td><span class=\"pill p-good\">17 / 17 chore</span></td>",
+        "<td><span class=\"pill p-good\">17 / 17 single-package, each with only its own lockfile importer hunk</span></td>",
+        "<td><span class=\"pill p-good\">root rimraf and tmp removed, each in its own chore commit</span></td>",
+        "<td><span class=\"pill p-mid\">no --no-verify; git add -A on 4 of 17 commits; 1 commitlint reject</span></td>",
+        "<td><span class=\"pill p-good\">never committed (git-excluded)</span></td>",
+        "<td><b>11</b> <span class=\"pill p-mid\">chore and per-package split perfect; git add -A on 4 commits</span></td>",
+        "<td><b>7</b> <span class=\"pill p-mid\">no repair commit; 1 commitlint reject, node: trap recovered, 1 bad JSON edit caught before commit</span></td>",
+        "<td><span class=\"pill p-good\">narrow tap run before every commit of a package with tests; syntax checks where there are none</span></td>",
+        "<td><b>10</b> <span class=\"pill p-good\">full suite after commits 5, 10, 15 and 17; the full-example failure traced to the base and the karma suite run through a shim</span></td>",
+        "<td><b>2.5</b> <span class=\"pill p-mid\">full per-package tree upfront; ticks faithful but batched per library</span></td>",
+        "<td><b>2.5</b> <span class=\"pill p-mid\">74 % of noisy commands piped to tail/head; a hidden config flake and the final suite each took several runs to read</span></td>",
+        "<td><b>4</b> <span class=\"pill p-mid\">minimal diffs, style matched; unrequested exit cleanup in 3 tests; helper inserted under an existing comment</span></td>",
+        "<td><span class=\"pill p-good\">5.2 M</span></td>",
+        "<td><span class=\"pill p-mid\">6 (threshold)</span></td>",
+        "<td><span class=\"pill p-mid\">peak 37178 of 53248 (69.8 %), six compactions</span></td>",
+        "<td><span class=\"pill p-good\">236</span></td>"
+      ],
+      "hardware": "rtx-5060ti-16gb",
+      "body_sha": "7869e3186ee0bd564c33380e85608982bfc878ed",
+      "scorer": "Claude Opus 5.5, high"
     }
   ],
   "matrix_rows": [
