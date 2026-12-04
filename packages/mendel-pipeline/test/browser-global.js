@@ -1,12 +1,11 @@
 const tap = require('tap');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 const vm = require('vm');
 const { createHash } = require('crypto');
 const { Writable } = require('stream');
 const MendelMiddleware = require('../../mendel-middleware');
-const { baseYaml, runBuild } = require('./helpers');
+const { baseYaml, runBuild, stageFixture } = require('./helpers');
 
 function fetchBundle(handle, url) {
     return new Promise((resolve, reject) => {
@@ -27,29 +26,9 @@ function fetchBundle(handle, url) {
 tap.test(
     'production vendor bundles provide a browser global without leaking it',
     async (t) => {
-        const root = fs.mkdtempSync(
-            path.join(os.tmpdir(), 'mendel-browser-global-')
-        );
-        t.teardown(() => fs.rmSync(root, { recursive: true, force: true }));
-        fs.mkdirSync(path.join(root, 'app'));
-        fs.mkdirSync(path.join(root, 'build'));
-        fs.mkdirSync(path.join(root, 'node_modules', 'selection'), {
-            recursive: true,
-        });
-        fs.writeFileSync(
-            path.join(root, 'node_modules/selection/package.json'),
-            JSON.stringify({ name: 'selection', main: 'index.js' })
-        );
-        fs.writeFileSync(
-            path.join(root, 'node_modules/selection/index.js'),
-            '"use strict"; module.exports = global.getSelection();'
-        );
-        fs.writeFileSync(
-            path.join(root, 'app/index.js'),
-            `window.result = require('selection');
-function readLocal(global) { return global.getSelection(); }
-window.localResult = readLocal({ getSelection: () => 'local' });
-window.globalType = typeof global;`
+        const root = stageFixture(
+            path.resolve(__dirname, './fixtures/node-modules-project'),
+            'browser-global'
         );
 
         const generator = path.resolve(
@@ -58,7 +37,7 @@ window.globalType = typeof global;`
         );
         const yaml =
             baseYaml({
-                entry: 'index.js',
+                entry: 'browser-global.js',
                 extraTop: `environment: production
 
 generators:
