@@ -596,39 +596,42 @@ This branch can go to a public remote. Before each commit:
 - No email addresses other than git authorship.
 - Session UUIDs and cost figures are allowed.
 
-## Cleanup
+## Worktree space and cleanup
 
-The mendel main worktree stays with the coordinator on `master`; benchmark
-coordination happens in the `../mendel-benchmark` worktree, and each run gets its
-own worker worktree. Worker worktrees must be siblings (`../mendel-<name>`) or live
-under `/tmp/`. Never nest them inside the repo — the filesystem watchers break.
-**No cleanup mid-run (2026-09-07). No script deletes run state at all
-(2026-09-09).** A worker worktree and its branch are removed only when the run
-ended on its own (an `end_reason` written by the runner) and its row is scored
-and committed, and only by a person. **A run's evidence under
-`~/.local/share/mendel-benchmark/` is never removed**: not by the worker, not at
-scoring, not at run close. It is small, it is the only place the serving and
-sampling of a run survive, and the worker used to wipe it, which cost us every
-sampling record we had. A run that
-something else ended — a memory kill, a server death, an operator stop, a power
-loss — keeps everything in place until the coordinator closes the row: the work in
-the tree is evidence, the branch may hold commits worth scoring as a partial, and a
-newer kit may resume the session (`run-pi-rpc.mjs` takes `--session`; the worker's
-resume mode is `../choose-a-local-llm/backlog/mendel-resume-interrupted-run.md`).
-Never delete a branch before its row is scored (run 11 block 5 lost an 8/8 attempt
-that way). A fresh attempt of the same config gets a new worktree with a suffix;
-never reuse an old worktree for a new attempt — gitignored artifacts stay behind in
-it. Test runs can leave mendel processes behind; kill them before you remove a
-worktree whose row is closed:
+Keep worker worktrees outside both the source repo and `/tmp`. Put them and the
+pinned pnpm store on a scratch volume with enough room. The stock worker creates
+siblings of `mendel-benchmark`, so place that checkout on the scratch volume if
+you need to move the worker directories. Keep run evidence outside scratch under
+`~/.local/share/mendel-benchmark/` or the run's declared evidence directory.
 
-```bash
-pkill -f "$(cd ../mendel-bench-<model> && pwd)"
-git worktree remove --force ../mendel-bench-<model>
-git worktree prune
-```
+Before **each** `pnpm install`, check the available bytes on the worktree, pnpm
+store, and evidence filesystems. Budget for a full install, test outputs, and the
+session. Leave at least 10 GiB free after the projected writes on each filesystem.
+If the budget or the reserve is uncertain, stop before creating another worktree.
+On `ENOSPC`, record the install log and stop the queue until space is verified.
 
-Keep the `<model>-issue-13` branch — it is the run's artifact. Push it to
-`origin` when the run is scored (`git push origin <branch>`), together with the
-run's session log in `runs/`, so anyone can inspect the raw data from any
-machine. Policy change 2026-08-31: run branches were kept local before; push
-them all.
+A person closes each worker worktree after the run, never during it:
+
+1. Confirm the worker and any test processes are stopped. Record the attempt ID,
+   agent's final commit SHA, and whether the attempt completed, was interrupted,
+   or failed before Pi started. Keep the task branch at the agent's final commit.
+2. Copy the ignored `TASKS.md` to `benchmark/runs/<attempt-id>/TASKS.md` on the
+   `benchmark` branch. Use different IDs for repeated attempts. Record the task
+   branch, final SHA, and source in the [archive index](runs/TASKS-ARCHIVE.md).
+   Check for private data before staging. Record a missing file as
+   missing; do not infer its contents. Compare a direct copy to its source before
+   removal. This is a cleanup snapshot, not an agent commit.
+3. Preserve the session, logs, config evidence, and any staged, unstaged, or
+   untracked work that cannot be rebuilt. Check the original Pi session path in
+   the worker metadata if the export is missing. Keep the worktree when the
+   original session and worktree state may still permit a resume. For a closed,
+   non-resumable attempt, verify the patch and untracked files are recoverable
+   outside the worktree before removing it. An install failure before Pi starts
+   has no agent session to resume; keep its log, not its partial dependency tree.
+4. Commit the archive on `benchmark` before removal. Reconcile scored results
+   against the final SHA so a reused branch name cannot misidentify an attempt.
+   Use `git worktree remove <path>` on the named worker checkout. Use `--force`
+   only once the remaining files are verified disposable or archived. Review
+   `git worktree prune --dry-run --verbose` before pruning stale registrations.
+   Keep the task branch and all archived evidence. A fresh attempt gets a new
+   branch and worktree suffix; never reuse an old worker checkout.

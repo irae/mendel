@@ -136,8 +136,11 @@ different scorers land on the same numbers:
 4. **Classify commit failures by cause.** A bash quoting error, a test-first
    `&&` chain that stopped, and a husky reject are three different things;
    only hook rejects and bypasses belong to the commit-hooks bucket.
-5. **Check TASKS.md at the branch tip**, not just in the log. A "removed the
-   file" commit can modify it instead of deleting it (qwen3.6 blind).
+5. **Check TASKS.md at the agent's final commit**, not just in the log. A
+   "removed the file" commit can modify it instead of deleting it. Use the
+   [cleanup snapshot](PLAN.md#worktree-space-and-cleanup) for the final ignored
+   file and the session for when entries were added or checked off. The snapshot
+   is evidence, not an agent commit or a task-branch leak.
 6. **Match commits against session events.** A branch commit with no command
    in any session log is a provenance gap; an in-session commit missing from
    the pushed branch is one too. Record both (Qwen3.8-low guided; gemma
