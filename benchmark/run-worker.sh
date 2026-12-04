@@ -233,6 +233,12 @@ run_loop_check
 node "$BENCH_DIR/probe-plan.mjs" "$plan_provider" --out "$RUNS/$fslug-plan-after.json" > /dev/null \
     || echo "warning: plan probe after the run failed; record the plan share by hand" >&2
 pkill -f "$wt" 2>/dev/null || true
+if [[ -f "$wt/TASKS.md" && ! -L "$wt/TASKS.md" ]]; then
+    snapshot="$RUNS/$fslug-TASKS.md"
+    if ! (umask 077; set -o noclobber; cat "$wt/TASKS.md" > "$snapshot"); then
+        echo "warning: could not save $snapshot; preserve TASKS.md from the worktree" >&2
+    fi
+fi
 # The model's uncommitted work is evidence too: the worktree is removed later.
 git -C "$wt" add --all --intent-to-add
 git -C "$wt" diff HEAD --binary > "$RUNS/$fslug-uncommitted.patch"

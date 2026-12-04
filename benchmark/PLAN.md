@@ -621,8 +621,10 @@ interrupted worktree stays only when its session and state may permit a resume:
    agent's final commit SHA, and whether the attempt completed, was interrupted,
    or failed before Pi started. Keep the task branch at the agent's final commit.
 2. Copy the ignored `TASKS.md` to `benchmark/runs/<attempt-id>/TASKS.md` on the
-   `benchmark` branch. Use different IDs for repeated attempts. Record the task
-   branch, final SHA, and source in the [archive index](runs/TASKS-ARCHIVE.md).
+   `benchmark` branch. At normal close the worker also saves `<slug>-TASKS.md`
+   beside its private run output. Use different IDs for repeated attempts.
+   Record the task branch, final SHA, and source in the
+   [archive index](runs/TASKS-ARCHIVE.md).
    Check for private data before staging. Record a missing file as
    missing; do not infer its contents. Compare a direct copy to its source before
    removal. This is a cleanup snapshot, not an agent commit.
