@@ -65,6 +65,15 @@ module.exports = class ManifestOutlet {
             sha: shasum(item.source),
         };
 
+        if (this.runtime === 'browser' && deps.global === 'global') {
+            data.needsBrowserGlobal = true;
+            // The middleware adds a wrapper, so the immutable bundle URL must change.
+            data.sha = shasum({
+                source: item.source,
+                needsBrowserGlobal: true,
+            });
+        }
+
         if (item.expose) data.expose = item.expose;
         if (item.entry) data.entry = item.entry;
         if (item.order) data.order = item.order;

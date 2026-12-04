@@ -32,7 +32,9 @@ function _depFinder(ast) {
             const { node } = nodePath;
             if (
                 node.object.type === 'Identifier' &&
-                GLOBAL_WHITELIST.indexOf(node.object.name) >= 0
+                GLOBAL_WHITELIST.indexOf(node.object.name) >= 0 &&
+                (node.object.name !== 'global' ||
+                    !nodePath.scope.getBinding('global'))
             ) {
                 globals[node.object.name] = true;
             }
