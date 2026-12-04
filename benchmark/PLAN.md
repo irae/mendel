@@ -604,13 +604,18 @@ siblings of `mendel-benchmark`, so place that checkout on the scratch volume if
 you need to move the worker directories. Keep run evidence outside scratch under
 `~/.local/share/mendel-benchmark/` or the run's declared evidence directory.
 
-Before **each** `pnpm install`, check the available bytes on the worktree, pnpm
-store, and evidence filesystems. Budget for a full install, test outputs, and the
-session. Leave at least 10 GiB free after the projected writes on each filesystem.
-If the budget or the reserve is uncertain, stop before creating another worktree.
-On `ENOSPC`, record the install log and stop the queue until space is verified.
+Before **each** run, download, or install, stop if any destination filesystem
+is over 95% used. The worker checks the worktree, pnpm store, and evidence paths
+before its frozen-lockfile install. Also budget for the full install, test output,
+and session. Leave at least 10 GiB free after the projected writes. On `ENOSPC`,
+record the install log and stop the queue until space is verified.
 
-A person closes each worker worktree after the run, never during it:
+Use the machine's existing language runtimes. The worker may install the locked
+project dependencies, not a language runtime or a package manager. If a required
+version is not available, ask the owner. Never provision tools in `scratchpad/`.
+
+Close and remove each finished worker worktree as part of the run's handoff. An
+interrupted worktree stays only when its session and state may permit a resume:
 
 1. Confirm the worker and any test processes are stopped. Record the attempt ID,
    agent's final commit SHA, and whether the attempt completed, was interrupted,

@@ -90,6 +90,7 @@ slug="$(echo "$model" | tr '/:' '--')"
 branch="${slug}${suffix}"
 fslug="${slug}-${bench}"
 wt="$REPO/../${wtprefix}${slug}"
+bash "$CHOOSE_REPO/tools/preflight.sh" --disk-only "$(dirname "$wt")" "$RUNS"
 mkdir -p "$RUNS"
 echo "$slug: pi $PI_VERSION" >&2
 
@@ -115,7 +116,14 @@ if [ -e "$wt" ]; then
     exit 1
 fi
 git -C "$REPO" worktree add -b "$branch" "$wt" "$BASE_COMMIT"
-(cd "$wt" && pnpm install > "$RUNS/$fslug-install.log" 2>&1)
+(
+    cd "$wt"
+    store="$(pnpm store path)"
+    [ -n "$store" ]
+    bash "$CHOOSE_REPO/tools/preflight.sh" --disk-only "$wt" "$store" "$RUNS"
+    pnpm install --frozen-lockfile
+    bash "$CHOOSE_REPO/tools/preflight.sh" --disk-only "$wt" "$store" "$RUNS"
+) > "$RUNS/$fslug-install.log" 2>&1
 echo "$slug: worktree ready at $wt, starting $harness" >&2
 
 # Plan accounting: probe the subscription windows before and after (see PLAN.md).
