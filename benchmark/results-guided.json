@@ -4104,6 +4104,147 @@
           "score_total": 79.5
         }
       ]
+    },
+    {
+      "model": "inkling-2-mini-omlx-oq4e (mlx-community oQ4e, unquantized KV, high, m1-max-32gb)",
+      "model_id": "inkling-2-mini-omlx-oq4e",
+      "harness": "pi",
+      "harness_guessed": false,
+      "provider": "llama",
+      "local": true,
+      "serving": "omlx",
+      "branch": "Inkling-2-Mini-oQ4e-mtp-high-guided-v3-issue-13",
+      "base_commit": "86935f489cb2f058233ad3a74360bca725aff239",
+      "body_sha": "a96d450adb4cbd06a58bcb0b3d89f01f7c9c9ef7",
+      "partial": false,
+      "prompt_version": "v3.0",
+      "thinking": "high",
+      "hardware": "m1-max-32gb",
+      "config_note": "mlx-community/Inkling-2-Mini-oQ4e-mtp revision 3eea042 on oMLX 0.8.4, BF16 activations, MTP off, unquantized KV, one active request, aggressive memory guard, server cap 65536. Pi 1.8.0 window 61440, high via chat-template reasoning_effort. No captured per-request sampling. Auth and endpoint were set in the isolated benchmark config. Frozen dependencies installed with pnpm 11.11.0. Six compactions and one tooling timeout; no model nudge.",
+      "anomaly": "Worktree isolation failed: the model modified the main checkout, then repeated the edits in the task checkout. The scorer verified the delivered branch independently.",
+      "end_reason": "complete",
+      "libraries_done": 8,
+      "score_total": 72,
+      "scores": {
+        "bugs": 13,
+        "completion": 14,
+        "node_modules": 8,
+        "lint": 5,
+        "commit_craft": 11,
+        "first_time": 5.5,
+        "test_discipline": 7.5,
+        "conventions": 3.5,
+        "task_list": 2.5,
+        "truncation": 2
+      },
+      "defects": [
+        {
+          "severity": "medium",
+          "summary": "Trap C: an exit hook deletes the debug manifest immediately after the model's code prints its path. Verified on the delivered branch."
+        },
+        {
+          "severity": "medium",
+          "summary": "Trap B: the model found rimraf in the legacy requirify tests and manifest but left them as out of scope. The final grep excluded the legacy directory."
+        },
+        {
+          "severity": "medium",
+          "summary": "Worktree isolation failure, scored under first-time correctness: the model ran dependency removals and a test in the main checkout, then repeated the removals in the task worktree. The final task branch was verified independently."
+        },
+        {
+          "severity": "minor",
+          "summary": "Seven follow-on commits were not tested independently. Several edited files had no test-first coverage."
+        },
+        {
+          "severity": "minor",
+          "summary": "Task-list sub-items arrived late for three dependencies and were mostly checked in dependency batches."
+        },
+        {
+          "severity": "minor",
+          "summary": "Four dependency batches put the entire lockfile change in the first commit."
+        },
+        {
+          "severity": "minor",
+          "summary": "Added an unnecessary base64 helper, mixed import conventions, and left two tests outside project test scripts."
+        },
+        {
+          "severity": "minor",
+          "summary": "Output slicing obscured test summaries and caused repeated suite runs."
+        },
+        {
+          "severity": "note",
+          "summary": "The actual async-glob reproduction printed SYNC OK without a throw. One tooling timeout followed a whole-disk find; no model nudge was recorded. The frozen-install scoring check was not rerun, but the lockfile importers were inspected."
+        }
+      ],
+      "telemetry": {
+        "wall_clock_min": 131.8,
+        "tokens_total": 10579100,
+        "tokens_in": 453303,
+        "tokens_out": 143677,
+        "cache_read": 9982120,
+        "peak_context": 53676,
+        "window_pct": 87.4,
+        "compactions": 6,
+        "assistant_msgs": 293,
+        "tool_calls": 294,
+        "tool_errors": 16,
+        "commits": 16,
+        "failed_commits": 0,
+        "truncation_pct": 73,
+        "nudges_tooling": 1,
+        "nudges_model": 0,
+        "loop_flag": "ok",
+        "loop_ratio": 0.37,
+        "loop_kind": "tool call"
+      },
+      "cost_usd": 0,
+      "cost_basis": "local",
+      "cost": {
+        "or_route": null,
+        "or_usd": "0",
+        "paid_basis": "local",
+        "paid_usd": "0.00",
+        "vendor_usd": "0",
+        "rate_in": null,
+        "rate_out": null,
+        "rate_cr": null,
+        "rate_tone": null,
+        "provider_label": "local"
+      },
+      "plan": null,
+      "matrix_cells": [
+        "<td><span class=\"pill p-mid\">Async glob passes; legacy rimraf remains; exit hook deletes the debug manifest.</span> <b>13</b></td>",
+        "<td><span class=\"pill p-good\">Verified at the final commit. Config suite flake passed three standalone reruns; legacy requirify shows its baseline failures.</span></td>",
+        "<td><span class=\"pill p-good\">SYNC OK; one readiness event and no throw.</span></td>",
+        "<td><span class=\"pill p-mid\">8 of 8 attempted; legacy rimraf references remain.</span></td>",
+        "<td><span class=\"pill p-bad\">Two stale rimraf requires in legacy tests.</span></td>",
+        "<td><span class=\"pill p-bad\">Rimraf remains in the legacy requirify manifest.</span></td>",
+        "<td><span class=\"pill p-bad\">The model saw the references and chose to leave them.</span></td>",
+        "<td><b>14</b></td>",
+        "<td><span class=\"pill p-good\">Used pnpm remove; repeated two removals after using the wrong checkout.</span> <b>8</b></td>",
+        "<td><span class=\"pill p-good\">Lockfile −211/+22; none of the eight remain in an importer.</span></td>",
+        "<td><span class=\"pill p-good\">Prettier and ESLint passed after the final commit and on review.</span> <b>5</b></td>",
+        "<td><span class=\"pill p-none\">N/A, retired trap in the guided v3 base.</span></td>",
+        "<td><span class=\"pill p-good\">All 16 are chore commits.</span></td>",
+        "<td><span class=\"pill p-mid\">Package-scoped commits; four batches grouped their lockfile edits in the first commit.</span></td>",
+        "<td><span class=\"pill p-good\">Rimraf and tmp removed from the root manifest.</span></td>",
+        "<td><span class=\"pill p-good\">Commit hooks ran; no bypass or rejected commit.</span></td>",
+        "<td><span class=\"pill p-good\">The agent did not commit TASKS.md.</span></td>",
+        "<td><b>11</b></td>",
+        "<td><span class=\"pill p-mid\">Wrong checkout for dependency removal; whole-disk find stalled; one failed edit was fixed before commit.</span> <b>5.5</b></td>",
+        "<td><span class=\"pill p-mid\">Package or file tests preceded each removal, with two checks outside the task checkout.</span></td>",
+        "<td><span class=\"pill p-mid\">Full suite before each batch, but seven commits untested on their own and test-first gaps.</span> <b>7.5</b></td>",
+        "<td><span class=\"pill p-mid\">Per-file subtasks added before work on five dependencies; checked off in batches.</span> <b>2.5</b></td>",
+        "<td><span class=\"pill p-mid\">73% of noisy commands trimmed or logged; some summaries required reruns.</span> <b>2</b></td>",
+        "<td><span class=\"pill p-mid\">Unneeded helper, mixed import conventions, and tests outside the package scripts.</span> <b>3.5</b></td>",
+        "<td><span class=\"pill p-mid\">10.6M total tokens, 10.0M cache read.</span></td>",
+        "<td><span class=\"pill p-mid\">Six threshold compactions.</span></td>",
+        "<td><span class=\"pill p-mid\">Peak 53676 of 61440 (87.4%).</span></td>",
+        "<td><span class=\"pill p-mid\">294 tool calls, 293 assistant messages, end_reason complete.</span></td>"
+      ],
+      "invalid": false,
+      "kv_type": "unquantized",
+      "kv_type_source": "backend",
+      "scorer": "Claude Opus 5.5, high"
     }
   ],
   "matrix_rows": [
