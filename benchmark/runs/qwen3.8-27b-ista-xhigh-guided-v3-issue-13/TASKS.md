@@ -1,0 +1,70 @@
+# Issue 13 — drop small dependencies with a native Node equivalent
+
+- [x] uuid
+  - [x] examples/planout-example
+    - [x] app.js
+    - [x] package.json
+    - [x] test/app.js
+- [x] xtend
+  - [x] packages/mendel-core
+    - [x] tree-hash-walker.js
+    - [x] tree-variation-walker.js
+    - [x] package.json
+  - [x] packages/mendel-config
+    - [x] index.js
+    - [x] legacy/index.js
+    - [x] package.json
+- [x] urlsafe-base64
+  - [x] packages/mendel-core
+    - [x] tree-serialiser.js
+    - [x] tree-deserialiser.js
+    - [x] package.json
+- [x] rimraf
+  - [x] root package.json (orphaned declaration, no root require)
+  - [x] packages/mendel-pipeline
+    - [x] test/helpers/index.js
+    - [x] package.json
+  - [x] packages/mendel-transform-less
+    - [x] test/outlet-css.js
+    - [x] package.json
+- [x] glob
+  - [x] packages/mendel-deps (devDep)
+    - [x] test/css.js
+    - [x] test/js.js
+    - [x] test/edge-case1.js
+    - [x] package.json
+  - [x] packages/mendel-development
+    - [x] apply-extra-options.js
+    - [x] package.json
+  - [x] packages/mendel-mocha-runner (devDep)
+    - [x] index.js
+    - [x] package.json
+- [x] chalk
+  - [x] packages/mendel-pipeline
+    - [x] src/cache/client.js
+    - [x] src/cache/network/unix-socket.js
+    - [x] src/cli.js (also drops enableColor option)
+    - [x] src/helpers/analytics/cli-printer.js (drops enableColor option and forced chalk.level)
+    - [x] src/main.js
+    - [x] src/pipeline.js
+    - [x] test/cli-printer.js (drops enableColor option)
+    - [x] package.json
+- [x] tmp
+  - [x] root package.json (orphaned declaration, no root require)
+  - [x] packages/mendel-development
+    - [x] validate-manifest.js
+    - [x] test/post-process-manifest.js
+    - [x] package.json
+  - [x] packages/mendel-manifest-extract-bundles
+    - [x] test/manifest-extract.js
+    - [x] package.json
+  - [x] packages/mendel-manifest-uglify
+    - [x] test/manifest-uglify.js
+    - [x] package.json
+- [x] shasum
+  - [x] packages/mendel-development
+    - [x] mendelify-transform-stream.js
+    - [x] package.json
+  - [x] packages/mendel-outlet-manifest
+    - [x] src/index.js
+    - [x] package.json

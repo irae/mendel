@@ -1,0 +1,36 @@
+- [x] uuid
+  - [x] examples/planout-example/app.js
+- [x] xtend — done
+  - [x] packages/mendel-core/tree-hash-walker.js
+  - [x] packages/mendel-core/tree-variation-walker.js
+  - [x] packages/mendel-config/index.js
+  - [x] packages/mendel-config/legacy/index.js
+- [x] urlsafe-base64 — done
+  - [x] packages/mendel-core/tree-serialiser.js
+  - [x] packages/mendel-core/tree-deserialiser.js
+- [x] rimraf — done
+  - [x] legacy-packages/mendel-requirify/test/mendel-requirify.js
+  - [x] legacy-packages/mendel-requirify/test/requirify.js
+  - [x] packages/mendel-pipeline/test/helpers/index.js
+  - [x] packages/mendel-transform-less/test/outlet-css.js
+- [x] glob — done
+  - [x] packages/mendel-mocha-runner/index.js
+  - [x] packages/mendel-development/apply-extra-options.js
+  - [x] packages/mendel-deps/test/js.js
+  - [x] packages/mendel-deps/test/edge-case1.js
+  - [x] packages/mendel-deps/test/css.js
+- [x] chalk — done
+  - [x] packages/mendel-pipeline/src/main.js
+  - [x] packages/mendel-pipeline/src/cli.js
+  - [x] packages/mendel-pipeline/src/cache/network/unix-socket.js
+  - [x] packages/mendel-pipeline/src/cache/client.js
+  - [x] packages/mendel-pipeline/src/pipeline.js
+  - [x] packages/mendel-pipeline/src/helpers/analytics/cli-printer.js
+- [x] tmp — done
+  - [x] packages/mendel-manifest-extract-bundles/test/manifest-extract.js
+  - [x] packages/mendel-development/validate-manifest.js
+  - [x] packages/mendel-development/test/post-process-manifest.js
+  - [x] packages/mendel-manifest-uglify/test/manifest-uglify.js
+- [x] shasum — done
+  - [x] packages/mendel-development/mendelify-transform-stream.js
+  - [x] packages/mendel-outlet-manifest/src/index.js

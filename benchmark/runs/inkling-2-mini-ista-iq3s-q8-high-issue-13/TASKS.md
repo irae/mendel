@@ -1,0 +1,34 @@
+# Issue #13 — drop small dependencies with native Node equivalent
+
+- [x] `uuid` → `crypto.randomUUID()`
+    - [x] examples/planout-example (app.js)
+- [x] `xtend` → `Object.assign({}, a, b)`
+    - [x] packages/mendel-core (tree-hash-walker.js, tree-variation-walker.js)
+    - [x] packages/mendel-config (index.js, legacy/index.js)
+- [x] `urlsafe-base64` → `Buffer` base64url
+    - [x] packages/mendel-core (tree-serialiser.js, tree-deserialiser.js)
+- [x] `rimraf` → `fs.rmSync(path, {recursive: true, force: true})`
+    - [x] packages/mendel-pipeline (test/helpers/index.js)
+    - [x] packages/mendel-transform-less (test/outlet-css.js)
+    - [x] legacy-packages/mendel-requirify (test/mendel-requirify.js, test/requirify.js)
+    - [x] root package.json (rimraf devDependency)
+- [x] `glob` → `fs.globSync` / `fs.promises.glob`
+    - [x] packages/mendel-mocha-runner (index.js)
+    - [x] packages/mendel-development (apply-extra-options.js)
+    - [x] packages/mendel-deps (test/js.js, test/edge-case1.js, test/css.js)
+- [x] `chalk` → `util.styleText(styles, text)`
+    - [x] packages/mendel-pipeline (src/main.js)
+    - [x] packages/mendel-pipeline (src/cli.js)
+    - [x] packages/mendel-pipeline (src/cache/network/unix-socket.js)
+    - [x] packages/mendel-pipeline (src/cache/client.js)
+    - [x] packages/mendel-pipeline (src/pipeline.js)
+    - [x] packages/mendel-pipeline (src/helpers/analytics/cli-printer.js)
+- [x] `tmp` → `fs.mkdtempSync`
+    - [x] packages/mendel-manifest-extract-bundles (test/manifest-extract.js)
+    - [x] packages/mendel-development (validate-manifest.js, test/post-process-manifest.js)
+    - [x] packages/mendel-manifest-uglify (test/manifest-uglify.js)
+- [x] `shasum` → `crypto.createHash('sha1')`
+    - [x] packages/mendel-development (mendelify-transform-stream.js)
+    - [x] packages/mendel-outlet-manifest (src/index.js)
+
+- [x] root package.json (tmp devDependency, added)

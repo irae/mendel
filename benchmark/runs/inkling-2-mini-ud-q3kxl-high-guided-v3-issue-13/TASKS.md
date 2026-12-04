@@ -1,0 +1,60 @@
+- [x] uuid
+  - [x] examples/planout-example: examples/planout-example/app.js
+- [x] xtend
+  - [x] packages/mendel-core/tree-variation-walker.js
+  - [x] packages/mendel-core/tree-hash-walker.js
+  - [x] packages/mendel-core/package.json
+  - [x] packages/mendel-config/index.js
+  - [x] packages/mendel-config/legacy/index.js
+  - [x] packages/mendel-config/package.json
+- [x] urlsafe-base64
+  - [x] packages/mendel-core/tree-deserialiser.js
+  - [x] packages/mendel-core/tree-serialiser.js
+  - [x] packages/mendel-core/package.json
+- [x] rimraf
+  - [x] package.json
+  - [x] packages/mendel-pipeline/package.json
+  - [x] packages/mendel-pipeline/test/helpers/index.js
+  - [x] packages/mendel-transform-less/package.json
+  - [x] packages/mendel-transform-less/test/outlet-css.js
+  - [x] legacy-packages/mendel-requirify/package.json
+  - [x] legacy-packages/mendel-requirify/test/mendel-requirify.js
+  - [x] legacy-packages/mendel-requirify/test/requirify.js
+- [x] glob
+  - [x] packages/mendel-mocha-runner/package.json
+  - [x] packages/mendel-mocha-runner/index.js
+  - [x] packages/mendel-development/package.json
+  - [x] packages/mendel-development/apply-extra-options.js
+  - [x] packages/mendel-deps/package.json
+  - [x] packages/mendel-deps/test/js.js
+  - [x] packages/mendel-deps/test/edge-case1.js
+  - [x] packages/mendel-deps/test/css.js
+  - [x] packages/mendel-mocha-runner/resolve-prelude.js
+  - [x] packages/mendel-mocha-runner/test/resolve-prelude.js
+  - [x] packages/mendel-development/test/apply-extra-options.js
+- [x] chalk
+  - [x] packages/mendel-pipeline/src/main.js
+  - [x] packages/mendel-pipeline/src/cli.js
+  - [x] packages/mendel-pipeline/src/cache/network/unix-socket.js
+  - [x] packages/mendel-pipeline/src/cache/client.js
+  - [x] packages/mendel-pipeline/src/pipeline.js
+  - [x] packages/mendel-pipeline/src/helpers/analytics/cli-printer.js
+  - [x] packages/mendel-pipeline/test/cli-printer.js
+  - [x] packages/mendel-pipeline/package.json
+- [x] tmp
+  - [x] packages/mendel-development/validate-manifest.js
+  - [x] packages/mendel-development/test/validate-manifest.js
+  - [x] packages/mendel-development/test/post-process-manifest.js
+  - [x] packages/mendel-manifest-extract-bundles/test/manifest-extract.js
+  - [x] packages/mendel-manifest-uglify/test/manifest-uglify.js
+  - [x] packages/mendel-development/package.json
+  - [x] packages/mendel-manifest-extract-bundles/package.json
+  - [x] packages/mendel-manifest-uglify/package.json
+  - [x] package.json
+- [x] shasum
+  - [x] packages/mendel-development/mendelify-transform-stream.js
+  - [x] packages/mendel-development/test/mendelify-transform-stream.js
+  - [x] packages/mendel-outlet-manifest/src/index.js
+  - [x] packages/mendel-outlet-manifest/test/data-from-item.js
+  - [x] packages/mendel-outlet-manifest/package.json
+  - [x] packages/mendel-development/package.json

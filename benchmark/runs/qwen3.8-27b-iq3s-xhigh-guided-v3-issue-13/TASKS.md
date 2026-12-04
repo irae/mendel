@@ -1,0 +1,59 @@
+# Drop small dependencies with a native Node equivalent
+
+- [x] uuid
+  - examples/planout-example
+    - [x] app.js
+    - [x] test/app.js (new)
+- [x] xtend
+  - packages/mendel-core
+    - [x] tree-hash-walker.js
+    - [x] tree-variation-walker.js
+  - packages/mendel-config
+    - [x] index.js
+    - [x] legacy/index.js
+- [x] urlsafe-base64
+  - packages/mendel-core
+    - [x] tree-deserialiser.js
+    - [x] tree-serialiser.js
+- [x] rimraf
+  - packages/mendel-pipeline
+    - [x] test/helpers/index.js
+  - packages/mendel-transform-less
+    - [x] test/outlet-css.js
+  - [x] root package.json (devDependency, unused) — removed
+- [x] glob
+  - packages/mendel-development
+    - [x] apply-extra-options.js
+    - [x] test/apply-extra-options.js (new, module had no coverage)
+    - [x] test/fixtures/extra-options/{a,b}.js (new)
+  - packages/mendel-mocha-runner
+    - [x] index.js
+  - packages/mendel-deps
+    - [x] test/css.js
+    - [x] test/edge-case1.js
+    - [x] test/js.js
+- [x] chalk
+  - packages/mendel-pipeline
+    - [x] src/cli.js
+    - [x] src/main.js
+    - [x] src/pipeline.js
+    - [x] src/cache/client.js
+    - [x] src/cache/network/unix-socket.js
+    - [x] src/helpers/analytics/cli-printer.js
+    - [x] test/cli-printer.js (extended: enableColor: false renders plain text)
+    - [x] test/cache-client-error-entry.js (new)
+    - [x] test/unix-socket-server-precondition.js (new)
+    - [x] test/pipeline-handle-error.js (new)
+    - [x] test/main-recycle-warning.js (new)
+    - [x] test/cli-uncaught-exception.js (new)
+    - [x] test/fixtures/uncaught-outlet/{app/main.js,outlet-boom.js} (new)
+- [x] tmp
+  - packages/mendel-development
+    - [x] test/post-process-manifest.js
+    - [x] validate-manifest.js (failure path already covered by test/post-process-manifest.js)
+  - packages/mendel-manifest-extract-bundles
+    - [x] test/manifest-extract.js
+  - packages/mendel-manifest-uglify
+    - [x] test/manifest-uglify.js
+  - [x] root package.json (devDependency, unused) — removed
+- [ ] shasum

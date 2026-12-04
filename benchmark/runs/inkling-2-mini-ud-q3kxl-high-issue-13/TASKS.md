@@ -1,0 +1,26 @@
+# Issue #13: Drop small dependencies with native Node equivalents
+
+- [x] uuid → crypto.randomUUID()
+  - [x] examples/planout-example (app.js, package.json)
+- [x] xtend → Object.assign / spread
+  - [x] packages/mendel-core (tree-hash-walker.js, tree-variation-walker.js)
+  - [x] packages/mendel-config (index.js, legacy/index.js)
+- [x] urlsafe-base64 → Buffer base64url
+  - [x] packages/mendel-core (tree-serialiser.js, tree-deserialiser.js)
+- [x] rimraf → fs.rm / fs.rmSync
+  - [x] root (package.json devDep removed; root test/ has no rimraf usage)
+  - [x] packages/mendel-pipeline (test/helpers/index.js)
+  - [x] packages/mendel-transform-less (test/outlet-css.js)
+- [x] glob → fs.globSync / fs.promises.glob
+  - [x] packages/mendel-mocha-runner (index.js)
+  - [x] packages/mendel-development (apply-extra-options.js)
+  - [x] packages/mendel-deps (test/js.js, test/edge-case1.js, test/css.js)
+- [x] chalk → util.styleText
+  - [x] packages/mendel-pipeline (src/main.js, src/cli.js, src/cache/network/unix-socket.js, src/helpers/analytics/cli-printer.js, src/cache/client.js, src/pipeline.js, package.json)
+- [x] tmp → fs.mkdtempSync + cleanup
+  - [x] packages/mendel-manifest-extract-bundles (test/manifest-extract.js)
+  - [x] packages/mendel-development (validate-manifest.js, test/post-process-manifest.js)
+  - [x] packages/mendel-manifest-uglify (test/manifest-uglify.js)
+- [x] shasum → crypto.createHash('sha1')
+  - [x] packages/mendel-development (mendelify-transform-stream.js)
+  - [x] packages/mendel-outlet-manifest (src/index.js)

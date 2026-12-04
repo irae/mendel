@@ -1,0 +1,36 @@
+# Dependency removal tasks
+
+- [x] uuid
+  - [x] examples/planout-example: app.js
+- [x] xtend
+  - [x] mendel-config: index.js
+  - [x] mendel-config: legacy/index.js
+  - [x] mendel-core: tree-hash-walker.js
+  - [x] mendel-core: tree-variation-walker.js
+- [x] urlsafe-base64
+  - [x] mendel-core: tree-serialiser.js
+  - [x] mendel-core: tree-deserialiser.js
+- [x] rimraf
+  - [x] mendel-pipeline: test/helpers/index.js
+  - [x] mendel-transform-less: test/outlet-css.js
+  - [x] mendel-requirify (legacy): test/mendel-requirify.js
+  - [x] mendel-requirify (legacy): test/requirify.js
+- [x] glob
+  - [x] mendel-deps: test/css.js
+  - [x] mendel-deps: test/edge-case1.js
+  - [x] mendel-deps: test/js.js
+  - [x] mendel-development: apply-extra-options.js
+  - [x] mendel-mocha-runner: index.js
+- [x] chalk
+  - [x] mendel-pipeline: src/cli.js
+  - [x] mendel-pipeline: src/main.js
+  - [x] mendel-pipeline: src/pipeline.js
+  - [x] mendel-pipeline: src/cache/client.js
+  - [x] mendel-pipeline: src/cache/network/unix-socket.js
+  - [x] mendel-pipeline: src/helpers/analytics/cli-printer.js
+- [x] tmp
+  - [x] mendel-development: validate-manifest.js
+  - [x] mendel-development: test/post-process-manifest.js
+  - [x] mendel-manifest-uglify: test/manifest-uglify.js
+  - [x] mendel-manifest-extract-bundles: test/manifest-extract.js
+- [ ] shasum

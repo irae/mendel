@@ -1,0 +1,22 @@
+- [x] uuid
+  - [x] examples/planout-example/app.js
+- [x] xtend
+  - [x] packages/mendel-config/index.js
+  - [x] packages/mendel-config/legacy/index.js
+  - [x] packages/mendel-core/tree-hash-walker.js
+  - [x] packages/mendel-core/tree-variation-walker.js
+- [x] urlsafe-base64
+  - [x] packages/mendel-core/tree-deserialiser.js
+  - [x] packages/mendel-core/tree-serialiser.js
+- [ ] rimraf
+  - [x] packages/mendel-pipeline/test/helpers/index.js
+  - [ ] packages/mendel-transform-less/test/outlet-css.js
+- [ ] glob
+  - [ ] packages/mendel-deps/test/css.js
+  - [ ] packages/mendel-deps/test/edge-case1.js
+  - [ ] packages/mendel-deps/test/js.js
+  - [x] packages/mendel-development/apply-extra-options.js
+  - [ ] packages/mendel-mocha-runner/index.js
+- [ ] chalk
+- [ ] tmp
+- [ ] shasum
