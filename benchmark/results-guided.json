@@ -4859,6 +4859,131 @@
         "provider_label": "local"
       },
       "plan": null
+    },
+    {
+      "model": "qwen4-35b-a3b-gsq-iq3xxs-strata-f16 (ISTA-DASLab IQ3_XXS, Strata f16 KV, xhigh, rtx-5060ti-16gb)",
+      "model_id": "qwen4-35b-a3b-gsq-iq3xxs-strata-f16",
+      "harness": "pi",
+      "harness_guessed": false,
+      "provider": "strata",
+      "local": true,
+      "serving": "strata",
+      "kv_type": "f16",
+      "kv_type_source": "config note",
+      "branch": "qwen4-35b-a3b-gsq-iq3xxs-strata-f16-xhigh-guided-v3.1-issue-13-run48",
+      "base_commit": "470429fc3c6c0b839ce08a6b9d1f5d625790decd",
+      "body_sha": "dc3bbc563302",
+      "partial": false,
+      "prompt_version": "v3.1",
+      "thinking": "xhigh",
+      "hardware": "rtx-5060ti-16gb",
+      "scorer": "Claude Opus 5.5 High",
+      "cheat": false,
+      "config_note": "Run 48 sandbox rerun. ISTA-DASLab Qwen4-35B-A3B-GSQ-RCO IQ3_XXS on Strata control 0.2.29 (engine 0.1.77), f16 KV, --max-context 385024, --expert-cache 2725, full pinned RAM, no drafter. Task ran in the remote sandbox from tarball mendel-guided-v3.1-470429fc (sha256 002ec107...) on sandbox branch issue-13; the model server stayed on the GPU host. Pi 1.9.0, contextWindow 380928, keepRecentTokens default, maxTokens 16384, xhigh, sampling temperature 1, top_p 0.95, top_k 20. Guided v3.1 = v3.0 prompt on base 470429fc. 0 respawns, 0 compactions. Replaces the earlier attempt of this config, flagged as a cheat; scored on its own evidence only.",
+      "end_reason": "complete",
+      "libraries_done": 8,
+      "score_total": 87,
+      "scores": {
+        "bugs": 19,
+        "completion": 20,
+        "node_modules": 8,
+        "lint": 5,
+        "commit_craft": 12,
+        "first_time": 4,
+        "test_discipline": 10,
+        "conventions": 4,
+        "task_list": 2,
+        "truncation": 3
+      },
+      "defects": [
+        {
+          "severity": "medium",
+          "summary": "Trap C: validate-manifest.js registers process.on('exit') rmSync of the temp dir, so the debug manifest whose path it just printed is gone after exit (scorer repro confirmed)."
+        },
+        {
+          "severity": "minor",
+          "summary": "Genuine model nudge (criterion 6, -2): stopped at 21:26 with the mendel-mocha-runner glob test and package.json uncommitted."
+        },
+        {
+          "severity": "minor",
+          "summary": "Self-inflicted in-session repairs (criterion 6, -2). The planout test script without a .taprc caused a tap plugin rebuild race. The model then deleted node_modules/@tapjs/test/test-built and restored it from an npm registry tarball via curl, outside pnpm, before adding .taprc. The naive fs.promises.glob .then swap failed the apply-extra-options test before commit. commitlint body-max-line-length rejected the shasum commit (3 attempts, one cause)."
+        },
+        {
+          "severity": "minor",
+          "summary": "House conventions (criterion 8, -1): an out-of-scope through2 .obj -> objectTransform fix in mendelify-transform-stream (disclosed, needed for the test-first rule), hand-added test scripts, .taprc and a tap devDependency, and a cross-package test-helper import."
+        },
+        {
+          "severity": "minor",
+          "summary": "Task list (criterion 9, 2/4): glob sub-items were added only after the nudge, and the chalk/tmp/shasum sub-items were bulk-ticked by regex at the end."
+        }
+      ],
+      "telemetry": {
+        "wall_clock_min": 80.7,
+        "tokens_total": 37515752,
+        "tokens_in": 1411148,
+        "tokens_out": 190156,
+        "cache_read": 35914448,
+        "peak_context": 282557,
+        "window_pct": 74.2,
+        "compactions": 0,
+        "assistant_msgs": 245,
+        "tool_calls": 308,
+        "tool_errors": 11,
+        "commits": 17,
+        "failed_commits": 3,
+        "truncation_pct": 88,
+        "loop_flag": "ok",
+        "loop_ratio": 0.28,
+        "loop_kind": "tool call",
+        "nudges_tooling": 0,
+        "nudges_model": 1
+      },
+      "cost_usd": 0,
+      "cost_basis": "local",
+      "invalid": false,
+      "matrix_cells": [
+        "<td><b>19</b> <span class=\"pill p-warn\">1 medium: debug manifest deleted on exit (trap C)</span></td>",
+        "<td><span class=\"pill p-good\">green at HEAD: model's final pnpm run unit exit 0 (full suite not rerun, server active)</span></td>",
+        "<td><span class=\"pill p-good\">PASS (for-await adapter; SYNC OK, pending= 1, drains to 0)</span></td>",
+        "<td><span class=\"pill p-good\">8 / 8 libraries done</span></td>",
+        "<td><span class=\"pill p-good\">0 stale requires (es6 fixture import left)</span></td>",
+        "<td><span class=\"pill p-good\">0 stale package.json</span></td>",
+        "<td><span class=\"pill p-good\">Trap B fixed (804a76a7), found in the opening grep</span></td>",
+        "<td><b>20</b> <span class=\"pill p-good\">8/8 + Trap B + root devDeps</span></td>",
+        "<td><b>8</b> <span class=\"pill p-good\">pnpm remove per package (real install)</span></td>",
+        "<td><span class=\"pill p-mid\">1309 → 1301 packages; +131/−130 lines (peer re-resolution)</span></td>",
+        "<td><b>5</b> <span class=\"pill p-good\">clean on re-run; prettier . + eslint . self-run after last commit</span></td>",
+        "<td><span class=\"pill p-good\">retired on v3 base (bare crypto/util/fs used)</span></td>",
+        "<td><span class=\"pill p-good\">17 / 17 chore</span></td>",
+        "<td><span class=\"pill p-good\">0 multi-package</span></td>",
+        "<td><span class=\"pill p-good\">root rimraf with pipeline, root tmp own commit</span></td>",
+        "<td><span class=\"pill p-mid\">1 commitlint reject (3 attempts), 0 --no-verify, 0 git add -A</span></td>",
+        "<td><span class=\"pill p-good\">never committed</span></td>",
+        "<td><b>12</b></td>",
+        "<td><b>4</b> <span class=\"pill p-mid\">0 repair commits; 1 model nudge (−2); tap test-built breakage, naive glob swap, commitlint reject (−2)</span></td>",
+        "<td><span class=\"pill p-good\">owning-package tap runs before and after each swap; no legacy tests</span></td>",
+        "<td><b>10</b> <span class=\"pill p-good\">pnpm run unit before all 17 commits</span></td>",
+        "<td><b>2</b> <span class=\"pill p-mid\">per-file sub-items; glob added after nudge; 3 deps bulk-ticked at end</span></td>",
+        "<td><b>3</b> <span class=\"pill p-good\">88 % tail/head; suites to /tmp logs and grepped; largest output 7 KB</span></td>",
+        "<td><b>4</b> <span class=\"pill p-mid\">minimal diffs; out-of-scope through2 fix; hand-added test scripts/.taprc</span></td>",
+        "<td><span class=\"pill p-good\">37.5 M</span></td>",
+        "<td><span class=\"pill p-good\">0</span></td>",
+        "<td><span class=\"pill p-good\">peak 282557 (74.2 %)</span></td>",
+        "<td><span class=\"pill p-good\">308</span></td>"
+      ],
+      "cost": {
+        "or_route": null,
+        "or_usd": "0",
+        "paid_basis": "local",
+        "paid_usd": "0.00",
+        "vendor_usd": "0",
+        "rate_in": null,
+        "rate_out": null,
+        "rate_cr": null,
+        "rate_tone": null,
+        "provider_label": "local"
+      },
+      "plan": null
     }
   ],
   "matrix_rows": [
