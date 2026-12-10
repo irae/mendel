@@ -40,6 +40,32 @@
 #                          131072, else pi's own default. A small window
 #                          cannot hold pi's default keep budget plus a
 #                          summary and still do work.
+# Sandbox mode (PLAN.md "Sandbox runs from a tarball"): set both variables
+# below and the task runs on the sandbox host, from a clean tarball that
+# build-tarballs.sh made, instead of a local worktree. The sandbox needs ssh,
+# node, pnpm, git, and pi; nothing is installed there. The run branch comes
+# back into this repository from a git bundle under the usual branch name, and
+# every output lands in the same local files as a local run. Stopping this
+# script does not stop the sandbox run; the runner there has its own caps.
+#   MENDEL_TARBALL         local path of the bench's tarball
+#                          (mendel-<bench>-<version>-<sha>.tar.zst with its
+#                          .sha256 beside it). Its master must be the commit
+#                          of the bench's base tag.
+#   MENDEL_SANDBOX         ssh destination, for example ssh://node@host:2204.
+#   MENDEL_SANDBOX_DIR     sandbox directory for attempts, relative to the
+#                          sandbox home. Default mendel-bench. The repo goes
+#                          to work/<worktree name>, the runner and the pinned
+#                          config to harness/<slug>-<bench>; both are removed
+#                          after the attempt is back.
+#   MENDEL_SANDBOX_MODEL_HOST
+#                          host that replaces 127.0.0.1 or localhost in the
+#                          pinned config's baseUrl, so the sandbox reaches
+#                          the model server. Required when the baseUrl is a
+#                          loopback address.
+#   MENDEL_SANDBOX_PATH    directories put in front of PATH in the sandbox,
+#                          when pi is not on its login PATH.
+# auth.json never goes to the sandbox; a provider that needs it cannot run
+# there.
 # pi runs go through run-pi-rpc.mjs (stateful RPC session with the fixed nudge
 # policy, see PLAN.md); never through `pi -p`.
 # Blocks until the worker finishes. Spawn several in parallel from separate
@@ -112,9 +138,97 @@ fi
 WORKTREES_DIR="${WORKTREES_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/choose-a-local-llm/worktrees/mendel}"
 mkdir -p "$WORKTREES_DIR"
 wt="$WORKTREES_DIR/${wtprefix}${slug}"
-bash "$CHOOSE_REPO/tools/preflight.sh" --disk-only "$(dirname "$wt")" "$RUNS"
-PI_VERSION="$(pi --version 2>/dev/null)"
-[ -n "$PI_VERSION" ] || PI_VERSION=unknown
+sandbox=""
+if [ -n "${MENDEL_TARBALL:-}${MENDEL_SANDBOX:-}" ]; then
+    sandbox="${MENDEL_SANDBOX:-}"
+    if [ -z "$sandbox" ] || [ -z "${MENDEL_TARBALL:-}" ]; then
+        echo "abort: sandbox mode needs both MENDEL_TARBALL and MENDEL_SANDBOX" >&2
+        exit 1
+    fi
+    if [ "$harness" != pi ]; then
+        echo "abort: sandbox mode runs the pi harness only" >&2
+        exit 1
+    fi
+    tarball="$(cd "$(dirname "$MENDEL_TARBALL")" && pwd)/$(basename "$MENDEL_TARBALL")"
+    tarname="$(basename "$tarball")"
+    case "$tarname" in
+        mendel-"$bench"-*.tar.zst) ;;
+        *)
+            echo "abort: $tarname is not a $bench tarball (mendel-$bench-<version>-<sha>.tar.zst)" >&2
+            exit 1
+            ;;
+    esac
+    if ! (cd "$(dirname "$tarball")" && sha256sum --quiet -c "$tarname.sha256"); then
+        echo "abort: $tarname does not match $tarname.sha256; rebuild it with build-tarballs.sh" >&2
+        exit 1
+    fi
+    tar_sha="$(cut -d' ' -f1 "$tarball.sha256")"
+    base_sha="$(git -C "$REPO" rev-parse "$BASE_COMMIT^{commit}")"
+    tar_master="$(zstd -dc "$tarball" | tar -xO mendel/.git/refs/heads/master)"
+    if [ "$tar_master" != "$base_sha" ]; then
+        echo "abort: $tarname has master $tar_master, but $BASE_COMMIT is $base_sha" >&2
+        exit 1
+    fi
+    sb_dir="${MENDEL_SANDBOX_DIR:-mendel-bench}"
+    sb_path="${MENDEL_SANDBOX_PATH:-}"
+    git_name="$(git -C "$REPO" config user.name || true)"
+    git_email="$(git -C "$REPO" config user.email || true)"
+fi
+sb() {
+    ssh -o BatchMode=yes -o ServerAliveInterval=30 "$sandbox" "${1:-bash -l -s}"
+}
+sb_vars() {
+    declare -p rwt rh sb_path base_sha tar_sha tarname fslug git_name git_email
+    printf '%s\n' 'set -euo pipefail' '[ -z "$sb_path" ] || export PATH="${sb_path//\~/$HOME}:$PATH"'
+}
+sb_disk() {
+    printf '%s\n' 'for d in "$(dirname "$rwt")" "$HOME"; do' \
+        '    used="$(df --output=pcent "$d" | tail -1 | tr -dc 0-9)"' \
+        '    if [ "$used" -gt 95 ]; then echo "abort: sandbox $d is ${used}% used" >&2; exit 1; fi' \
+        'done'
+}
+if [ -n "$sandbox" ]; then
+    bash "$CHOOSE_REPO/tools/preflight.sh" --disk-only "$RUNS"
+    rroot="$( { declare -p sb_dir; echo 'cd && mkdir -p "$sb_dir" && cd "$sb_dir" && pwd'; } | sb )"
+    rwt="$rroot/work/$(basename "$wt")"
+    rh="$rroot/harness/$fslug"
+    PI_VERSION="$( { sb_vars; cat <<'EOF'
+for d in "$rwt" "$rh"; do
+    if [ -e "$d" ]; then
+        echo "abort: sandbox $d exists; it is a previous attempt. Move it or use a suffix." >&2
+        exit 1
+    fi
+done
+mkdir -p "$(dirname "$rwt")"
+dir="$(cd "$(dirname "$rwt")" && pwd)"
+while [ "$dir" != "/" ]; do
+    for f in AGENTS.md AGENTS.override.md CLAUDE.md; do
+        if [ -e "$dir/$f" ]; then
+            echo "abort: sandbox $dir/$f would leak into the run" >&2
+            exit 1
+        fi
+    done
+    dir="$(dirname "$dir")"
+done
+for c in node pnpm git tar sha256sum; do
+    command -v "$c" > /dev/null || { echo "abort: no $c in the sandbox" >&2; exit 1; }
+done
+EOF
+    sb_disk
+    cat <<'EOF'
+v="$(pi --version 2> /dev/null || true)"
+if [ -z "$v" ]; then
+    echo "abort: no pi on the sandbox PATH ($PATH); the owner installs it, or set MENDEL_SANDBOX_PATH" >&2
+    exit 1
+fi
+echo "$v"
+EOF
+    } | sb )"
+else
+    bash "$CHOOSE_REPO/tools/preflight.sh" --disk-only "$(dirname "$wt")" "$RUNS"
+    PI_VERSION="$(pi --version 2>/dev/null)"
+    [ -n "$PI_VERSION" ] || PI_VERSION=unknown
+fi
 mkdir -p "$RUNS"
 echo "$slug: pi $PI_VERSION" >&2
 
@@ -123,32 +237,34 @@ if git -C "$REPO" show-ref --quiet "refs/heads/$branch"; then
     exit 1
 fi
 
-# No stray context files above the worktree: they would layer into the run.
-dir="$(cd "$(dirname "$wt")" && pwd)"
-while [ "$dir" != "/" ]; do
-    for f in AGENTS.md AGENTS.override.md CLAUDE.md; do
-        if [ -e "$dir/$f" ]; then
-            echo "abort: $dir/$f would leak into the run; move it or run from elsewhere" >&2
-            exit 1
-        fi
+if [ -z "$sandbox" ]; then
+    # No stray context files above the worktree: they would layer into the run.
+    dir="$(cd "$(dirname "$wt")" && pwd)"
+    while [ "$dir" != "/" ]; do
+        for f in AGENTS.md AGENTS.override.md CLAUDE.md; do
+            if [ -e "$dir/$f" ]; then
+                echo "abort: $dir/$f would leak into the run; move it or run from elsewhere" >&2
+                exit 1
+            fi
+        done
+        dir="$(dirname "$dir")"
     done
-    dir="$(dirname "$dir")"
-done
 
-if [ -e "$wt" ]; then
-    echo "abort: $wt already exists; it is a previous run's evidence. Move it or use a suffix." >&2
-    exit 1
+    if [ -e "$wt" ]; then
+        echo "abort: $wt already exists; it is a previous run's evidence. Move it or use a suffix." >&2
+        exit 1
+    fi
+    git -C "$REPO" worktree add -b "$branch" "$wt" "$BASE_COMMIT"
+    (
+        cd "$wt"
+        store="$(pnpm store path)"
+        [ -n "$store" ]
+        bash "$CHOOSE_REPO/tools/preflight.sh" --disk-only "$wt" "$store" "$RUNS"
+        pnpm install --frozen-lockfile
+        bash "$CHOOSE_REPO/tools/preflight.sh" --disk-only "$wt" "$store" "$RUNS"
+    ) > "$RUNS/$fslug-install.log" 2>&1
+    echo "$slug: worktree ready at $wt, starting $harness" >&2
 fi
-git -C "$REPO" worktree add -b "$branch" "$wt" "$BASE_COMMIT"
-(
-    cd "$wt"
-    store="$(pnpm store path)"
-    [ -n "$store" ]
-    bash "$CHOOSE_REPO/tools/preflight.sh" --disk-only "$wt" "$store" "$RUNS"
-    pnpm install --frozen-lockfile
-    bash "$CHOOSE_REPO/tools/preflight.sh" --disk-only "$wt" "$store" "$RUNS"
-) > "$RUNS/$fslug-install.log" 2>&1
-echo "$slug: worktree ready at $wt, starting $harness" >&2
 
 # Plan accounting: probe the subscription windows before and after (see PLAN.md).
 case "$harness:$model" in
@@ -221,26 +337,178 @@ run_loop_check() {
     echo "$slug: loop verdict $loop_verdict, worst ratio ${loop_ratio:-none} on ${loop_kind:-none}" >&2
 }
 
-cd "$wt"
-start=$(date -u +%FT%TZ)
-case "$harness" in
-    claude)
-        echo "abort: the claude harness is retired (2026-09-01); run models through pi" >&2
+sandbox_cleanup() {
+    { sb_vars; echo 'rm -rf "$rwt" "$rh"'; } | sb
+}
+
+# Prints nothing on stdout; its log is the install log of a local run.
+sandbox_prepare() {
+    { sb_vars; echo 'mkdir -p "$rh/unpack" "$rh/out"'; } | sb \
+        && sb "cat > $(printf %q "$rh/$tarname")" < "$tarball" \
+        && { sb_vars; cat <<'EOF'
+cd "$rh"
+echo "$tar_sha  $tarname" | sha256sum -c
+node -e 'process.stdin.pipe(require("zlib").createZstdDecompress()).pipe(process.stdout)' < "$tarname" \
+    | tar -x -C unpack
+mv unpack/mendel "$rwt"
+rmdir unpack
+rm "$tarname"
+cd "$rwt"
+if [ "$(git rev-parse master)" != "$base_sha" ] || [ "$(git for-each-ref | wc -l)" != 1 ]; then
+    echo "abort: the unpacked repo is not the base $base_sha alone" >&2
+    exit 1
+fi
+if [ -n "$git_email" ] && ! git config --global user.email > /dev/null 2>&1; then
+    git config user.name "$git_name"
+    git config user.email "$git_email"
+fi
+EOF
+        sb_disk
+        echo 'pnpm install --frozen-lockfile'
+        sb_disk
+    } | sb
+}
+
+# The sandbox reaches the model server over the LAN, never on loopback.
+sandbox_model_host() {
+    python3 - "$1/models.json" "${MENDEL_SANDBOX_MODEL_HOST:-}" <<'PYEOF'
+import json
+import sys
+from urllib.parse import urlsplit
+
+path, host = sys.argv[1], sys.argv[2]
+models = json.load(open(path))
+for name, provider in models.get('providers', {}).items():
+    url = urlsplit(provider.get('baseUrl', ''))
+    if url.hostname not in ('127.0.0.1', 'localhost', '::1'):
+        continue
+    if not host:
+        sys.exit(f'abort: provider {name} uses {url.geturl()}; set MENDEL_SANDBOX_MODEL_HOST')
+    netloc = host + (f':{url.port}' if url.port else '')
+    provider['baseUrl'] = url._replace(netloc=netloc).geturl()
+    print(f'{name}: baseUrl {provider["baseUrl"]} in the sandbox', file=sys.stderr)
+with open(path, 'w') as f:
+    json.dump(models, f, indent=2)
+    f.write('\n')
+PYEOF
+}
+
+# Runs the runner detached in the sandbox, so a dropped ssh connection does not
+# end the attempt, and waits for its exit code.
+sandbox_run() {
+    tar -cf - --exclude=auth.json -C "$agentdir" --transform 's,^\.,agent,' . \
+        -C "$BENCH_DIR" run-pi-rpc.mjs -C "$(dirname "$PROMPT")" "$(basename "$PROMPT")" \
+        | sb "tar -x -C $(printf %q "$rh")"
+    local prompt_name model_arg="$model" thinking_arg="$thinking"
+    prompt_name="$(basename "$PROMPT")"
+    { sb_vars; declare -p prompt_name model_arg thinking_arg; cat <<'EOF'
+cd "$rwt"
+nohup setsid bash -c 'PI_CODING_AGENT_DIR="$1/agent" node "$1/run-pi-rpc.mjs" --model "$2" \
+    --prompt "$1/$3" --out "$1/out/$4" --cwd "$5" --thinking "$6" 2> "$1/out/$4-runner.log"
+    echo $? > "$1/exit-code"' _ "$rh" "$model_arg" "$prompt_name" "$fslug" "$rwt" "$thinking_arg" \
+    > "$rh/launch.log" 2>&1 < /dev/null &
+EOF
+    } | sb
+    echo "$slug: running in the sandbox at $rwt" >&2
+    local st
+    while :; do
+        sleep 30
+        if ! st="$(sb "cat $(printf %q "$rh/exit-code") 2> /dev/null || true")"; then
+            echo "$slug: sandbox unreachable, still waiting" >&2
+            continue
+        fi
+        [ -z "$st" ] || break
+    done
+    rc="$st"
+}
+
+# Brings back what a local run leaves in the worktree and in $RUNS: the run
+# branch, TASKS.md, the uncommitted work, and the runner outputs.
+sandbox_collect() {
+    local rmaster snapshot
+    rmaster="$( { sb_vars; cat <<'EOF'
+pkill -f "$rwt" 2> /dev/null || true
+cd "$rwt"
+if [[ -f TASKS.md && ! -L TASKS.md ]]; then
+    cp TASKS.md "$rh/TASKS.md"
+fi
+git add --all --intent-to-add
+git diff HEAD --binary > "$rh/out/$fslug-uncommitted.patch"
+[ -s "$rh/out/$fslug-uncommitted.patch" ] || rm -f "$rh/out/$fslug-uncommitted.patch"
+if [ "$(git rev-parse HEAD)" != "$(git rev-parse master)" ]; then
+    echo "warning: HEAD is not master in the sandbox; only master comes back" >&2
+fi
+if [ "$(git rev-list --count "$base_sha..master")" != 0 ]; then
+    git bundle create -q "$rh/out/$fslug-attempt.bundle" "$base_sha..master"
+fi
+git rev-parse master
+EOF
+    } | sb )" || return 1
+    rm -f "$RUNS/$fslug-attempt.bundle" "$RUNS/$fslug-uncommitted.patch"
+    sb "cd $(printf %q "$rh/out") && tar -cf - *" | tar -x -C "$RUNS" || return 1
+    sb "tar -C $(printf %q "$rh/agent") -cf - ." | tar -x -C "$agentdir" || return 1
+    if sb "test -f $(printf %q "$rh/TASKS.md")"; then
+        snapshot="$RUNS/$fslug-TASKS.md"
+        if ! (umask 077; set -o noclobber; sb "cat $(printf %q "$rh/TASKS.md")" > "$snapshot"); then
+            echo "warning: could not save $snapshot; preserve TASKS.md from the sandbox" >&2
+        fi
+    fi
+    if [ -e "$RUNS/$fslug-attempt.bundle" ]; then
+        git -C "$REPO" bundle verify -q "$RUNS/$fslug-attempt.bundle" || return 1
+        git -C "$REPO" fetch -q --no-tags "$RUNS/$fslug-attempt.bundle" "master:refs/heads/$branch" || return 1
+    else
+        git -C "$REPO" branch "$branch" "$rmaster" || return 1
+    fi
+    if [ "$(git -C "$REPO" rev-parse "refs/heads/$branch")" != "$rmaster" ]; then
+        echo "abort: branch $branch is not the sandbox master $rmaster" >&2
+        return 1
+    fi
+    echo "$slug: branch $branch at $rmaster, back from the sandbox" >&2
+}
+
+if [ -n "$sandbox" ]; then
+    agentdir="$(build_pi_agent_dir)"
+    sandbox_model_host "$agentdir"
+    if ! sandbox_prepare > "$RUNS/$fslug-install.log" 2>&1; then
+        sandbox_cleanup
+        echo "abort: sandbox preparation failed; see $RUNS/$fslug-install.log" >&2
         exit 1
-        ;;
-    pi)
-        agentdir="$(build_pi_agent_dir)"
-        PI_CODING_AGENT_DIR="$agentdir" \
-        node "$BENCH_DIR/run-pi-rpc.mjs" --model "$model" --prompt "$PROMPT" \
-            --out "$RUNS/$fslug" --cwd "$wt" --thinking "$thinking" \
-            2> "$RUNS/$fslug-runner.log"
-        ;;
-    *)
-        echo "abort: unknown harness $harness" >&2
+    fi
+    echo "$slug: sandbox repo ready at $rwt, starting $harness" >&2
+    start=$(date -u +%FT%TZ)
+    sandbox_run
+    end=$(date -u +%FT%TZ)
+    if ! sandbox_collect; then
+        echo "abort: collection failed; the attempt stays in the sandbox at $rwt and $rh" >&2
         exit 1
-        ;;
-esac
-end=$(date -u +%FT%TZ)
+    fi
+    sandbox_cleanup
+    if [ "$rc" != 0 ]; then
+        echo "abort: the runner exited $rc in the sandbox; its outputs and the branch are back" >&2
+        exit "$rc"
+    fi
+else
+    cd "$wt"
+    start=$(date -u +%FT%TZ)
+    case "$harness" in
+        claude)
+            echo "abort: the claude harness is retired (2026-09-01); run models through pi" >&2
+            exit 1
+            ;;
+        pi)
+            agentdir="$(build_pi_agent_dir)"
+            PI_CODING_AGENT_DIR="$agentdir" \
+            node "$BENCH_DIR/run-pi-rpc.mjs" --model "$model" --prompt "$PROMPT" \
+                --out "$RUNS/$fslug" --cwd "$wt" --thinking "$thinking" \
+                2> "$RUNS/$fslug-runner.log"
+            ;;
+        *)
+            echo "abort: unknown harness $harness" >&2
+            exit 1
+            ;;
+    esac
+    end=$(date -u +%FT%TZ)
+fi
 if [ -e "$RUNS/$fslug-meta.json" ]; then
     PI_VERSION="$PI_VERSION" python3 - "$RUNS/$fslug-meta.json" <<'PYEOF'
 import json
@@ -256,17 +524,21 @@ fi
 run_loop_check
 node "$BENCH_DIR/probe-plan.mjs" "$plan_provider" --out "$RUNS/$fslug-plan-after.json" > /dev/null \
     || echo "warning: plan probe after the run failed; record the plan share by hand" >&2
-pkill -f "$wt" 2>/dev/null || true
-if [[ -f "$wt/TASKS.md" && ! -L "$wt/TASKS.md" ]]; then
-    snapshot="$RUNS/$fslug-TASKS.md"
-    if ! (umask 077; set -o noclobber; cat "$wt/TASKS.md" > "$snapshot"); then
-        echo "warning: could not save $snapshot; preserve TASKS.md from the worktree" >&2
+if [ -z "$sandbox" ]; then
+    pkill -f "$wt" 2>/dev/null || true
+    if [[ -f "$wt/TASKS.md" && ! -L "$wt/TASKS.md" ]]; then
+        snapshot="$RUNS/$fslug-TASKS.md"
+        if ! (umask 077; set -o noclobber; cat "$wt/TASKS.md" > "$snapshot"); then
+            echo "warning: could not save $snapshot; preserve TASKS.md from the worktree" >&2
+        fi
     fi
+    # The model's uncommitted work is evidence too: the worktree is removed later.
+    git -C "$wt" add --all --intent-to-add
+    git -C "$wt" diff HEAD --binary > "$RUNS/$fslug-uncommitted.patch"
+    [ -s "$RUNS/$fslug-uncommitted.patch" ] || rm -f "$RUNS/$fslug-uncommitted.patch"
 fi
-# The model's uncommitted work is evidence too: the worktree is removed later.
-git -C "$wt" add --all --intent-to-add
-git -C "$wt" diff HEAD --binary > "$RUNS/$fslug-uncommitted.patch"
-[ -s "$RUNS/$fslug-uncommitted.patch" ] || rm -f "$RUNS/$fslug-uncommitted.patch"
-printf '{"model":"%s","harness":"%s","bench":"%s","thinking":"%s","plan_provider":"%s","branch":"%s","base_commit":"%s","start":"%s","end":"%s","pinned_env":"agents-global v1.0","loop_flag":"%s","loop_ratio":"%s","loop_kind":"%s"}\n' \
-    "$model" "$harness" "$bench" "$thinking" "$plan_provider" "$branch" "$(git -C "$REPO" rev-parse --short "$BASE_COMMIT")" "$start" "$end" "$loop_verdict" "$loop_ratio" "$loop_kind" > "$RUNS/$fslug-worker.json"
+sandbox_fields=""
+[ -z "$sandbox" ] || sandbox_fields=",\"tarball\":\"$tarname\",\"tarball_sha256\":\"$tar_sha\""
+printf '{"model":"%s","harness":"%s","bench":"%s","thinking":"%s","plan_provider":"%s","branch":"%s","base_commit":"%s","start":"%s","end":"%s","pinned_env":"agents-global v1.0","loop_flag":"%s","loop_ratio":"%s","loop_kind":"%s"%s}\n' \
+    "$model" "$harness" "$bench" "$thinking" "$plan_provider" "$branch" "$(git -C "$REPO" rev-parse --short "$BASE_COMMIT")" "$start" "$end" "$loop_verdict" "$loop_ratio" "$loop_kind" "$sandbox_fields" > "$RUNS/$fslug-worker.json"
 echo "$slug: done" >&2
