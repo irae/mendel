@@ -98,7 +98,8 @@ table across versions.
    `guided`; pass `blind` only to extend the closed blind table. The thinking
    level is mandatory for pi runs — a level inherited from operator settings is
    not comparable and earlier runs silently ran at the operator's default.
-   Each worker:
+   To run the task on the sandbox host from a clean tarball, see "Sandbox
+   runs from a tarball". Each local worker:
     - Creates a worktree under `MENDEL_WORKTREES_DIR` (or `Worktrees` in
       `~/.config/choose-a-local-llm/machine.md`, default
       `~/.cache/choose-a-local-llm/worktrees/mendel/`) at the bench's base
@@ -246,6 +247,156 @@ repetition_loop`; three in a row are enough when the call already stalled
       (`thinking`). The pi runner stores the full resolved model entry
       (sampling, compat, thinking map; secrets stripped) in
       `<slug>-meta.json`, plus the llama.cpp `/props` body where available.
+
+## Sandbox runs from a tarball
+
+A sandbox run does the task on a separate host, from a clean tarball of the
+bench base. The model server stays on the GPU machine. The attempt comes back
+as the usual run branch, so scoring does not change. Local mode stays the
+default and does not change.
+
+### The tarballs
+
+Each tarball holds one directory, `mendel/`: a plain git repo with the full
+history of one base, the work tree checked out, and nothing else. `master`
+points at the base, so every commit hash matches this repository. There is no
+other branch, tag, remote, stash, reflog, hook, note, `node_modules`, or pnpm
+store. No prompt, harness file, or README of ours is inside. A harness change
+does not change a tarball or its build script.
+
+| Tarball | `master` | Commits | Bytes | SHA-256 |
+| --- | --- | --- | --- | --- |
+| `mendel-blind-v1.2-5bc3d921.tar.zst` | `5bc3d921` | 943 | 4959168 | `261fa27964eb2b1c52ad873c9299e8c8d266caa4875b09eeeb8e1b11124090e6` |
+| `mendel-guided-v3.1-470429fc.tar.zst` | `470429fc` | 948 | 4962334 | `002ec10736e8f774e697e20041a6b9095b90680175a8b8b6a08cf4a608776665` |
+
+Built on 2026-12-10 with git 2.56.1, GNU tar 1.35, and zstd 1.6.0.
+
+The tarballs are not versioned. `benchmark/build-tarballs.sh` writes them, each
+with a `.sha256` file, to
+`~/.local/share/choose-a-local-llm/mendel-tarballs/`
+(`MENDEL_TARBALLS_DIR` overrides it). Run it with no argument for both, or
+with `blind` or `guided`. The script pins each base by full hash. It does not
+read the moving bench tags. A new base gets a new line in the script and a new
+row here.
+
+How the script builds a tarball:
+
+1. `git init` with no template, so no hooks, and no system or global git
+   config.
+2. Fetch the base hash from this repository into `refs/heads/master`, with
+   no tags and no reflog.
+3. Repack all objects into one pack with one thread. Write a minimal
+   `config`.
+4. Check out the work tree. Write an index with no stat data.
+5. Check: `master` is the base, it is the only ref, the commit count matches
+   the source, `git fsck` passes, and `git status` is clean.
+6. Write the tar with sorted names, owner 0, and every mtime set to the base
+   commit time. Compress with `zstd -19 -T1`.
+
+Reproducibility: the same git, tar, and zstd versions give byte-identical
+tarballs. Two builds in a row gave the checksums above. Another git version
+can pack the objects differently, and another zstd version can compress
+differently. The repository content and every commit hash stay the same in all
+cases. The script prints a `changed` line when a rebuild differs from the
+checksum it replaces. After unpack, the first `git status` reads each file once,
+because the index has no stat data.
+
+### Run in the sandbox
+
+Set `MENDEL_TARBALL` and `MENDEL_SANDBOX` for `run-worker.sh`. The other
+arguments do not change. Example for the guided bench:
+
+```bash
+MENDEL_TARBALL=~/.local/share/choose-a-local-llm/mendel-tarballs/mendel-guided-v3.1-470429fc.tar.zst \
+MENDEL_SANDBOX=ssh://node@<sandbox-host>:<port> \
+MENDEL_SANDBOX_MODEL_HOST=<GPU host LAN address> \
+./run-worker.sh <model> pi guided <thinking>
+```
+
+| Variable | Use |
+| --- | --- |
+| `MENDEL_TARBALL` | Local tarball of the bench. Its `.sha256` must match, and its `master` must be the commit of the bench's base tag. |
+| `MENDEL_SANDBOX` | ssh destination. The sandbox needs node, pnpm, git, tar, and pi. Nothing is installed there. |
+| `MENDEL_SANDBOX_DIR` | Sandbox directory for attempts, relative to the sandbox home. Default `mendel-bench`. |
+| `MENDEL_SANDBOX_MODEL_HOST` | Replaces `127.0.0.1` or `localhost` in the pinned config's `baseUrl`. Required when the `baseUrl` is a loopback address. |
+| `MENDEL_SANDBOX_PATH` | Directories put in front of `PATH` in the sandbox, when pi is not on its login `PATH`. |
+
+The worker does these steps:
+
+1. Locally: checks the tarball name, its checksum, and its `master`; refuses
+   an existing run branch.
+2. In the sandbox: refuses an existing attempt directory, an `AGENTS.md`,
+   `AGENTS.override.md`, or `CLAUDE.md` above it, a filesystem over 95 %
+   used, and a missing pi. The pi version is the sandbox's.
+3. Builds the pinned pi config locally, as in local mode, and points the
+   `baseUrl` at `MENDEL_SANDBOX_MODEL_HOST`. The local copy stays the record.
+4. Copies the tarball to the sandbox and checks its SHA-256 there. Unpacks it
+   with node's zstd, because the sandbox has no `zstd`. Runs
+   `pnpm install --frozen-lockfile`. The output goes to the usual
+   `<slug>-install.log`. When the sandbox has no global git identity, the
+   worker sets the operator's name and email in the repo config, as a local
+   run would commit.
+5. Copies `run-pi-rpc.mjs`, the bench prompt, and the pinned config to
+   `harness/<slug>-<bench>/`, beside the repo and never above it.
+   `auth.json` stays local, so a provider that needs it cannot run in the
+   sandbox.
+6. Starts the runner in the sandbox with `nohup setsid`. A dropped ssh
+   connection does not end the attempt. The worker asks for the exit code
+   every 30 seconds. Stopping the worker does not stop the sandbox run.
+7. Collects: stops the attempt's processes, saves `TASKS.md`, the uncommitted
+   patch, and a `git bundle` of `<base>..master`. It copies these and the
+   runner outputs to the local runs directory under the usual names, and the
+   sandbox pi sessions back into the local pinned config.
+8. Verifies the bundle and fetches its `master` into this repository as the
+   usual run branch. With no new commit, the branch is created at the
+   sandbox `master`. Then it removes the sandbox attempt directories. The
+   pnpm store in the sandbox stays as a cache.
+9. Continues as a local run: `pi_version`, loop verdict, plan probe, and
+   `<slug>-worker.json`, which also records `tarball` and `tarball_sha256`.
+
+When something fails:
+
+- A failed check before the sandbox setup changes nothing in the sandbox.
+- A failed setup or install removes the attempt's sandbox directories and
+  keeps the install log.
+- A runner that exits non-zero still has its attempt collected and its branch
+  fetched. The worker then exits with the runner's code and writes no
+  `<slug>-worker.json`, as in local mode.
+- A failed collection keeps the sandbox directories and prints their paths.
+- An unreachable sandbox during the run prints one line per check and the
+  worker keeps waiting.
+
+There is no local worktree after a sandbox run. For the runtime checks of
+`score.mjs --worktree`, add a worktree from the run branch and install it.
+
+### Sandbox check of 2026-12-10
+
+The sandbox is Debian 13 with node 26.15.0, pnpm 11.11.0, git 2.47, and
+Chromium. Both tarballs unpacked there with the expected `master`, one ref,
+no remote, no stash, and a clean `git status`. `pnpm install` passed in less
+than 10 seconds on a warm store. On the first `pnpm run unit` of a fresh
+checkout:
+
+- Guided: 17 of 18 packages passed, including the Karma `full-example` on
+  Chromium. `mendel-config` failed one test, `generator-config.js`. A second
+  full run passed 18 of 18.
+- Blind: 16 of 18 passed. `mendel-full-example` failed with
+  `mendel: command not found`. This is a property of the blind base: the
+  root `mendel-pipeline` declaration sits above it. `mendel-config` failed
+  the same way as on the guided base. A second full run failed
+  `mendel-full-example` only. One other second run, made while another
+  `pnpm install` ran in the sandbox, also failed `mendel-pipeline`; a
+  repeat on a quiet sandbox did not show it.
+
+The `mendel-config` failure is in Mendel, not in the tarballs: the fixture
+plugins that `generator-config.js` resolves in `config-samples/4/node_modules`
+are not in git. `config.js` creates them as a side effect. When tap runs
+`generator-config.js` first on a fresh checkout, it fails. Standalone and
+later runs pass 41 of 41. A fresh local worktree has the same race.
+
+A mock export passed: one commit in the sandbox, a 475-byte bundle of
+`<base>..master`, and a fetch into this repository under a temporary branch
+that kept the commit hash and its parent. The branch was then deleted.
 
 ## How to score a run
 
