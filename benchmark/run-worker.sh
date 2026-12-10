@@ -171,6 +171,7 @@ if [ -n "${MENDEL_TARBALL:-}${MENDEL_SANDBOX:-}" ]; then
     fi
     sb_dir="${MENDEL_SANDBOX_DIR:-mendel-bench}"
     sb_path="${MENDEL_SANDBOX_PATH:-}"
+    sandbox_branch=issue-13
     git_name="$(git -C "$REPO" config user.name || true)"
     git_email="$(git -C "$REPO" config user.email || true)"
 fi
@@ -178,7 +179,7 @@ sb() {
     ssh -o BatchMode=yes -o ServerAliveInterval=30 "$sandbox" "${1:-bash -l -s}"
 }
 sb_vars() {
-    declare -p rwt rh sb_path base_sha tar_sha tarname fslug git_name git_email
+    declare -p rwt rh sb_path base_sha tar_sha tarname fslug git_name git_email sandbox_branch
     printf '%s\n' 'set -euo pipefail' '[ -z "$sb_path" ] || export PATH="${sb_path//\~/$HOME}:$PATH"'
 }
 sb_disk() {
@@ -403,6 +404,7 @@ sandbox_run() {
     prompt_name="$(basename "$PROMPT")"
     { sb_vars; declare -p prompt_name model_arg thinking_arg; cat <<'EOF'
 cd "$rwt"
+git switch -q -c "$sandbox_branch" "$base_sha"
 nohup setsid bash -c 'PI_CODING_AGENT_DIR="$1/agent" node "$1/run-pi-rpc.mjs" --model "$2" \
     --prompt "$1/$3" --out "$1/out/$4" --cwd "$5" --thinking "$6" 2> "$1/out/$4-runner.log"
     echo $? > "$1/exit-code"' _ "$rh" "$model_arg" "$prompt_name" "$fslug" "$rwt" "$thinking_arg" \
@@ -425,8 +427,8 @@ EOF
 # Brings back what a local run leaves in the worktree and in $RUNS: the run
 # branch, TASKS.md, the uncommitted work, and the runner outputs.
 sandbox_collect() {
-    local rmaster snapshot
-    rmaster="$( { sb_vars; cat <<'EOF'
+    local sandbox_tip snapshot
+    sandbox_tip="$( { sb_vars; cat <<'EOF'
 pkill -f "$rwt" 2> /dev/null || true
 cd "$rwt"
 if [[ -f TASKS.md && ! -L TASKS.md ]]; then
@@ -435,13 +437,14 @@ fi
 git add --all --intent-to-add
 git diff HEAD --binary > "$rh/out/$fslug-uncommitted.patch"
 [ -s "$rh/out/$fslug-uncommitted.patch" ] || rm -f "$rh/out/$fslug-uncommitted.patch"
-if [ "$(git rev-parse HEAD)" != "$(git rev-parse master)" ]; then
-    echo "warning: HEAD is not master in the sandbox; only master comes back" >&2
+sandbox_ref="refs/heads/$sandbox_branch"
+if [ "$(git symbolic-ref -q HEAD || true)" != "$sandbox_ref" ]; then
+    echo "warning: HEAD is not $sandbox_branch in the sandbox; only $sandbox_branch comes back" >&2
 fi
-if [ "$(git rev-list --count "$base_sha..master")" != 0 ]; then
-    git bundle create -q "$rh/out/$fslug-attempt.bundle" "$base_sha..master"
+if [ "$(git rev-list --count "$base_sha..$sandbox_ref")" != 0 ]; then
+    git bundle create -q "$rh/out/$fslug-attempt.bundle" "$base_sha..$sandbox_ref"
 fi
-git rev-parse master
+git rev-parse --verify "$sandbox_ref"
 EOF
     } | sb )" || return 1
     rm -f "$RUNS/$fslug-attempt.bundle" "$RUNS/$fslug-uncommitted.patch"
@@ -455,15 +458,15 @@ EOF
     fi
     if [ -e "$RUNS/$fslug-attempt.bundle" ]; then
         git -C "$REPO" bundle verify -q "$RUNS/$fslug-attempt.bundle" || return 1
-        git -C "$REPO" fetch -q --no-tags "$RUNS/$fslug-attempt.bundle" "master:refs/heads/$branch" || return 1
+        git -C "$REPO" fetch -q --no-tags "$RUNS/$fslug-attempt.bundle" "refs/heads/$sandbox_branch:refs/heads/$branch" || return 1
     else
-        git -C "$REPO" branch "$branch" "$rmaster" || return 1
+        git -C "$REPO" branch "$branch" "$sandbox_tip" || return 1
     fi
-    if [ "$(git -C "$REPO" rev-parse "refs/heads/$branch")" != "$rmaster" ]; then
-        echo "abort: branch $branch is not the sandbox master $rmaster" >&2
+    if [ "$(git -C "$REPO" rev-parse "refs/heads/$branch")" != "$sandbox_tip" ]; then
+        echo "abort: branch $branch does not match sandbox branch $sandbox_branch at $sandbox_tip" >&2
         return 1
     fi
-    echo "$slug: branch $branch at $rmaster, back from the sandbox" >&2
+    echo "$slug: branch $branch at $sandbox_tip, back from the sandbox" >&2
 }
 
 if [ -n "$sandbox" ]; then
