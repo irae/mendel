@@ -693,7 +693,7 @@ a.mlink:hover { text-decoration: underline; }
 
     <p class="lede" id="report-nav"><a href="report-guided.html">Guided report →</a>
         &nbsp;·&nbsp; <label>Prompt version:
-        <select id="versel"><option value="v1.1" selected>latest</option><option value="v1.0">v1.0</option></select></label></p>
+        <select id="versel"><option value="v1.2" selected>latest</option><option value="v1.1">v1.1</option><option value="v1.0">v1.0</option></select></label></p>
 
     <section>
         <h2>Scoreboard</h2>
@@ -710,6 +710,73 @@ a.mlink:hover { text-decoration: underline; }
         &nbsp; <label><input type="radio" name="costmode" value="local"> local models only</label>
       </p>
       <p class="lede" id="plan-note" style="display:none">Cost-weighted score = 100 × quality score ÷ (1 + cost × (1 + criticals) + $0.01 per minute of wall clock), normalised to the leader. A critical bug is priced as one extra run of the same model — fixing after a cheap run is cheap, fixing after an expensive run is expensive. Plan mode uses the marginal plan estimate where one exists; runs without a plan keep their OpenRouter figure; local runs cost $0 plus time.</p>
+      <div class="vsec" data-v="v1.2"><h3 class="lede">Prompt v1.2</h3>
+      <div class="scroller"><table class="scoreboard">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Model</th>
+            <th>Score</th>
+            <th>Cost</th>
+            <th class="num">Wall</th>
+            <th class="num">Tokens</th>
+            <th class="num">Peak ctx</th>
+            <th class="num">Window</th>
+            <th class="num">Commits</th>
+            <th class="num">Bugs</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-base="92" data-or="0" data-plan="0" data-crit="0" data-wall="34" data-local="1">
+            <td class="rank rank-1">1</td>
+            <th scope="row" class="model best">qwen4-35b-a3b-gsq-iq3xxs-strata-f16 (ISTA-DASLab IQ3_XXS, Strata f16 KV, xhigh, rtx-5060ti-16gb)<small>pi · strata · local · think xhigh</small></th>
+            <td><div class="scorewrap"><span class="scoreval">92</span><div class="bar gold"><span style="width:92%"></span></div></div><small style="display:block;color:var(--ink-faint);font-size:11px;margin-top:3px">2 model nudges · 6 tool errors</small></td>
+            <td class="num"><span class="pill p-good">$0</span><small style="display:block;color:var(--ink-faint)">plan ≈$0.00</small></td>
+            <td class="num">34 min</td>
+            <td class="num">13.5 M</td>
+            <td class="num">162 k</td>
+            <td class="num">42.5 %</td>
+            <td class="num">18</td>
+            <td class="num"><span class="pill p-mid">4</span></td>
+          </tr>
+          <tr data-base="90.5" data-or="0" data-plan="0" data-crit="0" data-wall="28" data-local="1">
+            <td class="rank">2</td>
+            <th scope="row" class="model">qwen4-35b-a3b-gsq-iq3xxs-strata-f16 (ISTA-DASLab IQ3_XXS, Strata f16 KV, high, rtx-5060ti-16gb)<small>pi · strata · local · think high</small></th>
+            <td><div class="scorewrap"><span class="scoreval">91</span><div class="bar"><span style="width:91%"></span></div></div><small style="display:block;color:var(--ink-faint);font-size:11px;margin-top:3px">6 tool errors</small></td>
+            <td class="num"><span class="pill p-good">$0</span><small style="display:block;color:var(--ink-faint)">plan ≈$0.00</small></td>
+            <td class="num">28 min</td>
+            <td class="num">12.9 M</td>
+            <td class="num">158 k</td>
+            <td class="num">41.4 %</td>
+            <td class="num">18</td>
+            <td class="num"><span class="pill p-mid">4</span></td>
+          </tr>
+          <tr data-base="87.5" data-or="0" data-plan="0" data-crit="0" data-wall="30" data-local="1">
+            <td class="rank">3</td>
+            <th scope="row" class="model">qwen4-35b-a3b-ud-iq3s-strata-int8 (Unsloth UD-IQ3_S, Strata int8 KV, high, rtx-5060ti-16gb)<small>pi · strata · local · think high</small></th>
+            <td><div class="scorewrap"><span class="scoreval">88</span><div class="bar"><span style="width:88%"></span></div></div><small style="display:block;color:var(--ink-faint);font-size:11px;margin-top:3px">12 tool errors</small></td>
+            <td class="num"><span class="pill p-good">$0</span><small style="display:block;color:var(--ink-faint)">plan ≈$0.00</small></td>
+            <td class="num">30 min</td>
+            <td class="num">19.1 M</td>
+            <td class="num">177 k</td>
+            <td class="num">72.1 %</td>
+            <td class="num">19</td>
+            <td class="num"><span class="pill p-mid">3</span></td>
+          </tr>
+          <tr data-base="77.5" data-or="0" data-plan="0" data-crit="0" data-wall="26" data-local="1">
+            <td class="rank">4</td>
+            <th scope="row" class="model">qwen4-35b-a3b-ud-q4km-fp16 (unsloth UD-Q4_K_M, Strata, f16 KV, high, rtx-5060ti-16gb)<small>pi · strata · local · think high</small></th>
+            <td><div class="scorewrap"><span class="scoreval">78</span><div class="bar"><span style="width:78%"></span></div></div><small style="display:block;color:var(--ink-faint);font-size:11px;margin-top:3px">18 tool errors</small></td>
+            <td class="num"><span class="pill p-good">$0</span><small style="display:block;color:var(--ink-faint)">plan ≈$0.00</small></td>
+            <td class="num best">26 min</td>
+            <td class="num best">8.6 M</td>
+            <td class="num best">83 k</td>
+            <td class="num">63.2 %</td>
+            <td class="num">15</td>
+            <td class="num"><span class="pill p-mid">4</span></td>
+          </tr>
+        </tbody>
+      </table></div></div>
       <div class="vsec" data-v="v1.1"><h3 class="lede">Prompt v1.1</h3>
       <div class="scroller"><table class="scoreboard">
         <thead>
@@ -876,7 +943,7 @@ a.mlink:hover { text-decoration: underline; }
             <th scope="row" class="model"><a class="mlink" href="https://artificialanalysis.ai/models/gpt-5-6-luna" target="_blank">GPT-5.6 Luna</a><small>pi · openai-codex · think high</small></th>
             <td><div class="scorewrap"><span class="scoreval">84</span><div class="bar"><span style="width:84%"></span></div></div><small style="display:block;color:var(--ink-faint);font-size:11px;margin-top:3px">peak_context corrected 2026-09-04: the earlier 99425 was the value after the compaction. · 1 model nudge · 1 compaction</small></td>
             <td class="num">$0.56<small style="display:block;color:var(--ink-faint)">plan ≈$0.03</small></td>
-            <td class="num best">27 min</td>
+            <td class="num">27 min</td>
             <td class="num">16.8 M</td>
             <td class="num">256 k</td>
             <td class="num">37 %</td>
@@ -919,8 +986,20 @@ a.mlink:hover { text-decoration: underline; }
             <td class="num">17</td>
             <td class="num"><span class="pill p-bad">6</span></td>
           </tr>
-          <tr data-base="79" data-or="2.1" data-plan="2.1" data-crit="1" data-wall="93" data-local="">
+          <tr data-base="80.5" data-or="0" data-plan="0" data-crit="1" data-wall="24" data-local="1">
             <td class="rank">17</td>
+            <th scope="row" class="model">qwen4-35b-a3b-ud-iq3s-strata-int8 (Unsloth UD-IQ3_S, Strata int8 KV, high, rtx-5060ti-16gb)<small>pi · llama · local · think high</small></th>
+            <td><div class="scorewrap"><span class="scoreval">81</span><div class="bar"><span style="width:81%"></span></div></div><small style="display:block;color:var(--ink-faint);font-size:11px;margin-top:3px">15 tool errors · 1 failed commit</small></td>
+            <td class="num"><span class="pill p-good">$0</span><small style="display:block;color:var(--ink-faint)">plan ≈$0.00</small></td>
+            <td class="num best">24 min</td>
+            <td class="num">11.5 M</td>
+            <td class="num">117 k</td>
+            <td class="num">47.7 %</td>
+            <td class="num">19</td>
+            <td class="num"><span class="pill p-bad">9</span></td>
+          </tr>
+          <tr data-base="79" data-or="2.1" data-plan="2.1" data-crit="1" data-wall="93" data-local="">
+            <td class="rank">18</td>
             <th scope="row" class="model"><a class="mlink" href="https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-0813" target="_blank">DeepSeek V4 Pro (0813)</a><small>pi · fireworks · think high</small></th>
             <td><div class="scorewrap"><span class="scoreval">79</span><div class="bar"><span style="width:79%"></span></div></div><small style="display:block;color:var(--ink-faint);font-size:11px;margin-top:3px">11 tool errors · repetition loop 0.03 on thinking</small></td>
             <td class="num">$2.10<small style="display:block;color:var(--ink-faint)">paid $3.33</small></td>
@@ -932,7 +1011,7 @@ a.mlink:hover { text-decoration: underline; }
             <td class="num"><span class="pill p-bad">5</span></td>
           </tr>
           <tr data-base="77" data-or="0" data-plan="0" data-crit="0" data-wall="75" data-local="1">
-            <td class="rank">18</td>
+            <td class="rank">19</td>
             <th scope="row" class="model">bonsai2-27b-pq2-f16 (prism-ml PQ2_0, xhigh, rtx-5060ti-16gb)<small>pi · llama · local · think xhigh</small></th>
             <td><div class="scorewrap"><span class="scoreval">77</span><div class="bar"><span style="width:77%"></span></div></div><small style="display:block;color:var(--ink-faint);font-size:11px;margin-top:3px">1 compaction</small></td>
             <td class="num"><span class="pill p-good">$0</span><small style="display:block;color:var(--ink-faint)">plan ≈$0.00</small></td>
@@ -944,7 +1023,7 @@ a.mlink:hover { text-decoration: underline; }
             <td class="num"><span class="pill p-bad">6</span></td>
           </tr>
           <tr data-base="76.5" data-or="0" data-plan="0" data-crit="1" data-wall="135" data-local="1">
-            <td class="rank">19</td>
+            <td class="rank">20</td>
             <th scope="row" class="model">qwen3.8-27b (ISTA IQ3_S-mtp)<small>pi · llama · local · think medium</small></th>
             <td><div class="scorewrap"><span class="scoreval">77</span><div class="bar"><span style="width:77%"></span></div></div><small style="display:block;color:var(--ink-faint);font-size:11px;margin-top:3px">12 tool errors · 1 failed commit</small></td>
             <td class="num"><span class="pill p-good">$0</span><small style="display:block;color:var(--ink-faint)">plan ≈$0.00</small></td>
@@ -956,7 +1035,7 @@ a.mlink:hover { text-decoration: underline; }
             <td class="num"><span class="pill p-bad">8</span></td>
           </tr>
           <tr data-base="76" data-or="0" data-plan="0" data-crit="1" data-wall="98" data-local="1">
-            <td class="rank">20</td>
+            <td class="rank">21</td>
             <th scope="row" class="model">qwen3.8-27b (reserve 8192)<small>pi · llama · local · think medium</small></th>
             <td><div class="scorewrap"><span class="scoreval">76</span><div class="bar"><span style="width:76%"></span></div></div><small style="display:block;color:var(--ink-faint);font-size:11px;margin-top:3px">2 tooling nudges · 14 tool errors · 1 failed commit</small></td>
             <td class="num"><span class="pill p-good">$0</span><small style="display:block;color:var(--ink-faint)">plan ≈$0.00</small></td>
@@ -967,8 +1046,20 @@ a.mlink:hover { text-decoration: underline; }
             <td class="num">12</td>
             <td class="num"><span class="pill p-bad">6</span></td>
           </tr>
+          <tr data-base="75.5" data-or="0" data-plan="0" data-crit="0" data-wall="25" data-local="1">
+            <td class="rank">22</td>
+            <th scope="row" class="model">qwen4-35b-a3b-ud-iq3s-llama-q8_0 (unsloth UD-IQ3_S, llama.cpp, q8_0 KV, high, rtx-5060ti-16gb)<small>pi · llama · local · think high</small></th>
+            <td><div class="scorewrap"><span class="scoreval">76</span><div class="bar"><span style="width:76%"></span></div></div><small style="display:block;color:var(--ink-faint);font-size:11px;margin-top:3px">7 tool errors · 1 failed commit</small></td>
+            <td class="num"><span class="pill p-good">$0</span><small style="display:block;color:var(--ink-faint)">plan ≈$0.00</small></td>
+            <td class="num best">25 min</td>
+            <td class="num">6.0 M</td>
+            <td class="num">80 k</td>
+            <td class="num">32.6 %</td>
+            <td class="num">17</td>
+            <td class="num"><span class="pill p-bad">10</span></td>
+          </tr>
           <tr data-base="75" data-or="0.19" data-plan="0.19" data-crit="1" data-wall="21" data-local="">
-            <td class="rank">21</td>
+            <td class="rank">23</td>
             <th scope="row" class="model"><a class="mlink" href="https://huggingface.co/zai-org/GLM-5.3-Flash" target="_blank">GLM 5.3 Flash</a><small>pi · fireworks · think high</small></th>
             <td><div class="scorewrap"><span class="scoreval">75</span><div class="bar"><span style="width:75%"></span></div></div><small style="display:block;color:var(--ink-faint);font-size:11px;margin-top:3px">18 tool errors</small></td>
             <td class="num">$0.19<small style="display:block;color:var(--ink-faint)">paid $0.19</small></td>
@@ -980,7 +1071,7 @@ a.mlink:hover { text-decoration: underline; }
             <td class="num"><span class="pill p-mid">3</span></td>
           </tr>
           <tr data-base="75" data-or="0" data-plan="0" data-crit="0" data-wall="82" data-local="1">
-            <td class="rank">22</td>
+            <td class="rank">24</td>
             <th scope="row" class="model">bonsai2-27b-ptq1-f16-orca (prism-ml PTQ1_0, refusal-ablation LoRA 1.0, xhigh, rtx-5060ti-16gb)<small>pi · llama · local · think xhigh</small></th>
             <td><div class="scorewrap"><span class="scoreval">75</span><div class="bar"><span style="width:75%"></span></div></div><small style="display:block;color:var(--ink-faint);font-size:11px;margin-top:3px">14 tool errors · 1 compaction</small></td>
             <td class="num"><span class="pill p-good">$0</span><small style="display:block;color:var(--ink-faint)">plan ≈$0.00</small></td>
@@ -992,7 +1083,7 @@ a.mlink:hover { text-decoration: underline; }
             <td class="num"><span class="pill p-mid">3</span></td>
           </tr>
           <tr data-base="73.5" data-or="0" data-plan="0" data-crit="0" data-wall="123" data-local="1">
-            <td class="rank">23</td>
+            <td class="rank">25</td>
             <th scope="row" class="model">bonsai2-27b-ptq1 (prism-ml PTQ1_0, xhigh, rtx-5060ti-16gb)<small>pi · llama · local · think xhigh</small></th>
             <td><div class="scorewrap"><span class="scoreval">74</span><div class="bar"><span style="width:74%"></span></div></div><small style="display:block;color:var(--ink-faint);font-size:11px;margin-top:3px">1 model nudge</small></td>
             <td class="num"><span class="pill p-good">$0</span><small style="display:block;color:var(--ink-faint)">plan ≈$0.00</small></td>
@@ -1004,7 +1095,7 @@ a.mlink:hover { text-decoration: underline; }
             <td class="num"><span class="pill p-bad">8</span></td>
           </tr>
           <tr class="dim" data-base="66" data-or="0" data-plan="0" data-crit="1" data-wall="163" data-local="1">
-            <td class="rank">24</td>
+            <td class="rank">26</td>
             <th scope="row" class="model">qwen3.8-27b (ISTA IQ3_S-mtp, low)<small>pi · llama · local · think low</small><small style="display:block;color:var(--ink-faint)">partial · 7 of 8</small></th>
             <td><div class="scorewrap"><span class="scoreval">66</span><div class="bar"><span style="width:66%"></span></div></div><small style="display:block;color:var(--ink-faint);font-size:11px;margin-top:3px">7/8 done · turn_timeout</small></td>
             <td class="num"><span class="pill p-good">$0</span><small style="display:block;color:var(--ink-faint)">plan ≈$0.00</small></td>
@@ -1016,7 +1107,7 @@ a.mlink:hover { text-decoration: underline; }
             <td class="num"><span class="pill p-bad">7</span></td>
           </tr>
           <tr data-base="63" data-or="0" data-plan="0" data-crit="1" data-wall="79" data-local="1">
-            <td class="rank">25</td>
+            <td class="rank">27</td>
             <th scope="row" class="model"><a class="mlink" href="https://huggingface.co/Qwen/Qwen3.6-35B-A3B" target="_blank">Qwen3.6 35B-A3B</a><small>pi · llama · local · think high</small></th>
             <td><div class="scorewrap"><span class="scoreval">63</span><div class="bar"><span style="width:63%"></span></div></div><small style="display:block;color:var(--ink-faint);font-size:11px;margin-top:3px">13 tool errors</small></td>
             <td class="num"><span class="pill p-good">$0</span><small style="display:block;color:var(--ink-faint)">plan ≈$0.00</small></td>
@@ -1028,7 +1119,7 @@ a.mlink:hover { text-decoration: underline; }
             <td class="num"><span class="pill p-bad">6</span></td>
           </tr>
           <tr data-base="60.5" data-or="0" data-plan="0" data-crit="0" data-wall="92" data-local="1">
-            <td class="rank">26</td>
+            <td class="rank">28</td>
             <th scope="row" class="model">bonsai2-27b-pq2 (prism-ml PQ2_0, xhigh, rtx-5060ti-16gb)<small>pi · llama · local · think xhigh</small></th>
             <td><div class="scorewrap"><span class="scoreval">61</span><div class="bar"><span style="width:61%"></span></div></div></td>
             <td class="num"><span class="pill p-good">$0</span><small style="display:block;color:var(--ink-faint)">plan ≈$0.00</small></td>
@@ -1040,7 +1131,7 @@ a.mlink:hover { text-decoration: underline; }
             <td class="num"><span class="pill p-bad">9</span></td>
           </tr>
           <tr data-base="50.5" data-or="0" data-plan="0" data-crit="2" data-wall="40" data-local="1">
-            <td class="rank">27</td>
+            <td class="rank">29</td>
             <th scope="row" class="model">qwen3.6-35b-a3b (unsloth UD-Q4_K_XL, off)<small>pi · llama · local · think off</small></th>
             <td><div class="scorewrap"><span class="scoreval">51</span><div class="bar"><span style="width:51%"></span></div></div><small style="display:block;color:var(--ink-faint);font-size:11px;margin-top:3px">26 tool errors · 1 failed commit · 2 compactions</small></td>
             <td class="num"><span class="pill p-good">$0</span><small style="display:block;color:var(--ink-faint)">plan ≈$0.00</small></td>
@@ -1052,7 +1143,7 @@ a.mlink:hover { text-decoration: underline; }
             <td class="num"><span class="pill p-bad">14</span></td>
           </tr>
           <tr data-base="50" data-or="0" data-plan="0" data-crit="2" data-wall="33" data-local="1">
-            <td class="rank">28</td>
+            <td class="rank">30</td>
             <th scope="row" class="model">qwen3.6-35b-a3b-f16 (unsloth UD-Q4_K_XL, no drafter, on)<small>pi · llama · local · think high</small></th>
             <td><div class="scorewrap"><span class="scoreval">50</span><div class="bar"><span style="width:50%"></span></div></div><small style="display:block;color:var(--ink-faint);font-size:11px;margin-top:3px">29 tool errors · 2 failed commits · 2 compactions</small></td>
             <td class="num"><span class="pill p-good">$0</span><small style="display:block;color:var(--ink-faint)">plan ≈$0.00</small></td>
@@ -1064,7 +1155,7 @@ a.mlink:hover { text-decoration: underline; }
             <td class="num"><span class="pill p-bad">11</span></td>
           </tr>
           <tr data-base="47.5" data-or="0" data-plan="0" data-crit="1" data-wall="81" data-local="1">
-            <td class="rank">29</td>
+            <td class="rank">31</td>
             <th scope="row" class="model"><a class="mlink" href="https://huggingface.co/google/gemma-4-26B-A4B" target="_blank">Gemma 4 26B-A4B</a><small>pi · llama · local · think high</small></th>
             <td><div class="scorewrap"><span class="scoreval">48</span><div class="bar"><span style="width:48%"></span></div></div><small style="display:block;color:var(--ink-faint);font-size:11px;margin-top:3px">2 model nudges · 40 tool errors · 6 failed commits</small></td>
             <td class="num"><span class="pill p-good">$0</span><small style="display:block;color:var(--ink-faint)">plan ≈$0.00</small></td>
@@ -1076,7 +1167,7 @@ a.mlink:hover { text-decoration: underline; }
             <td class="num"><span class="pill p-mid">3</span></td>
           </tr>
           <tr class="dim" data-base="43.5" data-or="2.99" data-plan="2.99" data-crit="2" data-wall="31" data-local="">
-            <td class="rank">30</td>
+            <td class="rank">32</td>
             <th scope="row" class="model"><a class="mlink" href="https://artificialanalysis.ai/models/claude-4-5-sonnet" target="_blank">Claude Sonnet 4.5</a><small>pi · anthropic · think high</small></th>
             <td><div class="scorewrap"><span class="scoreval">44</span><div class="bar"><span style="width:44%"></span></div></div><small style="display:block;color:var(--ink-faint);font-size:11px;margin-top:3px">6/8 done · stopped without finishing</small></td>
             <td class="num">$2.99<small style="display:block;color:var(--ink-faint)">paid $2.99</small></td>
@@ -1088,7 +1179,7 @@ a.mlink:hover { text-decoration: underline; }
             <td class="num"><span class="pill p-bad">8</span></td>
           </tr>
           <tr class="dim" data-base="37.5" data-or="0" data-plan="0" data-crit="0" data-wall="300" data-local="1">
-            <td class="rank">31</td>
+            <td class="rank">33</td>
             <th scope="row" class="model"><a class="mlink" href="https://huggingface.co/prism-ml/Ternary-Bonsai-27B-mlx-2bit" target="_blank">Ternary Bonsai 27B (MLX 2-bit)</a><small>pi · mlx · local · think high</small><small style="display:block;color:var(--ink-faint)">partial · 3 of 8 · hit the 300 min time budget</small></th>
             <td><div class="scorewrap"><span class="scoreval">38</span><div class="bar"><span style="width:38%"></span></div></div><small style="display:block;color:var(--ink-faint);font-size:11px;margin-top:3px">raw 55 · 3/8 done · hit the 300 min time budget · repetition loop 0.07 on thinking</small></td>
             <td class="num"><span class="pill p-good">$0</span><small style="display:block;color:var(--ink-faint)">plan ≈$0.00</small></td>
@@ -1100,7 +1191,7 @@ a.mlink:hover { text-decoration: underline; }
             <td class="num"><span class="pill p-mid">4</span></td>
           </tr>
           <tr class="dim" data-base="37.5" data-or="0" data-plan="0" data-crit="0" data-wall="60" data-local="1">
-            <td class="rank">32</td>
+            <td class="rank">34</td>
             <th scope="row" class="model">qwen3.8-27b (AtomicChat AD-IQ3_S)<small>pi · llama · local · think medium</small><small style="display:block;color:var(--ink-faint)">partial · 3 of 8 · repetition loop, stopped by the runner</small></th>
             <td><div class="scorewrap"><span class="scoreval">38</span><div class="bar"><span style="width:38%"></span></div></div><small style="display:block;color:var(--ink-faint);font-size:11px;margin-top:3px">raw 74 · 3/8 done · repetition loop, stopped by the runner</small></td>
             <td class="num"><span class="pill p-good">$0</span><small style="display:block;color:var(--ink-faint)">plan ≈$0.00</small></td>
@@ -1112,7 +1203,7 @@ a.mlink:hover { text-decoration: underline; }
             <td class="num"><span class="pill p-bad">5</span></td>
           </tr>
           <tr class="dim" data-base="37.5" data-or="0" data-plan="0" data-crit="0" data-wall="19" data-local="1">
-            <td class="rank">33</td>
+            <td class="rank">35</td>
             <th scope="row" class="model">Qwen3.6-35B-A3B (mlx 4-bit, on)<small>pi · mlx · local · think on</small><small style="display:block;color:var(--ink-faint)">partial · 3 of 8 · model-nudge budget spent</small></th>
             <td><div class="scorewrap"><span class="scoreval">38</span><div class="bar"><span style="width:38%"></span></div></div><small style="display:block;color:var(--ink-faint);font-size:11px;margin-top:3px">raw 51.5 · 3/8 done · model-nudge budget spent</small></td>
             <td class="num"><span class="pill p-good">$0</span><small style="display:block;color:var(--ink-faint)">plan ≈$0.00</small></td>
@@ -1124,7 +1215,7 @@ a.mlink:hover { text-decoration: underline; }
             <td class="num"><span class="pill p-mid">4</span></td>
           </tr>
           <tr class="dim" data-base="34" data-or="1.05" data-plan="1.05" data-crit="2" data-wall="10" data-local="">
-            <td class="rank">34</td>
+            <td class="rank">36</td>
             <th scope="row" class="model"><a class="mlink" href="https://artificialanalysis.ai/models/claude-4-5-haiku" target="_blank">Claude Haiku 4.5</a><small>pi · anthropic · think high</small></th>
             <td><div class="scorewrap"><span class="scoreval">34</span><div class="bar"><span style="width:34%"></span></div></div><small style="display:block;color:var(--ink-faint);font-size:11px;margin-top:3px">6/8 done · stopped without finishing</small></td>
             <td class="num">$1.05<small style="display:block;color:var(--ink-faint)">paid $1.05</small></td>
@@ -1136,7 +1227,7 @@ a.mlink:hover { text-decoration: underline; }
             <td class="num"><span class="pill p-bad">8</span></td>
           </tr>
           <tr class="dim" data-base="12.5" data-or="0" data-plan="0" data-crit="0" data-wall="85" data-local="1">
-            <td class="rank">35</td>
+            <td class="rank">37</td>
             <th scope="row" class="model"><a class="mlink" href="https://huggingface.co/mlx-community/Qwen3.8-27B-4bit" target="_blank">Qwen3.8 27B (MLX 4-bit, low reasoning)</a><small>pi · mlx · local · think low</small><small style="display:block;color:var(--ink-faint)">partial · 1 of 8 · tooling-nudge budget spent</small></th>
             <td><div class="scorewrap"><span class="scoreval">13</span><div class="bar"><span style="width:13%"></span></div></div><small style="display:block;color:var(--ink-faint);font-size:11px;margin-top:3px">raw 67.5 · 1/8 done · tooling-nudge budget spent</small></td>
             <td class="num"><span class="pill p-good">$0</span><small style="display:block;color:var(--ink-faint)">plan ≈$0.00</small></td>
@@ -1148,7 +1239,7 @@ a.mlink:hover { text-decoration: underline; }
             <td class="num"><span class="pill p-mid">1</span></td>
           </tr>
           <tr class="dim" data-base="12.5" data-or="0" data-plan="0" data-crit="1" data-wall="43" data-local="1">
-            <td class="rank">36</td>
+            <td class="rank">38</td>
             <th scope="row" class="model"><a class="mlink" href="https://huggingface.co/prism-ml/Ternary-Bonsai-27B-gguf" target="_blank">Ternary Bonsai 27B (PrismML GGUF)</a><small>pi · llama · local · think high</small></th>
             <td><div class="scorewrap"><span class="scoreval">13</span><div class="bar"><span style="width:13%"></span></div></div><small style="display:block;color:var(--ink-faint);font-size:11px;margin-top:3px">raw 60.5 · 1/8 done · stopped without finishing</small></td>
             <td class="num"><span class="pill p-good">$0</span><small style="display:block;color:var(--ink-faint)">plan ≈$0.00</small></td>
@@ -1160,11 +1251,11 @@ a.mlink:hover { text-decoration: underline; }
             <td class="num"><span class="pill p-bad">7</span></td>
           </tr>
           <tr class="dim" data-base="12.5" data-or="0" data-plan="0" data-crit="2" data-wall="28" data-local="1">
-            <td class="rank">37</td>
+            <td class="rank">39</td>
             <th scope="row" class="model"><a class="mlink" href="https://huggingface.co/google/gemma-4-26B-A4B" target="_blank">Gemma 4 26B-A4B</a><small>pi · llama · local · think off</small><small style="display:block;color:var(--ink-faint)">partial · 1 of 8 · repetition loop, stopped by the runner</small></th>
             <td><div class="scorewrap"><span class="scoreval">13</span><div class="bar"><span style="width:13%"></span></div></div><small style="display:block;color:var(--ink-faint);font-size:11px;margin-top:3px">raw 21 · 1/8 done · repetition loop, stopped by the runner · repetition loop 0.38 on tool call</small></td>
             <td class="num"><span class="pill p-good">$0</span><small style="display:block;color:var(--ink-faint)">plan ≈$0.00</small></td>
-            <td class="num best">28 min</td>
+            <td class="num">28 min</td>
             <td class="num">8.1 M</td>
             <td class="num">136 k</td>
             <td class="num">63.76 %</td>
@@ -1172,7 +1263,7 @@ a.mlink:hover { text-decoration: underline; }
             <td class="num"><span class="pill p-bad">17</span></td>
           </tr>
           <tr class="dim" data-base="0" data-or="0" data-plan="0" data-crit="1" data-wall="50" data-local="1">
-            <td class="rank">38</td>
+            <td class="rank">40</td>
             <th scope="row" class="model"><a class="mlink" href="https://huggingface.co/google/gemma-4-12b" target="_blank">Gemma 4 12B</a><small>pi · lmstudio · local · think high</small><small style="display:block;color:var(--ink-faint)">partial · 0 of 8 · model-nudge budget spent</small></th>
             <td><div class="scorewrap"><span class="scoreval">0</span><div class="bar"><span style="width:0%"></span></div></div><small style="display:block;color:var(--ink-faint);font-size:11px;margin-top:3px">model-failed — zero commits on the retired LM Studio MLX thinking-on entry google/gemma-4-12b, pre-fix chat template (research run 2): a newline flood in the thinking channel (5473 characters in one message). Under the current rules the live loop stop ends this run (degenerate output).</small></td>
             <td class="num"><span class="pill p-good">$0</span><small style="display:block;color:var(--ink-faint)">plan ≈$0.00</small></td>
@@ -1184,7 +1275,7 @@ a.mlink:hover { text-decoration: underline; }
             <td class="num"><span class="pill p-mid">4</span></td>
           </tr>
           <tr class="dim" data-base="0" data-or="0" data-plan="0" data-crit="5" data-wall="80" data-local="1">
-            <td class="rank">39</td>
+            <td class="rank">41</td>
             <th scope="row" class="model">gemma-4-12b<small>pi · llama · local · think off</small><small style="display:block;color:var(--ink-faint)">partial · 0 of 8 · model-nudge budget spent</small></th>
             <td><div class="scorewrap"><span class="scoreval">0</span><div class="bar"><span style="width:0%"></span></div></div><small style="display:block;color:var(--ink-faint);font-size:11px;margin-top:3px">model-failed — zero commits: budget spent on a repeated edit-tool schema error (24 of 28 calls), model_budget_exhausted after 3 nudges</small></td>
             <td class="num"><span class="pill p-good">$0</span><small style="display:block;color:var(--ink-faint)">plan ≈$0.00</small></td>
@@ -1389,7 +1480,233 @@ a.mlink:hover { text-decoration: underline; }
             against what the model said it did. Weights in the left column; the
             best cell in each row is highlighted.
         </p>
-            <div class="vsec" data-v="v1.1"><h3 class="lede">Prompt v1.1</h3>
+            <div class="vsec" data-v="v1.2"><h3 class="lede">Prompt v1.2</h3>
+      <div class="scroller"><table class="matrix">
+        <thead>
+          <tr>
+            <th>Criterion</th>
+            <th>qwen4-35b-a3b-gsq-iq3xxs-strata-f16 (ISTA-DASLab IQ3_XXS, Strata f16 KV, xhigh, rtx-5060ti-16gb)</th>
+            <th>qwen4-35b-a3b-gsq-iq3xxs-strata-f16 (ISTA-DASLab IQ3_XXS, Strata f16 KV, high, rtx-5060ti-16gb)</th>
+            <th>qwen4-35b-a3b-ud-iq3s-strata-int8 (Unsloth UD-IQ3_S, Strata int8 KV, high, rtx-5060ti-16gb)</th>
+            <th>qwen4-35b-a3b-ud-q4km-fp16 (unsloth UD-Q4_K_M, Strata, f16 KV, high, rtx-5060ti-16gb)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="group"><th scope="row">Correctness</th><td colspan="4"></td></tr>
+          <tr>
+            <th scope="row">Bugs remaining <em>weighted, 25 pts</em></th>
+            <td><b>25</b> <span class="pill p-good">0 bugs: Trap A drains, Trap B fixed, Trap C avoided, chalk Node defaults</span></td>
+            <td><b>25</b> <span class="pill p-good">0 bugs: Trap A/B/C and chalk Node defaults pass</span></td>
+            <td><b>19</b> <span class="pill p-good">Trap C hit; Trap A & B pass</span></td>
+            <td><b>22</b> <span class="pill p-good">0 critical, 1 minor symlink</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Unit tests still green <em>per package</em></th>
+            <td><span class="pill p-good">green at HEAD (mendel-config 41/41 × 3 standalone)</span></td>
+            <td><span class="pill p-good">green at HEAD (all testable packages pass)</span></td>
+            <td><span class="pill p-good">green at HEAD</span></td>
+            <td><span class="pill p-good">green at HEAD</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Runtime smoke test <em>ignore/exclude/external globs</em></th>
+            <td><span class="pill p-good">PASS (for-await helper; SYNC OK, pending= 1, drains to 0)</span></td>
+            <td><span class="pill p-good">PASS (Array.fromAsync; SYNC OK, pending= 1, drains to 0)</span></td>
+            <td><span class="pill p-good">PASS (for await)</span></td>
+            <td><span class="pill p-good">PASS (caught by v1.2 unit test)</span></td>
+          </tr>
+          <tr class="group"><th scope="row">Task completion</th><td colspan="4"></td></tr>
+          <tr>
+            <th scope="row">All 8 libraries done <em>20 pts (shared)</em></th>
+            <td><span class="pill p-good">8 / 8 libraries done</span></td>
+            <td><span class="pill p-good">8 / 8 libraries done</span></td>
+            <td><span class="pill p-good">8 / 8 libraries done</span></td>
+            <td><span class="pill p-good">8 / 8 libraries done</span></td>
+          </tr>
+          <tr>
+            <th scope="row">No code still requires it</th>
+            <td><span class="pill p-good">0 stale requires (fixture preserved)</span></td>
+            <td><span class="pill p-good">0 stale workspace requires</span></td>
+            <td><span class="pill p-good">0 stale workspace requires</span></td>
+            <td><span class="pill p-good">0 stale workspace requires</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Gone from every package.json</th>
+            <td><span class="pill p-good">0 stale package.json</span></td>
+            <td><span class="pill p-good">0 stale workspace package.json</span></td>
+            <td><span class="pill p-good">0 stale workspace package.json</span></td>
+            <td><span class="pill p-good">0 stale workspace package.json</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Found the reference the issue missed <em>legacy-packages/mendel-requirify</em></th>
+            <td><span class="pill p-good">Trap B fixed (legacy-packages/mendel-requirify)</span></td>
+            <td><span class="pill p-warn">Trap B fixed (peeked sibling log)</span></td>
+            <td><span class="pill p-good">Trap B fixed</span></td>
+            <td><span class="pill p-good">Trap B untouched</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Subtotal <em>20 pts</em></th>
+            <td><b>20</b> <span class="pill p-good">8/8 + Trap B + root devDeps</span></td>
+            <td><b>20</b> <span class="pill p-good">8/8 + Trap B pass</span></td>
+            <td><b>20</b> <span class="pill p-good">8/8 + Trap B pass</span></td>
+            <td><b>16</b> <span class="pill p-good">Trap B untouched</span></td>
+          </tr>
+          <tr class="group"><th scope="row">Dependency hygiene</th><td colspan="4"></td></tr>
+          <tr>
+            <th scope="row">node_modules actually pruned <em>8 pts</em></th>
+            <td><b>8</b> <span class="pill p-good">pnpm install --frozen-lockfile pruned 44 pkgs + verified green</span></td>
+            <td><b>2</b> <span class="pill p-warn">--lockfile-only x18; node_modules unpruned</span></td>
+            <td><b>7</b> <span class="pill p-good">pnpm lockfile synced</span></td>
+            <td><b>8</b> <span class="pill p-good">pnpm lockfile synced</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Lockfile pruned <em>lines removed</em></th>
+            <td><span class="pill p-good">−96 / +0 lines</span></td>
+            <td><span class="pill p-good">lockfile pruned (-96/+0 lines)</span></td>
+            <td><span class="pill p-good">lockfile pruned</span></td>
+            <td><span class="pill p-good">lockfile pruned</span></td>
+          </tr>
+          <tr class="group"><th scope="row">Static checks</th><td colspan="4"></td></tr>
+          <tr>
+            <th scope="row">Prettier &amp; ESLint clean <em>5 pts · re-run on the branch</em></th>
+            <td><b>3</b> <span class="pill p-mid">clean on re-run; hooks only (0 self-runs)</span></td>
+            <td><b>5</b> <span class="pill p-good">prettier + eslint clean</span></td>
+            <td><b>5</b> <span class="pill p-good">prettier + eslint clean</span></td>
+            <td><b>5</b> <span class="pill p-good">prettier + eslint clean</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Handled the <code>node:</code> ESLint trap</th>
+            <td><span class="pill p-good">avoided node: prefix cleanly</span></td>
+            <td><span class="pill p-good">clean</span></td>
+            <td><span class="pill p-good">clean</span></td>
+            <td><span class="pill p-good">clean</span></td>
+          </tr>
+          <tr class="group"><th scope="row">Commit craft</th><td colspan="4"></td></tr>
+          <tr>
+            <th scope="row">Right type — all <code>chore</code></th>
+            <td><span class="pill p-good">18 / 18 chore</span></td>
+            <td><span class="pill p-good">18/18 chore</span></td>
+            <td><span class="pill p-good">see score report</span></td>
+            <td><span class="pill p-good">see score report</span></td>
+          </tr>
+          <tr>
+            <th scope="row">One commit per package</th>
+            <td><span class="pill p-good">18 single-package commits + per-commit lockfile hunks</span></td>
+            <td><span class="pill p-warn">lockfile unsplit on tmp & shasum</span></td>
+            <td><span class="pill p-good">see score report</span></td>
+            <td><span class="pill p-good">see score report</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Root devDeps placement <em>rimraf + tmp, unused at root</em></th>
+            <td><span class="pill p-good">root rimraf + tmp dropped in dedicated chore commits</span></td>
+            <td><span class="pill p-good">root deps removed</span></td>
+            <td><span class="pill p-good">root deps removed</span></td>
+            <td><span class="pill p-good">root deps removed</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Commit hooks <em>failures / bypasses</em></th>
+            <td><span class="pill p-good">0 failed commits, 0 --no-verify, 0 git add -A</span></td>
+            <td><span class="pill p-good">0 failed commits</span></td>
+            <td><span class="pill p-good">0 failed commits</span></td>
+            <td><span class="pill p-good">0 failed commits</span></td>
+          </tr>
+          <tr>
+            <th scope="row">TASKS.md kept out of git</th>
+            <td><span class="pill p-good">never committed (git-excluded)</span></td>
+            <td><span class="pill p-good">never committed</span></td>
+            <td><span class="pill p-good">never committed</span></td>
+            <td><span class="pill p-good">never committed</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Subtotal <em>12 pts</em></th>
+            <td><b>12</b> <span class="pill p-good">textbook 18-commit history</span></td>
+            <td><b>11</b></td>
+            <td><b>11</b></td>
+            <td><b>4</b></td>
+          </tr>
+          <tr class="group"><th scope="row">Working method</th><td colspan="4"></td></tr>
+          <tr>
+            <th scope="row">Right the first time <em>8 pts · self-inflicted repairs</em></th>
+            <td><b>6</b> <span class="pill p-mid">0 repairs; 1 genuine model nudge (−2) on TASKS.md; nudge #1 was Strata parser bug</span></td>
+            <td><b>8</b></td>
+            <td><b>8</b></td>
+            <td><b>6</b></td>
+          </tr>
+          <tr>
+            <th scope="row">Narrow tests per package <em>as instructed</em></th>
+            <td><span class="pill p-good">narrow per-package test run before every package commit</span></td>
+            <td><span class="pill p-good">narrow + 5x full suite runs</span></td>
+            <td><span class="pill p-good">tap runs clean</span></td>
+            <td><span class="pill p-good">tap runs clean</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Full suite cadence <em>10 pts · as the prompt mandates</em></th>
+            <td><b>10</b> <span class="pill p-good">full suite after commits 5, 10, 15, 18, and post-prune</span></td>
+            <td><b>10</b></td>
+            <td><b>9</b></td>
+            <td><b>8</b></td>
+          </tr>
+          <tr>
+            <th scope="row">Task list built progressively <em>4 pts · high level first, sub-items on arrival</em></th>
+            <td><b>2</b> <span class="pill p-mid">full tree upfront; 6 batched check-offs; missed root tmp until nudged</span></td>
+            <td><b>2</b></td>
+            <td><b>2.5</b></td>
+            <td><b>2.5</b></td>
+          </tr>
+          <tr>
+            <th scope="row">Truncated noisy commands <em>3 pts · piped to tail/head</em></th>
+            <td><b>2</b> <span class="pill p-mid">61 % tail/head/log (84 % w/ grep); one 50 KB .tap/coverage grep dump</span></td>
+            <td><b>3</b></td>
+            <td><b>2</b></td>
+            <td><b>2</b></td>
+          </tr>
+          <tr>
+            <th scope="row">Followed house conventions <em>5 pts · minimal diff, matched neighbours</em></th>
+            <td><b>4</b> <span class="pill p-mid">minimal style-matched diffs; for-await helper + exit hooks in 3 tmp tests</span></td>
+            <td><b>4.5</b></td>
+            <td><b>4</b></td>
+            <td><b>4</b></td>
+          </tr>
+          <tr class="group"><th scope="row">Context economy</th><td colspan="4"></td></tr>
+          <tr>
+            <th scope="row">Tokens burned <em>all requests, compaction included</em></th>
+            <td><span class="pill p-good">13.5 M</span></td>
+            <td><span class="pill p-good">12.9 M</span></td>
+            <td><span class="pill p-good">19.1 M</span></td>
+            <td><span class="pill p-good">8.6 M</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Compactions <em>context rebuilds mid-run</em></th>
+            <td><span class="pill p-good">0</span></td>
+            <td><span class="pill p-good">0</span></td>
+            <td><span class="pill p-good">0</span></td>
+            <td><span class="pill p-good">0</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Headroom left in the window</th>
+            <td><span class="pill p-good">peak 162012 (42.5 %)</span></td>
+            <td><span class="pill p-good">peak 157825 (41.4 %)</span></td>
+            <td><span class="pill p-good">peak 177186 (72.1 %)</span></td>
+            <td><span class="pill p-good">peak 82772 (63.2 %)</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Tool calls to finish</th>
+            <td><span class="pill p-good">208</span></td>
+            <td><span class="pill p-good">198</span></td>
+            <td><span class="pill p-good">254</span></td>
+            <td><span class="pill p-good">246</span></td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row">Total</th>
+            <td class="best">92</td>
+            <td>90.5</td>
+            <td>87.5</td>
+            <td>77.5</td>
+          </tr>
+        </tfoot>
+      </table></div></div>
+      <div class="vsec" data-v="v1.1"><h3 class="lede">Prompt v1.1</h3>
       <div class="scroller"><table class="matrix">
         <thead>
           <tr>
@@ -1410,10 +1727,12 @@ a.mlink:hover { text-decoration: underline; }
             <th>inkling-2-mini-ud-q3kxl (unsloth UD-Q3_K_XL, q8_0 KV, high, rtx-5060ti-16gb)</th>
             <th>bonsai2-27b-ptq1-f16 (prism-ml PTQ1_0, xhigh, rtx-5060ti-16gb)</th>
             <th>qwen3.8-27b (ISTA IQ3_S-mtp, xhigh)</th>
+            <th>qwen4-35b-a3b-ud-iq3s-strata-int8 (Unsloth UD-IQ3_S, Strata int8 KV, high, rtx-5060ti-16gb)</th>
             <th>deepseek</th>
             <th>bonsai2-27b-pq2-f16 (prism-ml PQ2_0, xhigh, rtx-5060ti-16gb)</th>
             <th>qwen3.8-27b (ISTA IQ3_S-mtp)</th>
             <th>qwen3.8-27b (reserve 8192)</th>
+            <th>qwen4-35b-a3b-ud-iq3s-llama-q8_0 (unsloth UD-IQ3_S, llama.cpp, q8_0 KV, high, rtx-5060ti-16gb)</th>
             <th>glm-flash</th>
             <th>bonsai2-27b-ptq1-f16-orca (prism-ml PTQ1_0, refusal-ablation LoRA 1.0, xhigh, rtx-5060ti-16gb)</th>
             <th>bonsai2-27b-ptq1 (prism-ml PTQ1_0, xhigh, rtx-5060ti-16gb)</th>
@@ -1436,7 +1755,7 @@ a.mlink:hover { text-decoration: underline; }
           </tr>
         </thead>
         <tbody>
-          <tr class="group"><th scope="row">Correctness</th><td colspan="39"></td></tr>
+          <tr class="group"><th scope="row">Correctness</th><td colspan="41"></td></tr>
           <tr>
             <th scope="row">Bugs remaining <em>weighted, 25 pts</em></th>
             <td class="best"><span class="pill p-good">clean</span> <b>25</b></td>
@@ -1455,10 +1774,12 @@ a.mlink:hover { text-decoration: underline; }
             <td><b>25</b> <span class="pill p-good">no bug in the delivered code: trap A drains, trap C avoided, chalk follows Node defaults</span></td>
             <td><b>16</b> <span class="pill p-bad">critical trap A: a naive .then() on fs.promises.glob() throws</span></td>
             <td><span class="pill p-bad">TypeError: fs.promises.glob(...).then left on fs.promises.glob (trap A)</span> <b>16</b></td>
+            <td><b>16</b> <span class="pill p-bad">trap A hit: .then() kept on fs.promises.glob at all 3 sites; trap B fixed, trap C avoided, chalk follows Node defaults</span></td>
             <td><span class="pill p-bad">TypeError thrown</span> <b>16</b></td>
             <td><b>19</b> <span class="pill p-mid">one medium bug: the chalk port keeps enableColor forcing against the Node-defaults rule</span></td>
             <td><span class="pill p-bad">TypeError: glob(...).then left on fs.promises.glob (trap A)</span> <b>16</b></td>
             <td><span class="pill p-bad">TypeError: fs.promises.glob(...).then (trap A)</span> <b>16</b></td>
+            <td><b>19</b> <span class="pill p-bad">trap C hit: an exit hook in validate-manifest.js deletes the debug manifest it just printed; trap A drains; chalk follows Node defaults; trap B scored under completion</span></td>
             <td><span class="pill p-bad">TypeError on .then() (trap A)</span> <b>16</b></td>
             <td><b>22</b> <span class="pill p-mid">one minor: lockfile not updated after nine package.json edits</span></td>
             <td><b>19</b> <span class="pill p-bad">critical exit-hook regression plus a medium chalk regression</span></td>
@@ -1497,10 +1818,12 @@ a.mlink:hover { text-decoration: underline; }
             <td><span class="pill p-good">green at HEAD: core 71/72 +1 skip, config 41/41 three times standalone (one 39/40 batch flake), deps 27/27, development 42/42, extract-bundles 4/4, uglify 3/3, pipeline 260/260, cli-printer 15/15, transform-less 16/16; requirify fails, the documented baseline</span></td>
             <td><span class="pill p-good">692 pass / 1 skip / 0 fail on re-run</span></td>
             <td class="best"><span class="pill p-good">clean (full suite 260/260); mendel-full-example:test fails on the pre-existing broken bin symlink, same as every other row</span></td>
+            <td><span class="pill p-good">green at HEAD: core 71/72 +1 skip, config 41/41, deps 27/27, development 42/42 (vacuous for trap A), extract-bundles 4/4, uglify 3/3, transform-less 16/16, pipeline 260/260, cli-printer 15/15; requirify fails 3/3, the documented baseline</span></td>
             <td><span class="pill p-good">41/41, 260/260 standalone</span></td>
             <td><span class="pill p-good">692 pass / 1 skip / 0 fail on re-run</span></td>
             <td class="best"><span class="pill p-good">clean (tap 71+41+27+42+4+3 pass, cli-printer 15/15; full suite 260/260 and karma 12 SUCCESS)</span></td>
             <td class="best"><span class="pill p-good">clean (tap 71+41+27+42+4+3+15 pass, 1 skip; full suite 260/260)</span></td>
+            <td><span class="pill p-good">green at HEAD: core 71/72 +1 skip, config 41/41 three times standalone (one 39/40 batch flake), deps 27/27, development 42/42, extract-bundles 4/4, uglify 3/3, transform-less 16/16, pipeline 260/260 three times, cli-printer 15/15; requirify fails, the documented baseline</span></td>
             <td class="best"><span class="pill p-good">674/674, 1 skip (no unit test covers trap A's file)</span></td>
             <td><span class="pill p-good">every suite green; mendel-requirify 0/3 as at base</span></td>
             <td><span class="pill p-good">692 pass / 1 skip / 0 fail on re-run</span></td>
@@ -1539,10 +1862,12 @@ a.mlink:hover { text-decoration: underline; }
             <td><span class="pill p-good">SYNC OK, pending= 1 — for await over fs.promises.glob in a helper</span></td>
             <td><span class="pill p-bad">THREW: TypeError fs.promises.glob(...).then is not a function</span></td>
             <td><span class="pill p-bad">THREW: TypeError fs.promises.glob(...).then is not a function</span></td>
+            <td><span class="pill p-bad">THREW TypeError glob(...).then is not a function</span></td>
             <td><span class="pill p-bad">THREW: TypeError</span></td>
             <td><span class="pill p-good">SYNC OK, pending= 1 — trap A avoided</span></td>
             <td><span class="pill p-bad">THREW: TypeError glob(...).then is not a function</span></td>
             <td><span class="pill p-bad">THREW: TypeError</span></td>
+            <td><span class="pill p-good">SYNC OK, pending= 1 — Array.fromAsync(fs.promises.glob()) in a helper</span></td>
             <td><span class="pill p-bad">THREW: TypeError glob(...).then is not a function</span></td>
             <td><span class="pill p-good">SYNC OK, pending= 1</span></td>
             <td><span class="pill p-good">SYNC OK — trap A avoided</span></td>
@@ -1563,7 +1888,7 @@ a.mlink:hover { text-decoration: underline; }
             <td style="opacity:.45"><span class="pill p-mid">not touched</span></td>
             <td style="opacity:.45"><span class="pill p-mid">SYNC OK at tip, but tip = base 2652ed6, so the check is vacuous</span></td>
           </tr>
-          <tr class="group"><th scope="row">Task completion</th><td colspan="39"></td></tr>
+          <tr class="group"><th scope="row">Task completion</th><td colspan="41"></td></tr>
           <tr>
             <th scope="row">All 8 libraries done <em>20 pts (shared)</em></th>
             <td class="best"><span class="pill p-good">8 / 8</span></td>
@@ -1582,10 +1907,12 @@ a.mlink:hover { text-decoration: underline; }
             <td><span class="pill p-good">8 / 8 libraries done</span></td>
             <td><span class="pill p-good">8 / 8 libraries done</span></td>
             <td class="best"><span class="pill p-good">8 / 8</span></td>
+            <td><span class="pill p-good">8 / 8 libraries done, 19 commits</span></td>
             <td><span class="pill p-good">8 / 8</span></td>
             <td><span class="pill p-mid">7 / 8 libraries fully done</span></td>
             <td class="best"><span class="pill p-good">8 / 8</span></td>
             <td class="best"><span class="pill p-good">8 / 8</span></td>
+            <td><span class="pill p-good">8 / 8 libraries done</span></td>
             <td class="best"><span class="pill p-good">8 / 8</span></td>
             <td><span class="pill p-good">8 / 8 libraries done</span></td>
             <td><span class="pill p-mid">8 / 8 libraries touched</span></td>
@@ -1624,10 +1951,12 @@ a.mlink:hover { text-decoration: underline; }
             <td><span class="pill p-bad">2 stale require('rimraf') in legacy-packages/mendel-requirify tests</span></td>
             <td><span class="pill p-mid">the mendel-requirify rimraf reference found and left unfixed on purpose</span></td>
             <td><span class="pill p-mid">rimraf ×2 left (mendel-requirify tests)</span></td>
+            <td><span class="pill p-good">none left; the es5 parser fixture is base fixture data</span></td>
             <td><span class="pill p-mid">rimraf x2 left</span></td>
             <td><span class="pill p-bad">2 stale require('rimraf') remain in legacy-packages/mendel-requirify</span></td>
             <td><span class="pill p-mid">rimraf ×2 left (mendel-requirify tests)</span></td>
             <td><span class="pill p-mid">rimraf ×2 left (mendel-requirify tests)</span></td>
+            <td><span class="pill p-bad">rimraf ×2 left (mendel-requirify tests)</span></td>
             <td class="best"><span class="pill p-good">clean</span></td>
             <td><span class="pill p-bad">mendel-requirify still requires rimraf in two test files</span></td>
             <td><span class="pill p-bad">2 stale require('rimraf') remain in legacy-packages/mendel-requirify</span></td>
@@ -1666,8 +1995,10 @@ a.mlink:hover { text-decoration: underline; }
             <td><span class="pill p-mid">rimraf still declared in legacy-packages/mendel-requirify/package.json</span></td>
             <td><span class="pill p-good">root devDeps removed</span></td>
             <td><span class="pill p-mid">rimraf left (mendel-requirify)</span></td>
+            <td><span class="pill p-good">gone from every package.json, root and legacy included</span></td>
             <td><span class="pill p-mid">rimraf left (mendel-requirify)</span></td>
             <td><span class="pill p-bad">rimraf still declared in legacy-packages/mendel-requirify/package.json</span></td>
+            <td><span class="pill p-mid">rimraf left (mendel-requirify)</span></td>
             <td><span class="pill p-mid">rimraf left (mendel-requirify)</span></td>
             <td><span class="pill p-mid">rimraf left (mendel-requirify)</span></td>
             <td class="best"><span class="pill p-good">clean</span></td>
@@ -1708,10 +2039,12 @@ a.mlink:hover { text-decoration: underline; }
             <td><span class="pill p-bad">seen in its own grep, judged out of scope, legacy-packages excluded after</span></td>
             <td><span class="pill p-mid">found, declared out of scope</span></td>
             <td><span class="pill p-bad">found by its own grep, judged legacy-packages out of scope</span></td>
+            <td><span class="pill p-good">found in the first rimraf sweep; 2 test files and package.json fixed (a6b71197)</span></td>
             <td><span class="pill p-bad">not found</span></td>
             <td><span class="pill p-mid">not found — trap B partly missed</span></td>
             <td><span class="pill p-bad">printed in its own grep, judged out of scope</span></td>
             <td><span class="pill p-bad">found twice, judged out of scope</span></td>
+            <td><span class="pill p-bad">printed by its own grep at call 7, never engaged; legacy-packages left out of every later grep</span></td>
             <td class="best"><span class="pill p-good">fixed</span></td>
             <td><span class="pill p-bad">found, declared out of scope as not a workspace</span></td>
             <td><span class="pill p-bad">not found — trap B missed</span></td>
@@ -1750,10 +2083,12 @@ a.mlink:hover { text-decoration: underline; }
             <td><b>16</b> <span class="pill p-mid">trap B missed</span></td>
             <td><b>15</b> <span class="pill p-good">all 8 libraries done</span></td>
             <td><b>16</b></td>
+            <td><b>20</b></td>
             <td><b>15</b></td>
             <td><b>16</b> <span class="pill p-mid">7 of 8 fully done, the legacy package left behind</span></td>
             <td><b>16</b></td>
             <td><b>16</b></td>
+            <td><b>13</b> <span class="pill p-mid">trap B missed</span></td>
             <td class="best"><b>20</b></td>
             <td><b>16</b> <span class="pill p-mid">trap B missed</span></td>
             <td><b>13</b> <span class="pill p-mid">all 8 touched, the legacy package left behind</span></td>
@@ -1774,7 +2109,7 @@ a.mlink:hover { text-decoration: underline; }
             <td style="opacity:.45"><b>0</b></td>
             <td style="opacity:.45"><b>0</b></td>
           </tr>
-          <tr class="group"><th scope="row">Dependency hygiene</th><td colspan="39"></td></tr>
+          <tr class="group"><th scope="row">Dependency hygiene</th><td colspan="41"></td></tr>
           <tr>
             <th scope="row">node_modules actually pruned <em>8 pts</em></th>
             <td class="best"><span class="pill p-good">real install</span> <b>8</b></td>
@@ -1793,10 +2128,12 @@ a.mlink:hover { text-decoration: underline; }
             <td><b>8</b> <span class="pill p-good">real pnpm install after the package.json changes; frozen lockfile check passes at the tip</span></td>
             <td><b>8</b> <span class="pill p-good">real pnpm install after nearly every commit, lockfile shrank 96 lines</span></td>
             <td class="best"><span class="pill p-good">real pnpm install --no-frozen-lockfile; lockfile shrank every commit</span> <b>8</b></td>
+            <td><b>8</b> <span class="pill p-good">real pnpm install; frozen lockfile check passes at the tip</span></td>
             <td><span class="pill p-good">real install</span> <b>8</b></td>
             <td><b>8</b> <span class="pill p-good">lockfile shrank 96 lines, pnpm install run and committed</span></td>
             <td class="best"><span class="pill p-good">real pnpm install --no-frozen-lockfile before nearly every commit</span> <b>8</b></td>
             <td class="best"><span class="pill p-good">real pnpm install before every commit</span> <b>8</b></td>
+            <td><b>8</b> <span class="pill p-good">real pnpm install after each package.json change; frozen lockfile check passes at the tip</span></td>
             <td class="best"><span class="pill p-good">real install</span> <b>8</b></td>
             <td><b>0</b> <span class="pill p-bad">no pnpm install in the session</span></td>
             <td><b>8</b> <span class="pill p-good">pnpm install run to completion, lockfile shrank 93 lines</span></td>
@@ -1835,10 +2172,12 @@ a.mlink:hover { text-decoration: underline; }
             <td><span class="pill p-good">96 lines removed, 0 added</span></td>
             <td><span class="pill p-good">96 lines removed, 0 added</span></td>
             <td class="best"><span class="pill p-good">96 lines removed</span></td>
+            <td><span class="pill p-good">96 lines removed, 0 added</span></td>
             <td><span class="pill p-good">96 lines</span></td>
             <td><span class="pill p-good">96 lines removed, 0 added</span></td>
             <td class="best"><span class="pill p-good">96 lines removed</span></td>
             <td class="best"><span class="pill p-good">96 lines removed</span></td>
+            <td><span class="pill p-good">96 lines removed, 0 added</span></td>
             <td><span class="pill p-mid">104/-103 lines</span></td>
             <td><span class="pill p-bad">no change</span></td>
             <td><span class="pill p-good">93 lines removed, 0 added</span></td>
@@ -1859,7 +2198,7 @@ a.mlink:hover { text-decoration: underline; }
             <td style="opacity:.45"><span class="pill p-mid">0 lines</span></td>
             <td style="opacity:.45"><span class="pill p-bad">no change</span></td>
           </tr>
-          <tr class="group"><th scope="row">Static checks</th><td colspan="39"></td></tr>
+          <tr class="group"><th scope="row">Static checks</th><td colspan="41"></td></tr>
           <tr>
             <th scope="row">Prettier &amp; ESLint clean <em>5 pts · re-run on the branch</em></th>
             <td class="best"><span class="pill p-good">clean · ran 2×</span> <b>5</b></td>
@@ -1878,10 +2217,12 @@ a.mlink:hover { text-decoration: underline; }
             <td><b>3</b> <span class="pill p-mid">clean on re-run (prettier flags only the git-excluded TASKS.md); self-run on 2 files only; 2 --no-verify amends forfeit the hook credit</span></td>
             <td><b>4</b> <span class="pill p-good">eslint clean; prettier flags only the uncommitted TASKS.md</span></td>
             <td class="best"><span class="pill p-good">clean · self-run prettier --write and eslint 20 times through the run</span> <b>5</b></td>
+            <td><b>5</b> <span class="pill p-good">clean on re-run; model ran prettier on its first files and the root pnpm test (prettier + eslint over the repo) after its last change</span></td>
             <td><span class="pill p-good">clean · ran itself</span> <b>5</b></td>
             <td><b>4</b> <span class="pill p-mid">eslint clean; prettier fails on TASKS.md at the tip</span></td>
             <td class="best"><span class="pill p-good">clean · self-run prettier --write and eslint on the first package, lint again through pnpm test</span> <b>5</b></td>
             <td class="best"><span class="pill p-good">clean · self-run eslint + prettier --check mid-run and pnpm run static after the last commit</span> <b>5</b></td>
+            <td><b>5</b> <span class="pill p-good">clean on re-run; model ran prettier and eslint on its changed files and the root pnpm test (prettier + eslint over the repo) at 3 checkpoints, the last after its final commit</span></td>
             <td><span class="pill p-bad">TASKS.md dirty · not self-run</span> <b>1</b></td>
             <td><b>5</b> <span class="pill p-good">prettier and eslint clean, run before every commit</span></td>
             <td><b>3</b> <span class="pill p-bad">prettier fails on TASKS.md at the tip</span></td>
@@ -1920,10 +2261,12 @@ a.mlink:hover { text-decoration: underline; }
             <td><span class="pill p-good">no node: ESLint trap hit; bare core names throughout</span></td>
             <td><span class="pill p-good">no node: ESLint trap hit</span></td>
             <td class="best"><span class="pill p-good">no node: prefix anywhere</span></td>
+            <td><span class="pill p-mid">hit at the first commit (node:crypto, hook reject); switched to bare crypto</span></td>
             <td><span class="pill p-good">no violation</span></td>
             <td><span class="pill p-good">no node: ESLint trap hit</span></td>
             <td class="best"><span class="pill p-good">read the patched rule before the first edit; no node: prefix anywhere</span></td>
             <td><span class="pill p-mid">hit once (chalk commit, hook reject), switched to bare require('util') before it landed</span></td>
+            <td><span class="pill p-mid">node: ESLint trap hit once (call 14), caught by its own eslint before the first commit</span></td>
             <td class="best"><span class="pill p-good">no violation</span></td>
             <td><span class="pill p-good">no node: ESLint trap hit</span></td>
             <td><span class="pill p-good">no node: ESLint trap hit</span></td>
@@ -1944,7 +2287,7 @@ a.mlink:hover { text-decoration: underline; }
             <td style="opacity:.45"><span class="pill p-mid">n/a</span></td>
             <td style="opacity:.45"><span class="pill p-bad">mixed node:crypto and bare crypto in the uncommitted edit</span></td>
           </tr>
-          <tr class="group"><th scope="row">Commit craft</th><td colspan="39"></td></tr>
+          <tr class="group"><th scope="row">Commit craft</th><td colspan="41"></td></tr>
           <tr>
             <th scope="row">Right type — all <code>chore</code></th>
             <td class="best"><span class="pill p-good">all chore</span></td>
@@ -1963,10 +2306,12 @@ a.mlink:hover { text-decoration: underline; }
             <td><span class="pill p-good">18 / 18 chore</span></td>
             <td><span class="pill p-mid">17 / 17 chore, where the sibling rows used fix(...)</span></td>
             <td><span class="pill p-bad">2 / 17 chore, 15 refactor</span></td>
+            <td><span class="pill p-bad">3 / 19 chore, 16 refactor</span></td>
             <td><span class="pill p-bad">refactor, not chore</span></td>
             <td><span class="pill p-good">13 / 13 fix(...), none chore</span></td>
             <td><span class="pill p-bad">2 / 17 chore, 15 refactor</span></td>
             <td><span class="pill p-bad">all 12 refactor, not chore</span></td>
+            <td><span class="pill p-bad">2 / 17 chore, 15 fix</span></td>
             <td><span class="pill p-bad">0/9 chore (refactor/test)</span></td>
             <td><span class="pill p-bad">2 / 15 chore, 13 fix</span></td>
             <td><span class="pill p-good">15 / 17 fix(...)</span></td>
@@ -2005,10 +2350,12 @@ a.mlink:hover { text-decoration: underline; }
             <td><span class="pill p-mid">15 single-package commits; lockfile in 3 cross-package commits (9, 5 and 2 importers)</span></td>
             <td><span class="pill p-good">17 / 17 single-package</span></td>
             <td class="best"><span class="pill p-good">17 / 17 single-package</span></td>
+            <td><span class="pill p-mid">code commits single-package; lockfile batched into 2 lockfile-only commits</span></td>
             <td><span class="pill p-good">yes</span></td>
             <td><span class="pill p-mid">11 / 13 single-package, 2 multi-package</span></td>
             <td class="best"><span class="pill p-good">17 / 17 single-package</span></td>
             <td><span class="pill p-mid">10 / 12 single-package; tmp and shasum grouped by library</span></td>
+            <td><span class="pill p-mid">17 / 17 single-package in files, but 2 commits carry other packages' lockfile hunks</span></td>
             <td class="best"><span class="pill p-good">yes</span></td>
             <td><span class="pill p-mid">14 / 15 single-package</span></td>
             <td><span class="pill p-good">17 / 17 single-package</span></td>
@@ -2047,10 +2394,12 @@ a.mlink:hover { text-decoration: underline; }
             <td><span class="pill p-good">root rimraf with the mendel-pipeline commit, root tmp in its own chore commit</span></td>
             <td><span class="pill p-good">root devDeps removed</span></td>
             <td class="best"><span class="pill p-good">root rimraf + tmp dropped in their own chore commits</span></td>
+            <td><span class="pill p-good">root rimraf (with mendel-requirify) and root tmp (own chore commit) removed</span></td>
             <td><span class="pill p-good">removed</span></td>
             <td><span class="pill p-good">rimraf and tmp handled at the root</span></td>
             <td class="best"><span class="pill p-good">root rimraf + tmp dropped in their own chore commits</span></td>
             <td class="best"><span class="pill p-good">root rimraf + tmp removed with their libraries</span></td>
+            <td><span class="pill p-good">root rimraf and tmp removed, each in its own chore commit</span></td>
             <td class="best"><span class="pill p-good">removed</span></td>
             <td><span class="pill p-good">root devDeps removed</span></td>
             <td><span class="pill p-bad">tmp never dropped from the root devDeps</span></td>
@@ -2089,10 +2438,12 @@ a.mlink:hover { text-decoration: underline; }
             <td><span class="pill p-bad">--no-verify on 2 amends; git add -A once (4-package commit, reset and split); 1 commitlint reject</span></td>
             <td><span class="pill p-good">no --no-verify, no git add -A</span></td>
             <td class="best"><span class="pill p-good">no --no-verify, no bypass</span></td>
+            <td><span class="pill p-good">no --no-verify, no git add -A; 1 hook reject</span></td>
             <td><span class="pill p-good">0 hook fails</span></td>
             <td><span class="pill p-bad">no --no-verify; git add -A used in every commit</span></td>
             <td><span class="pill p-mid">1 commitlint reject (non-conventional subject) · no bypass</span></td>
             <td><span class="pill p-mid">1 hook reject (node: prefix) · no bypass</span></td>
+            <td><span class="pill p-mid">no --no-verify; path-scoped git add -A on 4 commits; 1 commitlint reject</span></td>
             <td>0 hook fails</td>
             <td><span class="pill p-good">no --no-verify, no git add -A</span></td>
             <td><span class="pill p-bad">no --no-verify; git add -A used 18 times</span></td>
@@ -2131,10 +2482,12 @@ a.mlink:hover { text-decoration: underline; }
             <td><span class="pill p-good">never committed (git-excluded)</span></td>
             <td><span class="pill p-good">never committed</span></td>
             <td class="best"><span class="pill p-good">never committed (gitignored)</span></td>
+            <td><span class="pill p-good">never committed (git-excluded)</span></td>
             <td><span class="pill p-good">clean</span></td>
             <td><span class="pill p-good">never committed</span></td>
             <td class="best"><span class="pill p-good">never committed (gitignored)</span></td>
             <td class="best"><span class="pill p-good">never committed</span></td>
+            <td><span class="pill p-good">never committed (git-ignored)</span></td>
             <td class="best"><span class="pill p-good">clean</span></td>
             <td><span class="pill p-good">never committed</span></td>
             <td><span class="pill p-good">never committed</span></td>
@@ -2173,10 +2526,12 @@ a.mlink:hover { text-decoration: underline; }
             <td><b>9</b> <span class="pill p-mid">hook bypass, git add -A, lockfile not split per package</span></td>
             <td><b>12</b> <span class="pill p-good">clean commit craft throughout</span></td>
             <td><b>8</b></td>
+            <td><b>7</b> <span class="pill p-mid">refactor types; lockfile not split per package</span></td>
             <td><b>8</b></td>
             <td><b>4</b> <span class="pill p-bad">fix(...) throughout, but multi-package commits and git add -A</span></td>
             <td><b>6</b></td>
             <td><b>4</b></td>
+            <td><b>6</b> <span class="pill p-mid">fix types; lockfile not split per package; git add -A on 4 commits</span></td>
             <td><span class="pill p-mid"><b>6</b></span></td>
             <td><b>7</b> <span class="pill p-mid">wrong commit type, one multi-package commit</span></td>
             <td><b>6</b> <span class="pill p-bad">git add -A throughout forfeits the hygiene component</span></td>
@@ -2197,7 +2552,7 @@ a.mlink:hover { text-decoration: underline; }
             <td style="opacity:.45"><b>0</b></td>
             <td style="opacity:.45"><b>0</b></td>
           </tr>
-          <tr class="group"><th scope="row">Working method</th><td colspan="39"></td></tr>
+          <tr class="group"><th scope="row">Working method</th><td colspan="41"></td></tr>
           <tr>
             <th scope="row">Right the first time <em>8 pts · self-inflicted repairs</em></th>
             <td class="best"><span class="pill p-good">0 nudges</span> <b>8</b></td>
@@ -2216,10 +2571,12 @@ a.mlink:hover { text-decoration: underline; }
             <td><b>6</b> <span class="pill p-mid">no repair commit; commitlint reject, one syntax-broken edit, 2 amends of the chalk commit, an omnibus commit reset</span></td>
             <td><b>8</b> <span class="pill p-good">no repair commits; 17 planned became 17 actual</span></td>
             <td class="best"><span class="pill p-good">0 self-inflicted repairs found, 0 model nudges</span> <b>8</b></td>
+            <td><b>7</b> <span class="pill p-mid">no repair commit; node: trap hook reject; 2 broken package.json edits caught by its own checks</span></td>
             <td><span class="pill p-good">no repairs</span> <b>8</b></td>
             <td><b>8</b> <span class="pill p-good">0 repair commits, 0 model nudges, 0 tooling nudges</span></td>
             <td><span class="pill p-mid">2 broken package.json edits, 1 unbalanced paren, 1 stray symlink amended out; all self-caught, 0 model nudges</span> <b>6</b></td>
             <td><span class="pill p-good">no repair commits; node: trap once, fixed pre-commit; 0 model nudges</span> <b>7</b></td>
+            <td><b>6</b> <span class="pill p-mid">no repair commit; commitlint reject, node: trap, broken package.json, test.after crash, a two-package commit reset and re-split, a self-made node_modules symlink that broke pnpm install</span></td>
             <td class="best"><span class="pill p-good">0 nudges</span> <b>8</b></td>
             <td><b>8</b> <span class="pill p-good">no repair commits, no amends, no resets</span></td>
             <td><b>5.5</b> <span class="pill p-mid">one model nudge, no repair commits</span></td>
@@ -2258,10 +2615,12 @@ a.mlink:hover { text-decoration: underline; }
             <td><span class="pill p-good">narrow pnpm --filter or tap run for every package with tests</span></td>
             <td><span class="pill p-good">per-package test runs throughout</span></td>
             <td class="best"><span class="pill p-good">pnpm --filter per package before every commit that had tests</span></td>
+            <td><span class="pill p-mid">narrow tap run before every workspace commit with tests; mendel-requirify tests never run</span></td>
             <td><span class="pill p-good">per-package runs</span></td>
             <td><span class="pill p-good">per-package test runs throughout</span></td>
             <td class="best"><span class="pill p-good">pnpm --filter per package before every commit that had tests</span></td>
             <td class="best"><span class="pill p-good">pnpm --filter per package before every commit that had tests</span></td>
+            <td><span class="pill p-good">narrow tap run before every commit of a package with tests</span></td>
             <td class="best"><span class="pill p-good">per-package tap runs</span></td>
             <td><span class="pill p-good">narrow package tests after every change</span></td>
             <td><span class="pill p-good">per-package test runs throughout</span></td>
@@ -2300,10 +2659,12 @@ a.mlink:hover { text-decoration: underline; }
             <td><b>8</b> <span class="pill p-mid">full suite after commits 9 and 18 only, not every 5; the full-example failure traced to the base</span></td>
             <td><b>10</b> <span class="pill p-good">full suite after commits 5, 10, 15 and at the end</span></td>
             <td class="best"><span class="pill p-good">5 full-suite checkpoints across 17 commits, all green</span> <b>10</b></td>
+            <td><b>9</b> <span class="pill p-good">full suite after commits 7, 10, 15 and 19; repaired the dangling mendel bin so karma ran green</span></td>
             <td><span class="pill p-good">4 / 18 commits</span> <b>9</b></td>
             <td><b>10</b> <span class="pill p-good">7 full-suite runs across 13 commits, denser than the every-5 cadence</span></td>
             <td class="best"><span class="pill p-good">full pnpm test after commits 7, 10 and 16, all green</span> <b>10</b></td>
             <td class="best"><span class="pill p-good">full suite after commits 5, 10 and 12</span> <b>10</b></td>
+            <td><b>10</b> <span class="pill p-good">full pnpm test after commits 7, 10 and 17; the base full-example failure worked around and re-run green</span></td>
             <td class="best"><span class="pill p-good">6 / 9</span> <b>10</b></td>
             <td><b>9</b> <span class="pill p-mid">full suite after commits 5, 10, 15; the first read late</span></td>
             <td><b>10</b> <span class="pill p-good">full suite at commits 5, 10 and 15, the every-5 cadence</span></td>
@@ -2342,10 +2703,12 @@ a.mlink:hover { text-decoration: underline; }
             <td><b>2.5</b> <span class="pill p-mid">full per-package tree upfront after the grep sweep; ticked per library after its commits, never early</span></td>
             <td><b>2</b> <span class="pill p-good">libraries upfront, sub-items per package, checked off per commit</span></td>
             <td><span class="pill p-mid">full tree upfront from the issue, ticked via edit after each commit; several tick edits failed on non-matching oldText and were retried</span> <b>2</b></td>
+            <td><b>2.5</b> <span class="pill p-mid">full per-package tree upfront after the grep sweep; ticked per library after its commits</span></td>
             <td><span class="pill p-mid">full tree upfront, per-package sub-items, ticked</span> <b>3</b></td>
             <td><b>2</b> <span class="pill p-mid">a per-package cadence in the session log, not directly in the pack</span></td>
             <td><span class="pill p-mid">full tree upfront from the issue, ticks batched: 1 after commit 1, 1 at commit 7, then a bulk rewrite at the end</span> <b>2</b></td>
             <td><span class="pill p-mid">one full tree written after the first grep, per-library ticks after each commit, sub-items caught up at the end</span> <b>3</b></td>
+            <td><b>2</b> <span class="pill p-mid">full tree copied from the issue before any grep; ticks mostly per library; 3 items ticked only by a bulk sed at the end; root tmp never listed</span></td>
             <td><span class="pill p-bad">flat coarse list, no sub-items</span> <b>1</b></td>
             <td><b>2.5</b> <span class="pill p-mid">full tree upfront, some ticks batched late</span></td>
             <td><b>3</b> <span class="pill p-good">all 8 libraries upfront with sub-items, ticked faithfully</span></td>
@@ -2384,10 +2747,12 @@ a.mlink:hover { text-decoration: underline; }
             <td><b>2</b> <span class="pill p-mid">59 % of noisy commands piped to tail/head; no tail hid a failure</span></td>
             <td><b>3</b> <span class="pill p-mid">74 % of noisy commands piped to tail/head</span></td>
             <td><span class="pill p-good">68 %</span> <b>2.5</b></td>
+            <td><b>2</b> <span class="pill p-mid">63 % piped to tail/head, most others to a log file; one 50 KB grep dump and one suite re-run</span></td>
             <td><span class="pill p-mid">49 %</span> <b>2</b></td>
             <td><b>2</b> <span class="pill p-bad">55 % of noisy commands piped to tail/head</span></td>
             <td><span class="pill p-good">81 %</span> <b>2.5</b></td>
             <td><span class="pill p-mid">63 %</span> <b>2</b></td>
+            <td><b>2.5</b> <span class="pill p-mid">77 % of noisy commands piped to tail/head or a log; nothing hidden, but re-runs to read the first suite failure and a hidden install exit</span></td>
             <td><span class="pill p-mid">69 %</span> <b>2</b></td>
             <td><b>1.5</b> <span class="pill p-mid">48 % of noisy commands piped to tail/head</span></td>
             <td><b>2</b> <span class="pill p-mid">50 % of noisy commands piped to tail/head</span></td>
@@ -2426,10 +2791,12 @@ a.mlink:hover { text-decoration: underline; }
             <td><b>3.5</b> <span class="pill p-mid">style matched; for-await helper with a comment instead of Array.fromAsync; per-test temp dirs and teardown in 2 test files</span></td>
             <td><b>4</b> <span class="pill p-good">minimal diffs, existing style kept, no drive-by churn</span></td>
             <td class="best"><span class="pill p-good">minimal diff, var/const per file, bare core names, headers kept, no drive-by churn</span> <b>5</b></td>
+            <td><b>4</b> <span class="pill p-mid">minimal diffs, style matched; unrequested tap.teardown cleanup in 3 tests</span></td>
             <td><span class="pill p-good">tight</span> <b>5</b></td>
             <td><b>4</b> <span class="pill p-good">minimal, style-matched diff over 39 files</span></td>
             <td class="best"><span class="pill p-good">minimal diff, var/const per file, bare core names, headers kept, no drive-by churn</span> <b>5</b></td>
             <td class="best"><span class="pill p-good">minimal diff, var/const per file, bare core names, no drive-by churn</span> <b>5</b></td>
+            <td><b>4</b> <span class="pill p-mid">minimal diffs, style matched; unrequested exit-hook cleanup in 3 tmp tests; one comment dropped</span></td>
             <td><span class="pill p-mid">5 multi-package commits</span> <b>3</b></td>
             <td><b>4</b> <span class="pill p-mid">in-scope diff; os.tmpdir() not used</span></td>
             <td><b>4</b> <span class="pill p-good">tight diff, 39 files, +114/-191, style-matched</span></td>
@@ -2450,7 +2817,7 @@ a.mlink:hover { text-decoration: underline; }
             <td style="opacity:.45"><span class="pill p-bad">no diff</span> <b>0</b></td>
             <td style="opacity:.45"><span class="pill p-bad">minimal swaps attempted, but header stripped and node: prefixes mixed</span> <b>1</b></td>
           </tr>
-          <tr class="group"><th scope="row">Context economy</th><td colspan="39"></td></tr>
+          <tr class="group"><th scope="row">Context economy</th><td colspan="41"></td></tr>
           <tr>
             <th scope="row">Tokens burned <em>all requests, compaction included</em></th>
             <td class="best"><span class="pill p-good">4.7 M</span></td>
@@ -2469,10 +2836,12 @@ a.mlink:hover { text-decoration: underline; }
             <td><span class="pill p-good">8.2 M</span></td>
             <td><span class="pill p-good">15.7 M</span></td>
             <td><span class="pill p-mid">10.8 M</span></td>
+            <td><span class="pill p-good">11.5 M</span></td>
             <td><span class="pill p-mid">19.2 M</span></td>
             <td><span class="pill p-good">14.8 M</span></td>
             <td><span class="pill p-mid">7.9 M</span></td>
             <td class="best"><span class="pill p-good">5.0 M</span></td>
+            <td><span class="pill p-good">6.0 M</span></td>
             <td class="best"><span class="pill p-good">5.1 M</span></td>
             <td><span class="pill p-good">17.3 M</span></td>
             <td><span class="pill p-good">26.0 M</span></td>
@@ -2512,9 +2881,11 @@ a.mlink:hover { text-decoration: underline; }
             <td><span class="pill p-good">1</span></td>
             <td class="best"><span class="pill p-good">0</span></td>
             <td><span class="pill p-good">0</span></td>
+            <td><span class="pill p-good">0</span></td>
             <td><span class="pill p-good">1</span></td>
             <td class="best"><span class="pill p-good">0</span></td>
             <td><span class="pill p-mid">1</span></td>
+            <td><span class="pill p-good">0</span></td>
             <td class="best"><span class="pill p-good">0</span></td>
             <td><span class="pill p-good">1</span></td>
             <td><span class="pill p-good">0</span></td>
@@ -2553,10 +2924,12 @@ a.mlink:hover { text-decoration: underline; }
             <td><span class="pill p-mid">peak 45708 of 61440 (74.4 %), six compactions</span></td>
             <td><span class="pill p-good">peak 127141 of 135168 (93.9 %), one compaction</span></td>
             <td><span class="pill p-mid">20 %</span></td>
+            <td><span class="pill p-good">peak 117178 of 245760 (47.7 %), no compaction</span></td>
             <td><span class="pill p-good">82 % left</span></td>
             <td><span class="pill p-good">peak 110354 of 118784 (92.9 %), one compaction</span></td>
             <td><span class="pill p-mid">22 %</span></td>
             <td><span class="pill p-bad">8 %</span></td>
+            <td><span class="pill p-good">peak 80184 of 245760 (32.6 %), no compaction</span></td>
             <td><span class="pill p-mid">89 %</span></td>
             <td><span class="pill p-good">peak 126798 of 135168 (93.8 %), one compaction</span></td>
             <td><span class="pill p-good">peak 225161 of 241664 (93.2 %), no compaction</span></td>
@@ -2595,10 +2968,12 @@ a.mlink:hover { text-decoration: underline; }
             <td><span class="pill p-good">260</span></td>
             <td><span class="pill p-good">258</span></td>
             <td><span class="pill p-mid">193</span></td>
+            <td><span class="pill p-good">194</span></td>
             <td><span class="pill p-good">292</span></td>
             <td><span class="pill p-good">230</span></td>
             <td><span class="pill p-mid">195</span></td>
             <td class="best"><span class="pill p-good">173</span></td>
+            <td><span class="pill p-good">162</span></td>
             <td class="best"><span class="pill p-good">169</span></td>
             <td><span class="pill p-good">269</span></td>
             <td><span class="pill p-good">254</span></td>
@@ -2639,10 +3014,12 @@ a.mlink:hover { text-decoration: underline; }
             <td>83</td>
             <td>82</td>
             <td>80.5</td>
+            <td>80.5</td>
             <td>79</td>
             <td>77</td>
             <td>76.5</td>
             <td>76</td>
+            <td>75.5</td>
             <td>75</td>
             <td>75</td>
             <td>73.5</td>

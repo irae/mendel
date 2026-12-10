@@ -58,7 +58,13 @@ const DEPS = [
     'shasum',
 ];
 const FIXTURE = 'js/es5/foo/browser.js';
-const base = tryGit('merge-base', branch, 'master').trim();
+const baseRef = branch.includes('-guided-')
+    ? 'benchmark-guided-base'
+    : 'benchmark-blind-base';
+const base = (
+    tryGit('merge-base', branch, baseRef).trim() ||
+    tryGit('merge-base', branch, 'master').trim()
+);
 
 const evidence = {
     branch,

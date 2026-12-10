@@ -19,6 +19,11 @@
 # operator's defaults (PLAN.md, and
 # ../choose-a-local-llm/docs/methodology/mendel.md "Window and budget"). Pass
 # them per run; they land in the pinned config only:
+#   MENDEL_WORKTREES_DIR   directory where per-run worktrees are created.
+#                          Default: Worktrees row in
+#                          ~/.config/choose-a-local-llm/machine.md (+ /mendel),
+#                          else $XDG_CACHE_HOME/choose-a-local-llm/worktrees/mendel
+#                          (never the repo's parent directory).
 #   MENDEL_SITE_ID         the site's pi id to read the row from
 #                          (docs/setups/<setup>/models.json), when it differs
 #                          from the model argument (for example a run at a
@@ -52,13 +57,13 @@ case "$bench" in
     guided)
         BASE_COMMIT=benchmark-guided-base
         PROMPT="$BENCH_DIR/prompt-guided.txt"
-        suffix="-guided-v3-issue-13"
+        suffix="-guided-v3.1-issue-13"
         wtprefix="mendel-bench-guided-"
         ;;
     blind)
         BASE_COMMIT=benchmark-blind-base
         PROMPT="$BENCH_DIR/prompt-blind.txt"
-        suffix="-issue-13"
+        suffix="-blind-v1.2-issue-13"
         wtprefix="mendel-bench-"
         ;;
     *)
@@ -87,7 +92,26 @@ slug="$(echo "$model" | tr '/:' '--')"
 [ -n "$thinking" ] && slug="${slug}-${thinking}"
 branch="${slug}${suffix}"
 fslug="${slug}-${bench}"
-wt="$REPO/../${wtprefix}${slug}"
+WORKTREES_DIR="${MENDEL_WORKTREES_DIR:-}"
+if [ -z "$WORKTREES_DIR" ]; then
+    machine_file="${PREFLIGHT_MACHINE_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/choose-a-local-llm/machine.md}"
+    if [ -f "$machine_file" ]; then
+        cfg_wt="$(awk '
+            /^## / { wanted = (substr($0, 4) == "Ports and paths"); next }
+            wanted != 1 { next }
+            /^\|/ {
+                split($0, cell, "|")
+                gsub(/^[ \t`]+|[ \t`]+$/, "", cell[2])
+                gsub(/^[ \t`]+|[ \t`]+$/, "", cell[3])
+                if (cell[2] == "Worktrees") { print cell[3]; exit }
+            }
+        ' "$machine_file")"
+        [ -n "$cfg_wt" ] && WORKTREES_DIR="${cfg_wt/#\~/$HOME}/mendel"
+    fi
+fi
+WORKTREES_DIR="${WORKTREES_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/choose-a-local-llm/worktrees/mendel}"
+mkdir -p "$WORKTREES_DIR"
+wt="$WORKTREES_DIR/${wtprefix}${slug}"
 bash "$CHOOSE_REPO/tools/preflight.sh" --disk-only "$(dirname "$wt")" "$RUNS"
 PI_VERSION="$(pi --version 2>/dev/null)"
 [ -n "$PI_VERSION" ] || PI_VERSION=unknown

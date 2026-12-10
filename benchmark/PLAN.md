@@ -19,7 +19,7 @@ run of the same test.
 | Prompt       | `prompt-blind.txt` (terse)             | `prompt-guided.txt` (numbered plan, traps disclosed)                |
 | Base commit  | tag `benchmark-blind-base`             | tag `benchmark-guided-base` (v2.1 rows: an older, closed base)      |
 | Run branches | `<model>-issue-13`                     | `<model>-guided-v3-issue-13` (v2.1 rows: `<model>-guided-issue-13`) |
-| Worktrees    | `../mendel-bench-<model>`              | `../mendel-bench2-<model>`                                          |
+| Worktrees    | `~/.cache/choose-a-local-llm/worktrees/mendel/mendel-bench-<model>` | `~/.cache/choose-a-local-llm/worktrees/mendel/mendel-bench-guided-<model>` |
 | Results      | `results.json` / `results.csv`         | `results-guided.json` / `results-guided.csv`                        |
 | Report       | `report.html` (`report-template.html`) | `report-guided.html` (`report-guided-template.html`)                |
 | Status       | complete (6 models, Aug 2026)          | active — all new runs go here                                       |
@@ -99,7 +99,10 @@ table across versions.
    level is mandatory for pi runs — a level inherited from operator settings is
    not comparable and earlier runs silently ran at the operator's default.
    Each worker:
-    - Creates a sibling worktree at the bench's base commit.
+    - Creates a worktree under `MENDEL_WORKTREES_DIR` (or `Worktrees` in
+      `~/.config/choose-a-local-llm/machine.md`, default
+      `~/.cache/choose-a-local-llm/worktrees/mendel/`) at the bench's base
+      commit (never in the repo's parent directory).
     - Creates the bench's run branch for the model.
     - Runs a real `pnpm install` in the worktree.
     - Builds the pinned pi config fresh, with
