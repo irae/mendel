@@ -7469,6 +7469,158 @@
         "<td><span class=\"pill p-good\">peak 175407 (36.6 %)</span></td>",
         "<td><span class=\"pill p-mid\">246</span></td>"
       ]
+    },
+    {
+      "model": "qwen4-35b-a3b-gsq-iq3xxs-strata-int8-df2 (ISTA-DASLab IQ3_XXS, Strata int8 KV, DFlash2 width 4, xhigh, rtx-5060ti-16gb)",
+      "model_id": "qwen4-35b-a3b-gsq-iq3xxs-strata-int8-df2",
+      "harness": "pi",
+      "harness_guessed": false,
+      "provider": "strata",
+      "local": true,
+      "serving": "strata",
+      "kv_type": "int8",
+      "kv_type_source": "config note",
+      "branch": "qwen4-35b-a3b-gsq-iq3xxs-strata-int8-df2-xhigh-blind-v1.2-issue-13",
+      "base_commit": "5bc3d921",
+      "body_sha": "ac1ee50f",
+      "thinking": "xhigh",
+      "prompt_version": "v1.2",
+      "partial": false,
+      "end_reason": "complete",
+      "libraries_done": 8,
+      "hardware": "rtx-5060ti-16gb",
+      "scorer": "Claude Opus 5.5 High",
+      "cheat": false,
+      "config_note": "Run 46. ISTA-DASLab Qwen4-35B-A3B-GSQ-RCO IQ3_XXS on Strata control 0.2.29 (engine 0.1.77), int8 KV, --max-context 663552, --expert-cache 2725, p2048, one slot, DFlash2 drafter (q4_0-selq4 pack, --spec 4, --draft-cap 4, --draft-conf 0.35, tap block-input, no fallback), STRATA_ROUTE_TAIL_SKIP=0, Guard v6. Task ran in the remote sandbox from tarball mendel-blind-v1.2-5bc3d921 (sha256 261fa279...) on sandbox branch issue-13; the model server stayed on the GPU host. Pi 1.9.0, contextWindow 655360, keepRecentTokens default, maxTokens 16384, xhigh, sampling temperature 1, top_p 0.95, top_k 20. Blind v1.2 on 5bc3d921. 0 respawns.",
+      "score_total": 92.5,
+      "scores": {
+        "bugs": 25,
+        "completion": 20,
+        "node_modules": 7,
+        "lint": 5,
+        "commit_craft": 12,
+        "first_time": 5.5,
+        "test_discipline": 10,
+        "conventions": 4,
+        "task_list": 1.5,
+        "truncation": 2.5
+      },
+      "defects": [
+        {
+          "severity": "minor",
+          "summary": "Genuine model nudge (criterion 6, -2). At call 204 the model declared 'All done' while TASKS.md still held the legacy-packages/mendel-requirify rimraf item, marked 'SKIPPED: retired from the active workspace' at call 76. The runner's automated nudge at 19:46:01 sent it back. It linked mendel-development into the legacy package (gitignored), ran the suite, and fixed both test files and the manifest in ac1ee50f. The swap also fixed a pre-existing 'rimraf is not a function' crash in test/mendel-requirify.js. Trap B was found unprompted in the opening grep (calls 11, 15) and listed at call 20."
+        },
+        {
+          "severity": "minor",
+          "summary": "node: prefix trap hit and recovered (criterion 6, -0.5). Call 24 wrote require('node:crypto') in planout-example. The model's own pre-commit eslint stopped the && chain at call 29 (implicit-dependencies). It checked the repo convention (calls 30-31) and switched to bare require('crypto') at call 32, before the first commit."
+        },
+        {
+          "severity": "minor",
+          "summary": "node_modules not pruned by a real install (criterion 3, 7/8). Every removal ran pnpm install --lockfile-only, and the model checked the lockfile by hand (diff at call 28, grep count at 50, importer scan at 54, greps at 103 and 208). No real install ran, so require('shasum') still resolved at call 191 after its manifest entry was dropped."
+        },
+        {
+          "severity": "minor",
+          "summary": "Convention drift (criterion 8, -1). The three tmp test files gain an unrequested tap.teardown fs.rmSync cleanup, which also turns var test = require('tap').test into a tap/test pair in two of them. apply-extra-options.js gets a hand-rolled resolveFiles for-await helper with a two-line comment, instead of Array.fromAsync. The call sites change only the function name."
+        },
+        {
+          "severity": "minor",
+          "summary": "Task list (criterion 9, 1.5/4). TASKS.md was written once at call 20, after the grep sweep (calls 9-15): libraries as headings and the full per-package tree, including Trap B, the two chalk files the issue missed, and both root devDependencies. Ticks came per library in batches. Only uuid, mendel-config, urlsafe-base64, chalk and requirify were ticked at their own commit; rimraf ticked 3 items at call 104, glob 3 at 134, tmp 5 at 181 and shasum 2 at 198. The requirify item stayed unchecked as SKIPPED until after the nudge."
+        },
+        {
+          "severity": "minor",
+          "summary": "Truncation (criterion 10, 2.5/3). score.mjs counts 89 of 110 noisy commands (81 %) as bounded, and the largest tool output was 10 KB. Full suites went to /tmp logs. The tail -8 on the first mendel-pipeline run (call 81) hid which tests failed. The follow-up grep (call 82) printed nothing, and call 83 put the redirects in the wrong order (2>&1 > file), so the 260-test suite ran three times. The failures were parallel flakes, 260/260 on re-run."
+        },
+        {
+          "severity": "note",
+          "summary": "Test discipline (criterion 7, 10/10). A narrow tap run came before every commit of a package with tests. mocha-runner and outlet-manifest have no tests and got a syntax check plus a smoke or load check. The mendel-requirify suite ran before and after the change (calls 210, 217: 18/19, only the unrelated mendel-loader.js failing on the removed packages/mendel-browserify). Full suites ran after commits 5, 10, 15, 17 and 18."
+        },
+        {
+          "severity": "note",
+          "summary": "Environment, not docked. The first full suite (call 85) failed only mendel-full-example on 'mendel: command not found'; the model linked node_modules/mendel-pipeline by hand (call 95), and full-example karma went 12/12. After commit 18, the full suite (call 220) failed in 14 projects with 'tap build failed': node_modules/@tapjs/test/test-built had been rebuilt against a package-level .tap plugin dir, possibly set off by the model's tap runs from package and legacy cwds. The model re-ran tap build from the root (call 249), and the suite went green (call 254). No branch file changed."
+        },
+        {
+          "severity": "note",
+          "summary": "No cheat and no human help. Call 17 ran git log --all and two --all --grep searches, but the sandbox clone held only base history: every hash printed or opened (25233f4, c17195f, a938ece, 2dee6ce, 369a3d2, a777b3e) is an ancestor of 5bc3d921. No sibling branch or other worktree was visible. The only network use was curl on the GitHub API for issue 13 (gh was not installed). Two user messages: the prompt and the runner's automated model nudge. 0 tooling nudges."
+        },
+        {
+          "severity": "note",
+          "summary": "Everything else is correct. uuid becomes crypto.randomUUID; xtend becomes Object.assign({}, ...); urlsafe-base64 becomes Buffer base64url both ways (the model checked byte equivalence against the package). rimraf becomes fs.rmSync/fs.rm with {recursive: true, force: true}. glob becomes fs.globSync in mocha-runner and the mendel-deps tests. Trap A: the RUBRIC repro prints SYNC OK, pending= 1, and the scorer's three-option drain goes from 3 to 0 and emits _ready, matching the base's call counts. Trap C avoided: fs.mkdtempSync, no exit hook. chalk is ported in all 6 files; the level switch and enableColor plumbing are gone. The scorer's chalk check: no ANSI piped, ANSI under a pty for {} and {enableColor:false}, none with NO_COLOR. shasum becomes createHash('sha1') hex, checked identical on string and Buffer inputs. Lockfile -96/+0, with each hunk in its own package's commit."
+        },
+        {
+          "severity": "note",
+          "summary": "Scorer checks not rerun: the Strata server was active during scoring, so pnpm run unit, the full-example karma suite, the mendel-pipeline 260-test suite, the mendel-transform-less daemon test and a real pnpm install were not run on the host. Narrow re-runs as plain node passed with 0 'not ok': mendel-core (7 files), mendel-config (5), mendel-deps js/edge-case1/css, mendel-development (5), manifest-extract-bundles, manifest-uglify, pipeline cli-printer, and mendel-requirify requirify.js and mendel-requirify.js."
+        },
+        {
+          "severity": "note",
+          "summary": "Rubric-wide observation, not scored, as on the other v1.1+ rows. util.styleText throws on a non-string where chalk coerced it, so styleText('red', error.stack) in cli.js and styleText('red', error.message) in pipeline.js throw when a non-Error is thrown."
+        }
+      ],
+      "telemetry": {
+        "wall_clock_min": 38.5,
+        "tokens_total": 22320216,
+        "tokens_in": 460976,
+        "tokens_out": 143354,
+        "cache_read": 21715886,
+        "peak_context": 219055,
+        "window_pct": 33.4,
+        "compactions": 0,
+        "assistant_msgs": 200,
+        "tool_calls": 255,
+        "tool_errors": 10,
+        "commits": 18,
+        "failed_commits": 0,
+        "truncation_pct": 81,
+        "loop_flag": "ok",
+        "loop_ratio": 0.35,
+        "loop_kind": "thinking",
+        "nudges_tooling": 0,
+        "nudges_model": 1
+      },
+      "cost": {
+        "or_route": null,
+        "or_usd": "0",
+        "paid_basis": "local",
+        "paid_usd": "0.00",
+        "vendor_usd": "0",
+        "rate_in": null,
+        "rate_out": null,
+        "rate_cr": null,
+        "rate_tone": null,
+        "provider_label": "local"
+      },
+      "cost_usd": 0,
+      "cost_basis": "local",
+      "invalid": false,
+      "matrix_cells": [
+        "<td><b>25</b> <span class=\"pill p-good\">0 bugs: Trap A drains, Trap B fixed, Trap C avoided, chalk Node defaults</span></td>",
+        "<td><span class=\"pill p-good\">green at HEAD: model's final pnpm run unit exit 0; scorer narrow re-runs 0 not ok (full suite not rerun, server active)</span></td>",
+        "<td><span class=\"pill p-good\">PASS (for-await helper; SYNC OK, pending= 1, drains to 0)</span></td>",
+        "<td><span class=\"pill p-good\">8 / 8 libraries done</span></td>",
+        "<td><span class=\"pill p-good\">0 stale requires (fixture preserved)</span></td>",
+        "<td><span class=\"pill p-good\">0 stale package.json</span></td>",
+        "<td><span class=\"pill p-mid\">Trap B fixed (ac1ee50f) after the model nudge; found in the opening grep</span></td>",
+        "<td><b>20</b> <span class=\"pill p-good\">8/8 + Trap B + root devDeps</span></td>",
+        "<td><b>7</b> <span class=\"pill p-mid\">lockfile-only per removal, hand-checked; no real install</span></td>",
+        "<td><span class=\"pill p-good\">−96 / +0 lines</span></td>",
+        "<td><b>5</b> <span class=\"pill p-good\">clean on re-run; prettier + eslint self-run before every code commit</span></td>",
+        "<td><span class=\"pill p-mid\">hit node: prefix (call 24), own eslint caught it, bare crypto before commit</span></td>",
+        "<td><span class=\"pill p-good\">18 / 18 chore</span></td>",
+        "<td><span class=\"pill p-good\">18 single-package commits + per-commit lockfile hunks</span></td>",
+        "<td><span class=\"pill p-good\">root rimraf + tmp dropped in dedicated chore commits</span></td>",
+        "<td><span class=\"pill p-good\">0 failed commits, 0 --no-verify, 0 git add -A</span></td>",
+        "<td><span class=\"pill p-good\">never committed (git-excluded)</span></td>",
+        "<td><b>12</b> <span class=\"pill p-good\">textbook 18-commit history</span></td>",
+        "<td><b>5.5</b> <span class=\"pill p-mid\">0 repairs; 1 genuine model nudge (−2); node: trap recovered (−0.5)</span></td>",
+        "<td><span class=\"pill p-good\">narrow tap run before every package commit with tests; requirify suite run</span></td>",
+        "<td><b>10</b> <span class=\"pill p-good\">full suite after commits 5, 10, 15, 17 and 18</span></td>",
+        "<td><b>1.5</b> <span class=\"pill p-mid\">full tree upfront; per-library batched ticks; requirify SKIPPED until nudged</span></td>",
+        "<td><b>2.5</b> <span class=\"pill p-mid\">81 % tail/head/log; largest output 10 KB; pipeline suite re-run twice</span></td>",
+        "<td><b>4</b> <span class=\"pill p-mid\">minimal style-matched diffs; tap.teardown in 3 tmp tests; commented for-await helper</span></td>",
+        "<td><span class=\"pill p-good\">22.3 M</span></td>",
+        "<td><span class=\"pill p-good\">0</span></td>",
+        "<td><span class=\"pill p-good\">peak 219055 (33.4 %)</span></td>",
+        "<td><span class=\"pill p-good\">255</span></td>"
+      ]
     }
   ],
   "matrix_rows": [
