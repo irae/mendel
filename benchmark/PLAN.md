@@ -340,17 +340,19 @@ The worker does these steps:
    `harness/<slug>-<bench>/`, beside the repo and never above it.
    `auth.json` stays local, so a provider that needs it cannot run in the
    sandbox.
-6. Starts the runner in the sandbox with `nohup setsid`. A dropped ssh
-   connection does not end the attempt. The worker asks for the exit code
-   every 30 seconds. Stopping the worker does not stop the sandbox run.
+6. Creates and checks out `issue-13` from the base, leaving `master` as the
+   reference for `git diff master`. Then it starts the runner with `nohup
+   setsid`. A dropped ssh connection does not end the attempt. The worker
+   asks for the exit code every 30 seconds. Stopping the worker does not
+   stop the sandbox run.
 7. Collects: stops the attempt's processes, saves `TASKS.md`, the uncommitted
-   patch, and a `git bundle` of `<base>..master`. It copies these and the
+   patch, and a `git bundle` of `<base>..issue-13`. It copies these and the
    runner outputs to the local runs directory under the usual names, and the
    sandbox pi sessions back into the local pinned config.
-8. Verifies the bundle and fetches its `master` into this repository as the
-   usual run branch. With no new commit, the branch is created at the
-   sandbox `master`. Then it removes the sandbox attempt directories. The
-   pnpm store in the sandbox stays as a cache.
+8. Verifies the bundle and fetches `issue-13` into this repository as the
+   usual run branch. With no new commit, it creates the local branch at the
+   base. Then it removes the sandbox attempt directories. The pnpm store in
+   the sandbox stays as a cache.
 9. Continues as a local run: `pi_version`, loop verdict, plan probe, and
    `<slug>-worker.json`, which also records `tarball` and `tarball_sha256`.
 
