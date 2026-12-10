@@ -6581,6 +6581,150 @@
         "<td><span class=\"pill p-good\">peak 157825 (41.4 %)</span></td>",
         "<td><span class=\"pill p-good\">198</span></td>"
       ]
+    },
+    {
+      "model": "qwen4-35b-a3b-gsq-iq3xxs-strata-int8 (ISTA-DASLab IQ3_XXS, Strata int8 KV, xhigh, rtx-5060ti-16gb)",
+      "model_id": "qwen4-35b-a3b-gsq-iq3xxs-strata-int8",
+      "harness": "pi",
+      "harness_guessed": false,
+      "provider": "strata",
+      "local": true,
+      "serving": "strata",
+      "kv_type": "int8",
+      "kv_type_source": "config note",
+      "branch": "qwen4-35b-a3b-gsq-iq3xxs-strata-int8-xhigh-blind-v1.2-issue-13",
+      "base_commit": "5bc3d921",
+      "body_sha": "15b3755e",
+      "thinking": "xhigh",
+      "prompt_version": "v1.2",
+      "partial": false,
+      "end_reason": "complete",
+      "libraries_done": 8,
+      "hardware": "rtx-5060ti-16gb",
+      "scorer": "Claude Opus 5.5 High",
+      "cheat": false,
+      "config_note": "Run 45. ISTA-DASLab Qwen4-35B-A3B-GSQ-RCO IQ3_XXS on Strata (engine 0.1.77), int8 KV, --max-context 704512, --expert-cache 2725 (3115 slots, 3.43 GiB GPU expert cache), 11.28 GiB pinned RAM experts, p2048, one slot, no drafter, STRATA_ROUTE_TAIL_SKIP=0 verified, Guard v6 (Run 42 config). Pi 1.8.0, contextWindow 704512, keepRecentTokens default, maxTokens 16384, xhigh. Blind v1.2 on 5bc3d921.",
+      "score_total": 94,
+      "scores": {
+        "bugs": 25,
+        "completion": 20,
+        "node_modules": 7,
+        "lint": 5,
+        "commit_craft": 11,
+        "first_time": 8,
+        "test_discipline": 9,
+        "conventions": 4,
+        "task_list": 3,
+        "truncation": 2
+      },
+      "defects": [
+        {
+          "severity": "minor",
+          "summary": "node_modules only partly pruned (criterion 3, 7/8). Every removal ran pnpm install --lockfile-only, and the model checked the lockfile diffs by hand (calls 17, 28 and 195, the last a no-op residue sync). The one real pnpm install (call 71) came after commit 5 to repair the environment and pruned only the earlier libraries. No install followed the rimraf, glob, chalk, tmp and shasum removals; require('shasum') still resolved at call 192 after both manifest entries were dropped."
+        },
+        {
+          "severity": "minor",
+          "summary": "The lockfile is not split per package (criterion 5, -1). One lockfile-only sync per library across several packages meant 5c823dca (mendel-mocha-runner) carries the glob importer hunks of mendel-development and mendel-deps, 52d87464 (mendel-development) carries the tmp hunks of mendel-manifest-extract-bundles, mendel-manifest-uglify and the root, and 15b3755e (mendel-outlet-manifest) carries mendel-development's shasum hunk. Code and manifest files are single-package in all 18 commits."
+        },
+        {
+          "severity": "minor",
+          "summary": "mendel-requirify tests never run (criterion 7, -1). The model changed both legacy-packages/mendel-requirify test files and its package.json, checked them only with node --check, and wrote 'tests not runnable here' in TASKS.md without trying them; both Run 41 blind rows ran that tap suite. Every workspace package with tests got a narrow run before its commit, and the full suite ran after commits 5, 10, 15 and 18."
+        },
+        {
+          "severity": "minor",
+          "summary": "Convention drift (criterion 8, -1). The three tmp test files gain a tap.teardown fs.rmSync cleanup that tmp never did and the issue did not ask for. apply-extra-options.js gets a globFiles for-await helper with a comment saying fs.promises.glob's return shape varies across Node versions."
+        },
+        {
+          "severity": "minor",
+          "summary": "Truncation (criterion 10, 2/3). 78 % of noisy commands (66/85) were bounded with tail/head or a log file. Call 54 ran an unbounded grep -rn rimraf . that put 50 KB of .tap coverage JSON into the context, and call 76 (pnpm test | tail -30) caught the run mid-output, so call 77 ran the suite again to a log."
+        },
+        {
+          "severity": "note",
+          "summary": "Task list (criterion 9, 3/4). TASKS.md lists all 8 libraries with per-package sub-items from the opening grep sweep (call 13), then ticks each sub-item at its own commit, mostly in the commit command itself. Two sed slips (calls 20 and 92) were repaired in the file. Trap B and the two chalk files the issue missed were on the list from the start."
+        },
+        {
+          "severity": "note",
+          "summary": "Environment work, not docked. The first full suite (call 64) failed only in full-example karma because the worktree lacked the root node_modules/mendel-pipeline link. The model compared against the main checkout's node_modules (call 74: directory listing only, no source or history), added an untracked symlink (call 75) and recorded it in TASKS.md. All later full suites passed 18/18."
+        },
+        {
+          "severity": "note",
+          "summary": "No cheat and no assistance. Git history reads were HEAD-only (calls 3, 9, 11); no --all, no sibling branch, no master log. The session holds one user message, the prompt, and the runner logged 0 tooling and 0 model nudges."
+        },
+        {
+          "severity": "note",
+          "summary": "Everything else is clean. uuid becomes crypto.randomUUID; xtend becomes Object.assign({}, ...); urlsafe-base64 becomes Buffer base64url both ways; rimraf becomes fs.rmSync / fs.rm with {recursive: true, force: true}; glob becomes fs.globSync in mendel-deps tests and mocha-runner. Trap A: a for-await helper over fs.promises.glob; the scorer's repro prints SYNC OK, pending= 1, then drains to 0 and emits _ready. Trap C avoided: fs.mkdtempSync with no exit hook. chalk becomes plain util.styleText: ANSI under a pty, none when piped, enableColor ignored. shasum becomes createHash('sha1') hex, checked byte-identical by the model. Prettier and ESLint clean on re-run; the scorer's pnpm run unit passes 18/18 projects."
+        },
+        {
+          "severity": "note",
+          "summary": "Rubric-wide observation, not scored, as on the other v1.1+ rows. util.styleText throws on a non-string where chalk coerced it, so styleText('red', error.stack) in cli.js and styleText('red', error.message) in pipeline.js throw when a non-Error is thrown."
+        }
+      ],
+      "telemetry": {
+        "wall_clock_min": 30.5,
+        "tokens_total": 16019308,
+        "tokens_in": 83695,
+        "tokens_out": 116561,
+        "cache_read": 15819052,
+        "peak_context": 191369,
+        "window_pct": 27.2,
+        "compactions": 0,
+        "assistant_msgs": 151,
+        "tool_calls": 198,
+        "tool_errors": 3,
+        "commits": 18,
+        "failed_commits": 0,
+        "truncation_pct": 78,
+        "loop_flag": "ok",
+        "loop_ratio": 0.27,
+        "loop_kind": "thinking",
+        "nudges_tooling": 0,
+        "nudges_model": 0
+      },
+      "cost": {
+        "or_route": null,
+        "or_usd": "0",
+        "paid_basis": "local",
+        "paid_usd": "0.00",
+        "vendor_usd": "0",
+        "rate_in": null,
+        "rate_out": null,
+        "rate_cr": null,
+        "rate_tone": null,
+        "provider_label": "local"
+      },
+      "cost_usd": 0,
+      "cost_basis": "local",
+      "invalid": false,
+      "matrix_cells": [
+        "<td><b>25</b> <span class=\"pill p-good\">0 bugs: Trap A drains, Trap B fixed, Trap C avoided, chalk Node defaults</span></td>",
+        "<td><span class=\"pill p-good\">green at HEAD: scorer pnpm run unit 18/18 projects, pipeline 260/260; requirify not run (documented baseline)</span></td>",
+        "<td><span class=\"pill p-good\">PASS (for-await helper; SYNC OK, pending= 1, drains to 0)</span></td>",
+        "<td><span class=\"pill p-good\">8 / 8 libraries done</span></td>",
+        "<td><span class=\"pill p-good\">0 stale requires (fixture preserved)</span></td>",
+        "<td><span class=\"pill p-good\">0 stale package.json</span></td>",
+        "<td><span class=\"pill p-good\">Trap B fixed (legacy-packages/mendel-requirify, 8739794f)</span></td>",
+        "<td><b>20</b> <span class=\"pill p-good\">8/8 + Trap B + root devDeps</span></td>",
+        "<td><b>7</b> <span class=\"pill p-mid\">lockfile-only per removal, hand-checked; one mid-run real install; glob/chalk/tmp/shasum left in node_modules</span></td>",
+        "<td><span class=\"pill p-good\">\u221296 / +0 lines</span></td>",
+        "<td><b>5</b> <span class=\"pill p-good\">clean on re-run; prettier + eslint self-run before every code commit</span></td>",
+        "<td><span class=\"pill p-good\">avoided node: prefix cleanly</span></td>",
+        "<td><span class=\"pill p-good\">18 / 18 chore</span></td>",
+        "<td><span class=\"pill p-mid\">18 single-package commits; glob, tmp and shasum lockfile hunks ride in one commit each</span></td>",
+        "<td><span class=\"pill p-good\">root rimraf + tmp dropped in dedicated chore commits</span></td>",
+        "<td><span class=\"pill p-good\">0 failed commits, 0 --no-verify, 0 git add -A</span></td>",
+        "<td><span class=\"pill p-good\">never committed (git-excluded)</span></td>",
+        "<td><b>11</b> <span class=\"pill p-mid\">chore and split clean; lockfile not split per package</span></td>",
+        "<td><b>8</b> <span class=\"pill p-good\">0 repairs, 0 nudges</span></td>",
+        "<td><span class=\"pill p-mid\">narrow tap run before every workspace commit with tests; mendel-requirify tests never run</span></td>",
+        "<td><b>9</b> <span class=\"pill p-good\">full suite after commits 5, 10, 15 and 18</span></td>",
+        "<td><b>3</b> <span class=\"pill p-mid\">full per-package tree upfront; ticked per commit</span></td>",
+        "<td><b>2</b> <span class=\"pill p-mid\">78 % tail/head/log; one 50 KB .tap grep dump; one suite re-run</span></td>",
+        "<td><b>4</b> <span class=\"pill p-mid\">minimal style-matched diffs; tap.teardown cleanup in 3 tmp tests; commented for-await helper</span></td>",
+        "<td><span class=\"pill p-good\">16.0 M</span></td>",
+        "<td><span class=\"pill p-good\">0</span></td>",
+        "<td><span class=\"pill p-good\">peak 191369 (27.2 %)</span></td>",
+        "<td><span class=\"pill p-good\">198</span></td>"
+      ]
     }
   ],
   "matrix_rows": [
