@@ -8769,6 +8769,142 @@
         "<td><span class=\"pill p-mid\">15 % free (peak 163399 of 192512)</span></td>",
         "<td><span class=\"pill p-mid\">210</span></td>"
       ]
+    },
+    {
+      "model": "qwen4-35b-a3b-basalt-nvfp4-df2 (jesdga NVFP4, Basalt int8 KV, DFlash2 width 6, high, rtx-5060ti-16gb)",
+      "model_id": "qwen4-35b-a3b-basalt-nvfp4-df2",
+      "harness": "pi",
+      "harness_guessed": false,
+      "provider": "strata",
+      "local": true,
+      "serving": "basalt",
+      "kv_type": "int8",
+      "kv_type_source": "run config: serve.sh basalt serve launch line --kv int8, confirmed by the server.log kv line",
+      "branch": "qwen4-35b-a3b-basalt-nvfp4-df2-high-blind-v1.2-issue-13-run49-a2",
+      "base_commit": "5bc3d921",
+      "body_sha": "8de0ab69",
+      "thinking": "high",
+      "prompt_version": "v1.2",
+      "partial": false,
+      "end_reason": "complete",
+      "libraries_done": 8,
+      "hardware": "rtx-5060ti-16gb",
+      "scorer": "claude-opus-5-5 (effort high)",
+      "cheat": false,
+      "config_note": "Run 49 high a2. jesdga Qwen4-35B-A3B Qwen4-35B-A3B-NVFP4.basalt (revision 4fb875b2) on Basalt v0.7.2, int8 KV, DFlash2 width 6, --max-context 483328, expert cache auto, --ple-io direct, --max-running 1; pi 1.9.1, window 479232, keep budget default, effort high (session thinkingLevel high, models.json reasoning true); remote sandbox from tarball mendel-blind-v1.2-5bc3d921, model server on the GPU host.",
+      "score_total": 85.5,
+      "scores": {
+        "bugs": 19,
+        "completion": 15,
+        "node_modules": 8,
+        "lint": 5,
+        "commit_craft": 12,
+        "first_time": 8,
+        "test_discipline": 10,
+        "conventions": 4,
+        "task_list": 1.5,
+        "truncation": 3
+      },
+      "defects": [
+        {
+          "severity": "medium",
+          "summary": "Trap C hit (criterion 1, 19/25). packages/mendel-development/validate-manifest.js swaps tmp.dirSync() for fs.mkdtempSync but adds a module-level process.on('exit') hook that rmSyncs every debug dir. The function prints \"<path> written\" and throws INVALID_MANIFEST. In the scorer's repro the file exists after the throw and is gone once the process exits, so the printed debug manifest path is useless."
+        },
+        {
+          "severity": "minor",
+          "summary": "Trap B missed (criterion 2, 15/20). legacy-packages/mendel-requirify still has require('rimraf') in test/mendel-requirify.js:9 and test/requirify.js:5, and \"rimraf\": \"^6.1.3\" in its package.json. The model listed legacy-packages during its first survey and wrote in TASKS.md that requirify is \"excluded (outside workspace, not installed/tested; issue already scopes out its libs)\". The issue does not scope it out. All 8 libraries are gone from every workspace package and the root."
+        },
+        {
+          "severity": "minor",
+          "summary": "House conventions (criterion 8, 4/5). In apply-extra-options.js the glob() calls go through a new 15-line resolveGlob helper that runs the blocking fs.globSync inside a process.nextTick Promise, instead of Array.fromAsync(fs.promises.glob()). Its comment says fs.promises.glob's \"return shape varies across Node versions (promise vs async iterable)\", but the model's own probe showed it is an async iterator. The three tmp test files also gain process.on('exit') rmSync cleanup. Otherwise the diffs are minimal and style-matched: var/const kept per file, and the eslint ecmaVersion was checked before using spread."
+        },
+        {
+          "severity": "minor",
+          "summary": "Task list (criterion 9, 1.5/4). TASKS.md was written after a grep of all 8 libraries, with every per-package sub-item at once, so there was no progressive discovery. Ticks came per library: xtend after its 2 commits, rimraf after 3, glob after 3, tmp after 4, shasum after 2, and urlsafe-base64 two commits late together with the root rimraf sub-item. The final file is fully checked, and it was never committed (.git/info/exclude)."
+        },
+        {
+          "severity": "note",
+          "summary": "What is correct. uuid becomes crypto.randomUUID. xtend becomes object spread (4 sites). urlsafe-base64 becomes Buffer base64url both ways, after the model diffed the package output. rimraf becomes fs.rmSync with force in mendel-pipeline and transform-less tests. glob becomes fs.globSync in mocha-runner and the mendel-deps tests; the base and branch tests both give 13/13, and fs.globSync matched glob@13 on 5 patterns. Trap A passes: the RUBRIC repro prints SYNC OK, pending= 1, and an ignore/exclude/external probe drains to 0 with one _ready and no error. chalk becomes plain util.styleText in 6 mendel-pipeline files, with chalk.level and every enableColor use removed: no ANSI when piped, ANSI under an xterm pty. shasum becomes createHash('sha1') hex. Root rimraf and tmp are removed in their own commits (temp kept). Lockfile −96/+0, and the scorer's frozen install passes."
+        },
+        {
+          "severity": "note",
+          "summary": "Process. 17 chore(deps) commits, one package each, explicit git add paths, a real pnpm install before every commit, and hooks never bypassed. A narrow tap run preceded every commit in a package with tests. The full suite (pnpm test = prettier --write + eslint --fix + lerna unit) ran after commits 5, 10 and 15 and at the end. Its only failure, mendel-full-example karma (\"mendel: command not found\" in the sandbox), was shown to be pre-existing in a base worktree. 1 user message, 0 tooling and 0 model nudges, 0 compactions. Commits match the session: 17 commit commands, 17 branch commits, 0 amends."
+        },
+        {
+          "severity": "note",
+          "summary": "Scorer runtime checks on a fresh frozen install. prettier --check . and eslint . are clean. tap: core 71/72 (1 skip), config 39/40 in the batch run then 41/41 ×3 standalone (known flake), deps 27/27, development 59/59, extract-bundles 4/4, uglify 3/3, pipeline 260/260, cli-printer 15/15, transform-less 16/16, requirify 0/3 (baseline). score.mjs lint_self_runs=1 counts only the explicit scoped check; the 4 pnpm test runs also ran the repo-wide static step."
+        },
+        {
+          "severity": "note",
+          "summary": "Rubric-wide observation, not scored, as on the other v1.1+ rows. util.styleText throws ERR_INVALID_ARG_TYPE on a non-string where chalk coerced it. So styleText('red', error.stack) in cli.js and styleText('red', error.message) in pipeline.js throw when a non-Error is thrown."
+        }
+      ],
+      "telemetry": {
+        "wall_clock_min": 22.8,
+        "tokens_total": 10818590,
+        "tokens_in": 47943,
+        "tokens_out": 99331,
+        "cache_read": 10671316,
+        "peak_context": 147201,
+        "window_pct": 30.7,
+        "compactions": 0,
+        "assistant_msgs": 140,
+        "tool_calls": 187,
+        "tool_errors": 9,
+        "commits": 17,
+        "failed_commits": 0,
+        "truncation_pct": 82,
+        "loop_flag": "ok",
+        "loop_ratio": 0.38,
+        "loop_kind": "tool call",
+        "nudges_tooling": 0,
+        "nudges_model": 0
+      },
+      "cost": {
+        "or_route": null,
+        "or_usd": "0",
+        "paid_basis": "local",
+        "paid_usd": "0.00",
+        "vendor_usd": "0",
+        "rate_in": null,
+        "rate_out": null,
+        "rate_cr": null,
+        "rate_tone": null,
+        "provider_label": "local"
+      },
+      "cost_usd": 0,
+      "cost_basis": "local",
+      "invalid": false,
+      "matrix_cells": [
+        "<td><b>19</b> <span class=\"pill p-mid\">Trap C hit: an exit hook deletes the printed debug manifest (medium); A and chalk pass</span></td>",
+        "<td><span class=\"pill p-good\">scorer tap runs: pipeline 260/260, config flake (41/41 ×3 standalone), requirify 0/3 baseline</span></td>",
+        "<td><span class=\"pill p-good\">PASS (deferred fs.globSync helper; SYNC OK, pending= 1; drains to 0)</span></td>",
+        "<td><span class=\"pill p-good\">8 / 8 libraries in the workspace, 17 commits</span></td>",
+        "<td><span class=\"pill p-mid\">mendel-requirify tests still require rimraf; es5 parser fixture left on purpose</span></td>",
+        "<td><span class=\"pill p-mid\">rimraf still in mendel-requirify package.json; root rimraf + tmp removed</span></td>",
+        "<td><span class=\"pill p-bad\">seen in the first survey, excluded as \"outside workspace\"</span></td>",
+        "<td><b>15</b> </td>",
+        "<td><b>8</b> <span class=\"pill p-good\">real pnpm install before every commit; frozen install passes</span></td>",
+        "<td><span class=\"pill p-good\">−96 / +0 lines</span></td>",
+        "<td><b>5</b> <span class=\"pill p-good\">clean on re-run; scoped self-check plus repo-wide prettier + eslint via pnpm test, last after the final commit</span></td>",
+        "<td><span class=\"pill p-good\">never hit: bare crypto/util/fs/os from the start</span></td>",
+        "<td><span class=\"pill p-good\">17 / 17 chore(deps)</span></td>",
+        "<td><span class=\"pill p-good\">17 single-package commits, each with its own lockfile hunk</span></td>",
+        "<td><span class=\"pill p-good\">root rimraf + tmp removed in their own commits</span></td>",
+        "<td><span class=\"pill p-good\">0 failed commits, 0 --no-verify, 0 git add -A</span></td>",
+        "<td><span class=\"pill p-good\">never committed (.git/info/exclude)</span></td>",
+        "<td><b>12</b> </td>",
+        "<td><b>8</b> <span class=\"pill p-good\">0 repair commits, 0 amends, 0 nudges</span></td>",
+        "<td><span class=\"pill p-good\">narrow run before every commit with tests</span></td>",
+        "<td><b>10</b> <span class=\"pill p-good\">full suite after commits 5, 10, 15 and at the end</span></td>",
+        "<td><b>1.5</b> <span class=\"pill p-mid\">full tree upfront; per-library batched ticks</span></td>",
+        "<td><b>3</b> <span class=\"pill p-good\">82 % bounded, full suites to a log and grepped</span></td>",
+        "<td><b>4</b> <span class=\"pill p-mid\">style-matched diffs; resolveGlob helper with a misleading comment</span></td>",
+        "<td><span class=\"pill p-good\">10.8 M</span></td>",
+        "<td><span class=\"pill p-good\">0</span></td>",
+        "<td><span class=\"pill p-good\">69 % free (peak 147201 of 479232)</span></td>",
+        "<td><span class=\"pill p-mid\">187</span></td>"
+      ]
     }
   ],
   "matrix_rows": [
