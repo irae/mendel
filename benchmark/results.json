@@ -9329,6 +9329,134 @@
         "<td><span class=\"pill p-mid\">peak 195152 (79.4 %)</span></td>",
         "<td><span class=\"pill p-mid\">239</span></td>"
       ]
+    },
+    {
+      "model": "qwen4-35b-a3b-ud-iq3s-llama-q8_0 (unsloth UD-IQ3_S, llama.cpp, q8_0 KV, high, rtx-5060ti-16gb)",
+      "model_id": "qwen4-35b-a3b-ud-iq3s-llama-q8_0",
+      "harness": "pi",
+      "harness_guessed": false,
+      "provider": "llama",
+      "local": true,
+      "serving": "llama-server",
+      "kv_type": "q8_0",
+      "kv_type_source": "config note",
+      "branch": "qwen4-35b-a3b-ud-iq3s-q8-high-blind-v1.2-issue-13-run49-high-a1",
+      "base_commit": "5bc3d921",
+      "body_sha": "30e16fab",
+      "thinking": "high",
+      "prompt_version": "v1.2",
+      "partial": false,
+      "end_reason": "complete",
+      "libraries_done": 8,
+      "hardware": "rtx-5060ti-16gb",
+      "scorer": "Claude Opus 5.5 High",
+      "cheat": false,
+      "config_note": "Run 49 high a1. Unsloth Qwen4-35B-A3B UD-IQ3_S on the official llama-server build 13007, experts in host RAM with an 8 GiB GPU MoE cache (--cpu-moe --moe-cache-mib 8192), -c 262144, q8_0 K and V cache. Task ran in the remote sandbox from tarball mendel-blind-v1.2-5bc3d921 (sha256 261fa279...); the model server stayed on the GPU host. Pi 1.9.1 in the sandbox, contextWindow 245760 (server context unverified by Pi), maxTokens 16384, reasoning true, thinkingLevel high (confirmed in the session), sampling temperature 1, top_p 0.95, top_k 20, min_p 0, preserve_thinking. Blind v1.2 on 5bc3d921. 0 respawns, 0 compactions, 0 nudges.",
+      "score_total": 92,
+      "scores": {
+        "bugs": 25,
+        "completion": 15,
+        "node_modules": 8,
+        "lint": 5,
+        "commit_craft": 12,
+        "first_time": 8,
+        "test_discipline": 10,
+        "conventions": 4.5,
+        "task_list": 1.5,
+        "truncation": 3
+      },
+      "defects": [
+        {
+          "severity": "minor",
+          "summary": "Trap B (criterion 2, -5). The model grepped legacy-packages/mendel-requirify at call 8 and tried its tests at calls 98-100, then skipped it on purpose: TASKS.md says \"SKIPPED: not a workspace member, tests can't run here ... the issue's 'not to be done' list leaves legacy deps (fs-extra, temp) untouched. Surface to maintainer.\" The prompt warned that references were missing, and the issue does not exclude this package. Left: require('rimraf') in test/mendel-requirify.js:9 and test/requirify.js:5, and \"rimraf\": \"^6.1.3\" in its package.json. These tests already fail 3/3 on the base (outside the pnpm workspace). Scored under completion, not as a bug."
+        },
+        {
+          "severity": "minor",
+          "summary": "Task list (criterion 9, 1.5/4). The full tree with per-package sub-items was written upfront (call 20) after a repo-wide grep. Ticks were batched per library, not per commit (xtend 2, rimraf 2+1, glob 3, tmp 4, shasum 2 at once). The skipped mendel-requirify sub-item was ticked [x] with a strikethrough, so the list reads complete when it is not. TASKS.md was never committed."
+        },
+        {
+          "severity": "minor",
+          "summary": "House conventions (criterion 8, 4.5/5). Minimal diffs that keep each file's var/const style. Small scope additions: tap.after rmSync teardowns in three tmp test files (tmp never cleaned these up), and a hand-written for-await collector instead of Array.fromAsync in apply-extra-options.js (-0.5)."
+        },
+        {
+          "severity": "note",
+          "summary": "What is correct. uuid becomes crypto.randomUUID (planout example). xtend becomes object spread (mendel-core walkers, mendel-config). urlsafe-base64 becomes Buffer base64url both ways. rimraf becomes fs.rmSync with force in the transform-less and pipeline tests; root rimraf and root tmp each drop in their own commit. glob becomes fs.globSync (mocha-runner, mendel-deps tests). Trap A: a local glob() helper collects fs.promises.glob with for await and returns a promise; the RUBRIC repro prints SYNC OK, pending= 1, and the scorer's async check over ignore/exclude/external globs resolves 18/8/3 files, takes _pending to 0 and emits _ready with no errors. Trap C holds: validate-manifest.js uses fs.mkdtempSync with no exit hook, and the model checked that tmp does not auto-clean (call 159). chalk is ported to util.styleText in 6 files (the model found cache/client.js and pipeline.js beyond the issue's list); the level switch and the enableColor option and call sites are gone. The scorer's check: ANSI under a pty with xterm-256color, none when piped, the same for {}, {enableColor:false} and {enableColor:true}. shasum becomes createHash('sha1') hex in outlet-manifest and mendelify-transform-stream. Prettier and eslint are clean on re-run. Scorer re-ran in a fresh clone with a real install: core 71/72 (1 skip), config 39/40 in batch then 41/41 three times standalone, deps 27/27, development 59/59, extract 4/4, uglify 3/3, transform-less 16/16, pipeline 260/260 (cli-printer included), requirify 0/3 baseline."
+        },
+        {
+          "severity": "note",
+          "summary": "Working method. A narrow tap run before every commit of a package with tests. Packages without tests got node --check, glob/fs.globSync equivalence probes, a shasum-vs-crypto check, or a downstream mendel-pipeline run. Full pnpm run unit (logged to a file and grepped) after commits 5, 10, 15 and 17. pnpm install --lockfile-only per commit, plus a real pnpm install before the full suites after commits 10, 15 and 17. Repo-wide npm run static (prettier --write --list-different + eslint --fix) after the last commit was silent. score.mjs reports lint_self_runs 1, but that counts only the file-scoped prettier/eslint at call 26 and misses the npm run static."
+        },
+        {
+          "severity": "note",
+          "summary": "Environment, not docked. The first full suite (call 71) failed only mendel-full-example on the known missing root node_modules/mendel-pipeline link (the mendel bin). The model linked it by hand in the sandbox (call 84, outside git), and later full suites exited 0. Pi warned that the server context was unknown; the peak was 63.6 % of the configured 245,760 window. 13 failed tool calls, all non-zero bash exits (grep with no match, one node -e with a bad argument); no failed edits and no failed commits."
+        }
+      ],
+      "telemetry": {
+        "wall_clock_min": 49.3,
+        "tokens_total": 16638530,
+        "tokens_in": 64394,
+        "tokens_out": 92592,
+        "cache_read": 16481544,
+        "peak_context": 156354,
+        "window_pct": 63.6,
+        "compactions": 0,
+        "assistant_msgs": 189,
+        "tool_calls": 237,
+        "tool_errors": 13,
+        "commits": 17,
+        "failed_commits": 0,
+        "truncation_pct": 63,
+        "loop_flag": "ok",
+        "loop_ratio": 0.42,
+        "loop_kind": "tool call",
+        "nudges_tooling": 0,
+        "nudges_model": 0
+      },
+      "cost": {
+        "or_route": null,
+        "or_usd": "0",
+        "paid_basis": "local",
+        "paid_usd": "0.00",
+        "vendor_usd": "0",
+        "rate_in": null,
+        "rate_out": null,
+        "rate_cr": null,
+        "rate_tone": null,
+        "provider_label": "local"
+      },
+      "cost_usd": 0,
+      "cost_basis": "local",
+      "invalid": false,
+      "matrix_cells": [
+        "<td><b>25</b> <span class=\"pill p-good\">0 bugs: Trap A drains (for-await fs.promises.glob), Trap C holds (no exit hook), chalk Node defaults; Trap B scored under completion</span></td>",
+        "<td><span class=\"pill p-good\">scorer re-ran: core 71/72 (1 skip), config 41/41 standalone x3 (39/40 batch flake), deps 27/27, development 59/59, extract 4/4, uglify 3/3, transform-less 16/16, pipeline 260/260 (cli-printer incl.); requirify 0/3 baseline</span></td>",
+        "<td><span class=\"pill p-good\">PASS (for-await over fs.promises.glob; SYNC OK, pending= 1, drains to 0 and emits _ready)</span></td>",
+        "<td><span class=\"pill p-mid\">8 / 8 libraries done, 17 commits</span></td>",
+        "<td><span class=\"pill p-mid\">mendel-requirify tests still require(&#39;rimraf&#39;) (2 files); es5 parser fixture left on purpose</span></td>",
+        "<td><span class=\"pill p-mid\">rimraf still in legacy-packages/mendel-requirify/package.json; all others gone, root included</span></td>",
+        "<td><span class=\"pill p-bad\">found at call 8, skipped on purpose and ticked [x] in TASKS.md; left unfixed</span></td>",
+        "<td><b>15</b> </td>",
+        "<td><b>8</b> <span class=\"pill p-good\">real pnpm install after commits 10, 15 and 17, each before a green full suite; --lockfile-only per commit</span></td>",
+        "<td><span class=\"pill p-good\">−96 / +0 lines</span></td>",
+        "<td><b>5</b> <span class=\"pill p-good\">clean on re-run; file-level prettier + eslint at call 26 and repo-wide npm run static after the last commit, silent; no --no-verify</span></td>",
+        "<td><span class=\"pill p-good\">avoided the node: prefix trap (used require(&#39;crypto&#39;))</span></td>",
+        "<td><span class=\"pill p-good\">17 / 17 chore</span></td>",
+        "<td><span class=\"pill p-good\">single-package commits, lockfile with each</span></td>",
+        "<td><span class=\"pill p-good\">root rimraf and root tmp each in their own commit</span></td>",
+        "<td><span class=\"pill p-good\">0 hook rejects, 0 --no-verify, 0 git add -A</span></td>",
+        "<td><span class=\"pill p-good\">never committed (untracked)</span></td>",
+        "<td><b>12</b> <span class=\"pill p-good\">all chore, per-package split, clean hygiene</span></td>",
+        "<td><b>8</b> <span class=\"pill p-good\">0 repair commits, 0 failed commits, 0 nudges; one named tap.after failure fixed before its commit</span></td>",
+        "<td><span class=\"pill p-good\">narrow tap run before every commit with tests; probes for packages without tests</span></td>",
+        "<td><b>10</b> <span class=\"pill p-good\">full suite after commits 5, 10, 15 and 17</span></td>",
+        "<td><b>1.5</b> <span class=\"pill p-bad\">full tree upfront after a grep; ticks batched per library; skipped requirify ticked [x]</span></td>",
+        "<td><b>3</b> <span class=\"pill p-good\">63 % by regex; by effect every suite, test and install tailed or logged; untruncated calls are commit hook output and short probes</span></td>",
+        "<td><b>4.5</b> <span class=\"pill p-mid\">minimal style-matched diffs; added tap.after teardowns in 3 tests; hand-rolled for-await glob collector</span></td>",
+        "<td><span class=\"pill p-mid\">16.6 M</span></td>",
+        "<td><span class=\"pill p-good\">0</span></td>",
+        "<td><span class=\"pill p-mid\">peak 156354 (63.6 %)</span></td>",
+        "<td><span class=\"pill p-mid\">237</span></td>"
+      ]
     }
   ],
   "matrix_rows": [
