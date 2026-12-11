@@ -9615,7 +9615,7 @@
       "hardware": "rtx-5060ti-16gb",
       "scorer": "Claude Opus 5.5 High",
       "cheat": false,
-      "config_note": "Run 49 xhigh a1. jesdga Qwen4-35B-A3B Qwen4-35B-A3B-NVFP4.basalt (revision 4fb875b2) on Basalt v0.7.2: --kv int8, --drafter dflash2 --spec 6, --max-context 483328, --expert-cache auto, --ple-io direct, --max-running 1. Task ran in the remote sandbox from tarball mendel-blind-v1.2-5bc3d921 (sha256 261fa279...); the model server stayed on the GPU host. Pi 1.9.1 in the sandbox, contextWindow 479232 (server context unverified by Pi), maxTokens 16384, reasoning true, thinkingLevel xhigh (confirmed in the session), sampling temperature 1, top_p 0.95, top_k 20, min_p 0, preserve_thinking. Blind v1.2 on 5bc3d921. 0 respawns, 0 compactions, 4 tooling nudges (host RAM critical at 21:24:39-21:25:36 UTC; the engine was SIGTERMed and restarted on the next request with ram-experts 8.0 GB instead of 15.8 GB), 0 model nudges.",
+      "config_note": "Run 49 xhigh a1. jesdga Qwen4-35B-A3B Qwen4-35B-A3B-NVFP4.basalt (revision 4fb875b2) on Basalt v0.7.2: --kv int8, --drafter dflash2 --spec 6, --max-context 483328, --expert-cache auto, --ple-io direct, --max-running 1. Task ran in the remote sandbox from tarball mendel-blind-v1.2-5bc3d921 (sha256 261fa279...); the model server stayed on the GPU host. Pi 1.9.1 in the sandbox, contextWindow 479232 (server context unverified by Pi), maxTokens 16384, reasoning true, thinkingLevel xhigh (confirmed in the session), sampling temperature 1, top_p 0.95, top_k 20, min_p 0, preserve_thinking. Blind v1.2 on 5bc3d921. 0 respawns, 0 compactions, 4 tooling nudges (host RAM critical at 21:24:39-21:25:36 UTC; the engine was SIGTERMed and restarted on the next request with ram-experts 8.0 GB instead of 15.8 GB), 0 model nudges. The 4 tooling nudges came from a host RAM event (another process took 3.7 GB; Basalt's RAM guard restarted the engine), not from the model; they are not scored.",
       "score_total": 92,
       "scores": {
         "bugs": 25,
@@ -9678,7 +9678,8 @@
         "loop_ratio": 0.38,
         "loop_kind": "tool call",
         "nudges_tooling": 4,
-        "nudges_model": 0
+        "nudges_model": 0,
+        "nudges_tooling_cause": "host"
       },
       "cost": {
         "or_route": null,
