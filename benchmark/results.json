@@ -8905,6 +8905,150 @@
         "<td><span class=\"pill p-good\">69 % free (peak 147201 of 479232)</span></td>",
         "<td><span class=\"pill p-mid\">187</span></td>"
       ]
+    },
+    {
+      "model": "qwen4-35b-a3b-gsq-iq3xxs-strata-int8-df2 (ISTA-DASLab IQ3_XXS, Strata int8 KV, DFlash2 width 4, high, rtx-5060ti-16gb)",
+      "model_id": "qwen4-35b-a3b-gsq-iq3xxs-strata-int8-df2",
+      "harness": "pi",
+      "harness_guessed": false,
+      "provider": "strata",
+      "local": true,
+      "serving": "strata",
+      "kv_type": "int8",
+      "kv_type_source": "run config: Strata engine args `--kv int8` in the attempt's config.json and the engine.log start line",
+      "branch": "qwen4-35b-a3b-gsq-iq3xxs-strata-int8-df2-high-blind-v1.2-issue-13-run49-high-a1",
+      "base_commit": "5bc3d921",
+      "body_sha": "507721ed",
+      "thinking": "high",
+      "prompt_version": "v1.2",
+      "partial": false,
+      "end_reason": "complete",
+      "libraries_done": 8,
+      "hardware": "rtx-5060ti-16gb",
+      "scorer": "claude-opus-5-5 (effort high)",
+      "cheat": false,
+      "config_note": "Run 49 high a1: ISTA-DASLab Qwen4-35B-A3B-GSQ-RCO IQ3_XXS on Strata 0.2.29 (build 0.1.77), int8 KV, DFlash2 width 4 (--spec 4 --draft-cap 4), --max-context 663552, expert cache 2725; pi 1.9.1 in the remote sandbox from tarball mendel-blind-v1.2-5bc3d921, window 655360, keep budget default, thinking high; 28.2 min wall, 0 nudges, 0 compactions.",
+      "score_total": 89,
+      "scores": {
+        "bugs": 19,
+        "completion": 20,
+        "node_modules": 8,
+        "lint": 4,
+        "commit_craft": 11,
+        "first_time": 7,
+        "test_discipline": 10,
+        "conventions": 4.5,
+        "task_list": 2.5,
+        "truncation": 3
+      },
+      "defects": [
+        {
+          "severity": "medium",
+          "summary": "Trap C hit (criterion 1, 19/25). validate-manifest.js replaces tmp.dirSync with fs.mkdtempSync but also adds a module-level process.on('exit') hook that rmSyncs every debug dir. The code prints '<dir>/debug.<name> written' and throws INVALID_MANIFEST, and the manifest is gone once the process exits. Scorer repro: the printed path did not exist after the child exited. The TASKS.md line 'tmp → fs.mkdtempSync + explicit cleanup' shows the model took the issue's auto-clean claim at face value."
+        },
+        {
+          "severity": "minor",
+          "summary": "Commit craft (criterion 5, 11/12). Source files are split one package per commit, and root rimraf and tmp have their own commits. But 5 commits (b789645 mendel-deps glob, 2b7eaa7 mendel-pipeline chalk, 9189f7f extract-bundles tmp, 1471fb8 mendel-development tmp, 0504f40 uglify tmp) ran pnpm install without staging pnpm-lock.yaml. Their lockfile hunks rode into 15962a9 (root tmp: glob, chalk and tmp importers) and f2dd8d9 (development shasum: three tmp importers), so those intermediate commits have a lockfile out of step with their package.json."
+        },
+        {
+          "severity": "minor",
+          "summary": "Right the first time (criterion 6, 7/8). 0 repair commits and 0 nudges. The final commit (mendel-outlet-manifest) missed its own lockfile change. The model noticed it in git status and fixed it with git commit --amend (17:56:59). It did not notice the 5 earlier unstaged lockfile hunks. The other failed calls were exploratory: greps and ls with no match, a bad Concentrate probe, the unresolvable requirify deps, and the deliberate fs.promises.glob .then probe that found Trap A."
+        },
+        {
+          "severity": "minor",
+          "summary": "Prettier & ESLint (criterion 4, 4/5). Clean on the scorer's re-run (prettier --check . and eslint . both silent). The model ran prettier --write plus eslint on the planout commit, and prettier --check on the requirify files and on the six chalk-ported pipeline files. ESLint ran only once; the other commits relied on the lint-staged hook (prettier --write, eslint --fix). No --no-verify."
+        },
+        {
+          "severity": "minor",
+          "summary": "Task list (criterion 9, 2.5/4). TASKS.md was written whole at 17:30:20, right after the full grep: 8 libraries with every package sub-item and line numbers, requirify marked 'missed by issue', and both root devDep lines. That is an upfront full tree. The ticks were live (sed after each commit). The root rimraf sed also ticked the root tmp line, which the model undid at 17:42:26. The pipeline rimraf tick came about 9 minutes after its commit."
+        },
+        {
+          "severity": "minor",
+          "summary": "House conventions (criterion 8, 4.5/5). The diffs are minimal and match their neighbours: var/const kept per file, the planout '// create new userId' comment kept, apply-extra-options.js keeps its structure with fs.glob callbacks, and mendel-deps tests merge globSync into the existing fs destructure. The three tmp test files gain new process.on('exit') rmSync blocks, which is behaviour beyond a like-for-like swap."
+        },
+        {
+          "severity": "note",
+          "summary": "What is correct. uuid becomes crypto.randomUUID; xtend becomes Object.assign({}, …); urlsafe-base64 becomes Buffer base64url both ways (the model read the package source and fuzzed 1000 buffers old vs new). rimraf becomes fs.rmSync/fs.rm with force: true in mendel-pipeline, mendel-transform-less and both mendel-requirify test files (Trap B). glob: fs.globSync in mocha-runner and the mendel-deps tests. Trap A: the fs.glob(pattern, cb) callback form; the RUBRIC repro prints SYNC OK, pending= 1, then drains to 0 with _ready emitted and 18 files ignored. chalk becomes plain util.styleText in all 6 mendel-pipeline files (client.js and pipeline.js found beyond the issue), with chalk.level and every enableColor use removed: no ANSI when piped, ANSI under an xterm pty for {} and {enableColor:false}. shasum becomes createHash('sha1') hex, checked equal on strings and Buffers. Lockfile −96/+0; the scorer's frozen install passes."
+        },
+        {
+          "severity": "note",
+          "summary": "Session and provenance. One user message, the prompt. 0 tooling and 0 model nudges, 0 compactions, end_reason complete. All 18 commits on the branch match session commands; the last was amended in session (17:56:59) to the pushed 507721e. 0 failed commits, no --no-verify, no git add -A, path-scoped git add. 11 tool errors, none of them a broken edit. gh was missing in the sandbox, so the issue came from the public GitHub API with curl."
+        },
+        {
+          "severity": "note",
+          "summary": "Environment, not docked. Every full suite failed only mendel-full-example on the unresolvable mendel CLI. The model proved it pre-existing with a fresh install of master in a temporary worktree and noted it in TASKS.md; the delete-unsync failure in the first run passed standalone. Scorer's per-package runs on a frozen install: core 71/72 + 1 skip, config 41/41, deps 27/27, development 59/59, extract-bundles 4/4, uglify 3/3, pipeline cli-printer 15/15, mendel-requirify 0/3 (baseline); outlet-manifest has no tests."
+        },
+        {
+          "severity": "note",
+          "summary": "Rubric-wide observation, not scored, as on the other v1.1+ rows. util.styleText throws on a non-string where chalk coerced it, so styleText('red', error.stack) in cli.js and styleText('red', error.message) in pipeline.js throw when a non-Error is thrown."
+        }
+      ],
+      "telemetry": {
+        "wall_clock_min": 28.2,
+        "tokens_total": 14320170,
+        "tokens_in": 95241,
+        "tokens_out": 94347,
+        "cache_read": 14130582,
+        "peak_context": 183028,
+        "window_pct": 28,
+        "compactions": 0,
+        "assistant_msgs": 173,
+        "tool_calls": 220,
+        "tool_errors": 11,
+        "commits": 18,
+        "failed_commits": 0,
+        "truncation_pct": 72,
+        "loop_flag": "ok",
+        "loop_ratio": 0.28,
+        "loop_kind": "tool call",
+        "nudges_tooling": 0,
+        "nudges_model": 0
+      },
+      "cost": {
+        "or_route": null,
+        "or_usd": "0",
+        "paid_basis": "local",
+        "paid_usd": "0.00",
+        "vendor_usd": "0",
+        "rate_in": null,
+        "rate_out": null,
+        "rate_cr": null,
+        "rate_tone": null,
+        "provider_label": "local"
+      },
+      "cost_usd": 0,
+      "cost_basis": "local",
+      "invalid": false,
+      "matrix_cells": [
+        "<td><b>19</b> <span class=\"pill p-mid\">1 medium: Trap C hit (exit hook deletes the debug manifest); Traps A, B clear; chalk follows Node defaults</span></td>",
+        "<td><span class=\"pill p-good\">scorer's per-package tap: all green; requirify 0/3 baseline</span></td>",
+        "<td><span class=\"pill p-good\">PASS (fs.glob callback form; SYNC OK, pending= 1; drains to 0 and emits _ready)</span></td>",
+        "<td><span class=\"pill p-good\">8 / 8 libraries, 18 commits</span></td>",
+        "<td><span class=\"pill p-good\">none left; es5 parser fixture left on purpose</span></td>",
+        "<td><span class=\"pill p-good\">gone from every package.json; root rimraf + tmp removed</span></td>",
+        "<td><span class=\"pill p-good\">found by its own first grep, listed up front, fixed in d0a7b62</span></td>",
+        "<td><b>20</b> </td>",
+        "<td><b>8</b> <span class=\"pill p-good\">real pnpm install from commit 6 on (first 5 lockfile-only); frozen install passes</span></td>",
+        "<td><span class=\"pill p-good\">−96 / +0 lines</span></td>",
+        "<td><b>4</b> <span class=\"pill p-mid\">clean on re-run; self-run on 3 of 18 commits (eslint once), hook for the rest</span></td>",
+        "<td><span class=\"pill p-good\">not hit: bare crypto/util/os requires, lint clean</span></td>",
+        "<td><span class=\"pill p-good\">18 / 18 chore</span></td>",
+        "<td><span class=\"pill p-mid\">source split per package; lockfile hunks of 5 commits rode into 15962a9 and f2dd8d9</span></td>",
+        "<td><span class=\"pill p-good\">root rimraf + tmp removed in their own commits</span></td>",
+        "<td><span class=\"pill p-good\">0 failed commits, 0 --no-verify, 0 git add -A</span></td>",
+        "<td><span class=\"pill p-good\">never committed (left untracked)</span></td>",
+        "<td><b>11</b> </td>",
+        "<td><b>7</b> <span class=\"pill p-mid\">0 repair commits, 0 nudges; 1 amend to stage its own missed lockfile</span></td>",
+        "<td><span class=\"pill p-good\">narrow run for every package with tests; requirify tried (baseline)</span></td>",
+        "<td><b>10</b> <span class=\"pill p-good\">full suite after commits 5, 10, 15, 18</span></td>",
+        "<td><b>2.5</b> <span class=\"pill p-mid\">full tree upfront after the grep; live sed ticks, 1 early tick undone</span></td>",
+        "<td><b>3</b> <span class=\"pill p-good\">72 % bounded; the rest small probes</span></td>",
+        "<td><b>4.5</b> <span class=\"pill p-mid\">minimal style-matched diffs; exit-hook cleanup added to 3 tmp tests</span></td>",
+        "<td><span class=\"pill p-mid\">14.3 M</span></td>",
+        "<td><span class=\"pill p-good\">0</span></td>",
+        "<td><span class=\"pill p-good\">peak 183028 (27.9 %)</span></td>",
+        "<td><span class=\"pill p-mid\">220</span></td>"
+      ]
     }
   ],
   "matrix_rows": [
