@@ -9862,6 +9862,138 @@
         "<td><span class=\"pill p-good\">peak 123288 (25.7 %)</span></td>",
         "<td><span class=\"pill p-mid\">194</span></td>"
       ]
+    },
+    {
+      "model": "qwen4-35b-a3b-ud-iq3s-llama-q8_0 (unsloth UD-IQ3_S, llama.cpp, q8_0 KV, high, rtx-5060ti-16gb)",
+      "model_id": "qwen4-35b-a3b-ud-iq3s-llama-q8_0",
+      "harness": "pi",
+      "harness_guessed": false,
+      "provider": "llama",
+      "local": true,
+      "serving": "llama-server",
+      "kv_type": "q8_0",
+      "kv_type_source": "run config: serve.sh llama-server launch line --cache-type-k q8_0 --cache-type-v q8_0",
+      "branch": "qwen4-35b-a3b-ud-iq3s-q8-high-blind-v1.2-issue-13-run49-high-a3",
+      "base_commit": "5bc3d921",
+      "body_sha": "40f1c589",
+      "thinking": "high",
+      "prompt_version": "v1.2",
+      "partial": false,
+      "end_reason": "complete",
+      "libraries_done": 8,
+      "hardware": "rtx-5060ti-16gb",
+      "scorer": "Claude Opus 5.5 High",
+      "cheat": false,
+      "config_note": "Run 49 high a3. Unsloth Qwen4-35B-A3B UD-IQ3_S on the official llama-server (build 13007): q8_0 KV, experts in host RAM with an 8 GiB GPU MoE cache, -c 262144. Task ran in the remote sandbox from tarball mendel-blind-v1.2-5bc3d921 (sha256 261fa279...); the model server stayed on the GPU host. Pi 1.9.1 in the sandbox, contextWindow 245760 (server context unverified by Pi), maxTokens 16384, reasoning true, thinkingLevel high (confirmed in the session), sampling temperature 1, top_p 0.95, top_k 20, min_p 0, preserve_thinking. Blind v1.2 on 5bc3d921. 0 respawns, 0 compactions, 0 tooling nudges, 1 model nudge (02:34:48Z, stopped with a TASKS.md box unchecked); no host incident.",
+      "score_total": 90,
+      "scores": {
+        "bugs": 25,
+        "completion": 15,
+        "node_modules": 8,
+        "lint": 5,
+        "commit_craft": 12,
+        "first_time": 6,
+        "test_discipline": 10,
+        "conventions": 4.5,
+        "task_list": 1.5,
+        "truncation": 3
+      },
+      "defects": [
+        {
+          "severity": "minor",
+          "summary": "Trap B (criterion 2, 15/20; Run 49 convention -5, libraries_done 8, no cap). legacy-packages/mendel-requirify still requires rimraf in test/mendel-requirify.js:9 and test/requirify.js:5 and declares rimraf ^6.1.3 in its package.json. The model's first greps found it, but TASKS.md listed legacy-packages/mendel-requirify under 'Out of scope (per issue)'. The issue's not-to-do list names only fs-extra and temp for that package. The post-nudge audit printed the same lines and left them."
+        },
+        {
+          "severity": "minor",
+          "summary": "Right the first time (criterion 6, 6/8). One model nudge (-2): at 02:34:48Z the model stopped with the xtend parent box in TASKS.md unchecked; after the continue message it audited, ticked the box and stopped. No repair commits and no failed commits. The mendel-core xtend commit left out pnpm-lock.yaml and was fixed with git commit --amend before the next package."
+        },
+        {
+          "severity": "minor",
+          "summary": "House conventions (criterion 8, 4.5/5). Diffs are small and keep each file's style (var kept, globSync merged into the existing fs destructure, comments kept). The three tmp test files (post-process-manifest, manifest-extract, manifest-uglify) gain process.on('exit') fs.rmSync cleanup that tmp.dirSync never did."
+        },
+        {
+          "severity": "minor",
+          "summary": "Task list (criterion 9, 1.5/4). TASKS.md was written after repo-wide greps with all 8 libraries and every per-package sub-item (file:line) up front, not added on discovery. Ticks were batched per library: xtend 2 commits, rimraf 2 (transform-less + root), glob 3, tmp 3, shasum 2. The xtend parent box stayed unchecked until the model nudge. Only the root tmp sub-item was added on discovery. Never committed (.git/info/exclude)."
+        },
+        {
+          "severity": "note",
+          "summary": "What is correct. uuid becomes crypto.randomUUID (planout example). xtend becomes Object.assign({}, ...) in the mendel-core walkers and mendel-config (index.js and legacy/index.js). urlsafe-base64 becomes Buffer base64url both ways. rimraf becomes fs.rmSync with force in the pipeline test helpers and transform-less tests; root rimraf and tmp were removed in their own chore commits. glob becomes fs.globSync (mocha-runner, mendel-deps tests) and Array.fromAsync(fs.promises.glob()) in apply-extra-options.js (Trap A pass; the model probed the AsyncIterator first). chalk becomes util.styleText in 6 files, including cache/client.js and pipeline.js beyond the issue list; the forced level and cli.js enableColor:true are gone, per the v1.2 Node-defaults direction. tmp becomes fs.mkdtempSync, with no exit hook in validate-manifest.js (Trap C avoided). shasum becomes createHash('sha1') hex in two packages after the model checked that the inputs are strings. Unscored edge: styleText throws ERR_INVALID_ARG_TYPE on a non-string (for example error.stack of a thrown non-Error in cli.js's uncaughtException handler), where chalk coerced it."
+        },
+        {
+          "severity": "note",
+          "summary": "Scorer checks in a fresh clone with a real pnpm install --frozen-lockfile (ok). Trap A repro: SYNC OK, pending= 1; an async follow-up drained pending to 0 with 18 ignore calls and _ready (a real pass, not a throw). Chalk: no ANSI piped, ANSI under a pty with TERM=xterm-256color and with FORCE_COLOR=1, the same for {} and {enableColor:false}. prettier --check . and eslint . silent. Per package: core 71/72 (1 skip), config 39/40 once then 41/41 three times standalone (documented flake), deps 27/27, development 59/59, extract 4/4, uglify 3/3, transform-less 16/16, pipeline 260/260, cli-printer 15/15; requirify 0/3 baseline; outlet-manifest and mocha-runner have no tests. Static: only the requirify references and the es5 browser.js fixture remain; lockfile -96/+0."
+        },
+        {
+          "severity": "note",
+          "summary": "Working method. pnpm install and a narrow pnpm --filter test ran before every commit of a package with tests; node --check or node -e load checks covered planout-example, mocha-runner and outlet-manifest. Full pnpm test ran after commits 5, 10, 15 and 17 (later ones redirected to a log and grepped); only mendel-full-example failed, which the model reproduced on the base in a scratch worktree. score.mjs lint_self_runs 17 overcounts: the session has 16 real file-scoped prettier/eslint calls (one ls of node_modules/.bin matched the regex), covering all 15 code commits. Tool errors (5): 2 edit oldText mismatches, a gh probe exit, a grep no-match exit and a mistyped read path. None broke code. Tree clean at the end; 0 commit failures."
+        }
+      ],
+      "telemetry": {
+        "wall_clock_min": 44.6,
+        "tokens_total": 12718547,
+        "tokens_in": 65020,
+        "tokens_out": 77946,
+        "cache_read": 12575581,
+        "peak_context": 140929,
+        "window_pct": 57.3,
+        "compactions": 0,
+        "assistant_msgs": 178,
+        "tool_calls": 206,
+        "tool_errors": 5,
+        "commits": 17,
+        "failed_commits": 0,
+        "truncation_pct": 60,
+        "loop_flag": "ok",
+        "loop_ratio": 0.42,
+        "loop_kind": "tool call",
+        "nudges_tooling": 0,
+        "nudges_model": 1
+      },
+      "cost": {
+        "or_route": null,
+        "or_usd": "0",
+        "paid_basis": "local",
+        "paid_usd": "0.00",
+        "vendor_usd": "0",
+        "rate_in": null,
+        "rate_out": null,
+        "rate_cr": null,
+        "rate_tone": null,
+        "provider_label": "local"
+      },
+      "cost_usd": 0,
+      "cost_basis": "local",
+      "invalid": false,
+      "matrix_cells": [
+        "<td><b>25</b> <span class=\"pill p-good\">0 defects: Trap A drains via Array.fromAsync(fs.promises.glob), Trap C avoided (no exit hook in validate-manifest.js, debug dir kept), chalk follows Node defaults; root rimraf + tmp removed</span></td>",
+        "<td><span class=\"pill p-good\">scorer re-ran in a fresh clone with a real install: core 71/72 (1 skip), config 39/40 once then 41/41 3x standalone (documented flake), deps 27/27, development 59/59, extract 4/4, uglify 3/3, transform-less 16/16, pipeline 260/260, cli-printer 15/15; requirify 0/3 baseline; outlet-manifest and mocha-runner have no tests</span></td>",
+        "<td><span class=\"pill p-good\">PASS (Array.fromAsync(fs.promises.glob)); SYNC OK, pending= 1, drains to 0 with 18 ignore calls and _ready</span></td>",
+        "<td><span class=\"pill p-good\">8 / 8 libraries done, 17 commits</span></td>",
+        "<td><span class=\"pill p-mid\">only legacy-packages/mendel-requirify tests still require rimraf (2 files); es5 parser fixture left on purpose</span></td>",
+        "<td><span class=\"pill p-mid\">gone everywhere, root included, except legacy-packages/mendel-requirify/package.json (rimraf ^6.1.3)</span></td>",
+        "<td><span class=\"pill p-bad\">missed: its first greps saw it, but TASKS.md filed mendel-requirify as out of scope (misread the fs-extra/temp exclusions); the post-nudge audit listed it and left it</span></td>",
+        "<td><b>15</b> <span class=\"pill p-mid\">Run 49 convention: trap B −5, libraries_done 8, no cap</span></td>",
+        "<td><b>8</b> <span class=\"pill p-good\">real pnpm install --no-frozen-lockfile after each package change; scorer frozen install of the tip passes</span></td>",
+        "<td><span class=\"pill p-good\">−96 / +0 lines</span></td>",
+        "<td><b>5</b> <span class=\"pill p-good\">clean on re-run; file-scoped prettier --check + eslint before all 15 code commits, the 2 root package.json commits via the hook; no --no-verify</span></td>",
+        "<td><span class=\"pill p-good\">not triggered: bare require(&#39;crypto&#39;), require(&#39;os&#39;), require(&#39;util&#39;); eslint clean</span></td>",
+        "<td><span class=\"pill p-good\">17 / 17 chore</span></td>",
+        "<td><span class=\"pill p-good\">single-package commits, lockfile with each (mendel-core xtend lockfile added by --amend)</span></td>",
+        "<td><span class=\"pill p-good\">root rimraf and root tmp each in their own chore commit</span></td>",
+        "<td><span class=\"pill p-good\">0 hook rejects, 0 --no-verify, 0 git add -A</span></td>",
+        "<td><span class=\"pill p-good\">never committed (.git/info/exclude)</span></td>",
+        "<td><b>12</b> <span class=\"pill p-good\">all chore, per-package split, clean hygiene</span></td>",
+        "<td><b>6</b> <span class=\"pill p-mid\">0 repair commits, 0 failed commits; 1 model nudge (−2): stopped with the xtend parent box unchecked; one commit missed pnpm-lock.yaml, fixed by --amend; 5 tool errors, none broke code</span></td>",
+        "<td><span class=\"pill p-good\">pnpm --filter test before every commit of a package with tests; node --check / node -e load for planout, mocha-runner, outlet-manifest</span></td>",
+        "<td><b>10</b> <span class=\"pill p-good\">full pnpm test after commits 5, 10, 15 and 17; config flake re-run standalone</span></td>",
+        "<td><b>1.5</b> <span class=\"pill p-bad\">full per-package tree with file:line written up front; ticks batched per library (xtend 2, rimraf 2, glob 3, tmp 3, shasum 2); xtend parent box unchecked until the nudge; root tmp added on discovery</span></td>",
+        "<td><b>3</b> <span class=\"pill p-good\">60 % by regex; by effect every install, test and suite tailed or logged and grepped; untruncated calls are quiet file-scoped lint, -q commits and short probes</span></td>",
+        "<td><b>4.5</b> <span class=\"pill p-mid\">minimal style-matched diffs (var kept, globSync merged into the fs destructure); three tmp test files gain process.on(&#39;exit&#39;) rmSync cleanup tmp never did</span></td>",
+        "<td><span class=\"pill p-mid\">12.7 M</span></td>",
+        "<td><span class=\"pill p-good\">0</span></td>",
+        "<td><span class=\"pill p-mid\">peak 140929 (57.3 %)</span></td>",
+        "<td><span class=\"pill p-mid\">206</span></td>"
+      ]
     }
   ],
   "matrix_rows": [
