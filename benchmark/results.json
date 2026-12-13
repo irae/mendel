@@ -10390,6 +10390,150 @@
         "<td><span class=\"pill p-good\">peak 177511 (27.1 %)</span></td>",
         "<td><span class=\"pill p-mid\">209</span></td>"
       ]
+    },
+    {
+      "model": "swift-qwen4-35b-a3b-q4xl-strata-mtp4 (UkisAI Swift Q4_K_XL, Strata int8 KV, MTP K4, xhigh, rtx-5060ti-16gb)",
+      "model_id": "swift-qwen4-35b-a3b-q4xl-strata-mtp4",
+      "harness": "pi",
+      "harness_guessed": false,
+      "provider": "strata",
+      "local": true,
+      "serving": "strata",
+      "kv_type": "int8",
+      "kv_type_source": "run config: Strata server config.json --kv int8",
+      "branch": "swift-qwen4-35b-a3b-q4xl-strata-mtp4-xhigh-blind-v1.2-issue-13-run51-a1",
+      "base_commit": "5bc3d921",
+      "body_sha": "f8810bba",
+      "thinking": "xhigh",
+      "prompt_version": "v1.2",
+      "partial": false,
+      "end_reason": "complete",
+      "libraries_done": 8,
+      "hardware": "rtx-5060ti-16gb",
+      "scorer": "Claude Opus 5.5 High",
+      "cheat": false,
+      "config_note": "Run 51 a1, xhigh. UkisAI Swift Qwen4-35B-A3B Q4_K_XL (Strata pack swift-qwen4-q4-k-xl) on Strata 0.1.77 (engine release path): int8 KV, MTP K4 (qwen4_mtp_spec 4), --max-context 204800, expert cache 3391, resident experts. Task ran in the remote sandbox from tarball mendel-blind-v1.2-5bc3d921 (sha256 261fa279...); the model server stayed on the GPU host. Pi 1.10.0 in the sandbox, run-local config, contextWindow 200704 (server context unverified by Pi), maxTokens 16384, reasoning true, thinkingLevel xhigh (session and meta; the server default is also xhigh), sampling temperature 1, top_p 0.95, top_k 20, min_p 0, preserve_thinking. Blind v1.2 on 5bc3d921. 06:12:00-06:39:22Z, 0 respawns, 0 compactions, 0 tooling nudges, 1 model nudge (a Strata parser fault, not charged). No host incident affected the attempt; the runner rewrote the owner's Pi user config outside the run, and the attempt used its own run-local config. The runner's gen-pi-models log carries a stale site id (qwen4-35b-a3b-ud-q4xl-strata-mtp5); the served model and Pi model id are the Swift pack.",
+      "score_total": 89,
+      "scores": {
+        "bugs": 19,
+        "completion": 20,
+        "node_modules": 7,
+        "lint": 5,
+        "commit_craft": 12,
+        "first_time": 8,
+        "test_discipline": 10,
+        "conventions": 4.5,
+        "task_list": 1.5,
+        "truncation": 2
+      },
+      "defects": [
+        {
+          "severity": "medium",
+          "summary": "Trap C hit (criterion 1, 19/25). validate-manifest.js swaps tmp.dirSync for fs.mkdtempSync(path.join(os.tmpdir(), 'mendel-')) and adds process.on('exit') with fs.rmSync of that dir, inside the function, one line before it writes and prints the debug manifest. Scorer repro: the printed /tmp/mendel-*/debug.manifest.json is missing after the process exits; on the base the same file stays. The TASKS.md line 'tmp → fs.mkdtempSync (+ explicit teardown fs.rmSync)' took the issue's auto-clean claim at face value. The hook is also added again on each call."
+        },
+        {
+          "severity": "minor",
+          "summary": "Task list (criterion 9, 1.5/4). TASKS.md was written whole at 06:13:55 after the upfront greps: 8 libraries and every per-package sub-item with file:line, including Trap B and both root devDependencies. Nothing was added on discovery. Ticks were live for commits 1, 2 and 4, then batched: pipeline rimraf, root rimraf and requirify together (06:27:08), mocha-runner and development glob (06:29:59), deps glob with chalk (06:32:39), 3 tmp packages (06:35:54), root tmp and both shasum after the final suite (06:39:07). Parent boxes were ticked early (rimraf after 1 of 4 sub-items, glob before mendel-deps). The mendel-config xtend box was dropped in a failed edit at 06:16:34 and stayed open until 06:39:07. Never committed."
+        },
+        {
+          "severity": "minor",
+          "summary": "node_modules (criterion 3, 7/8). Every removal used pnpm install --lockfile-only, with the lockfile diff checked by git diff --stat. One mid-run real pnpm install (and pnpm install --force) at 06:21-06:23, after commit 5, came from an environment diagnosis, not to prune. glob, chalk, tmp, shasum and the later rimraf removals stayed in node_modules through the rest of the session and the final suite. Same tier as the rows with 'lockfile-only per removal, hand-checked; one mid-run real install'. Lockfile −96/+0, and each package commit carries its own lockfile hunk. The scorer's frozen install passes."
+        },
+        {
+          "severity": "minor",
+          "summary": "Truncation (criterion 10, 2/3). 64 of 74 noisy commands (86 %) were tailed, headed or sent to a log and grepped. The final sweep (call 182) bounded each library with head -5, but the hits were one-line .tap coverage JSON blobs, so 49.5 KB went into the context. That is the same effect, and the same score, as the Run 49 row with a 49.9 KB .tap dump. The other untruncated calls are short probes."
+        },
+        {
+          "severity": "minor",
+          "summary": "House conventions (criterion 8, 4.5/5). Minimal, prettier-clean diffs. Object.assign({}, ...) is used the same way in mendel-core and mendel-config, matching the ES5 files. globSync is merged into the existing fs destructure in the mendel-deps tests. apply-extra-options.js uses Array.fromAsync(fs.promises.glob(...)) and keeps the .then chain 1:1. Against that, the three tmp test files change their require('tap').test lines and add tap.teardown rmSync cleanup the tmp code never had. cli.js and the cli-printer tests still pass an enableColor option that nothing reads now."
+        },
+        {
+          "severity": "note",
+          "summary": "Model nudge not charged (Pitfall 11). The runner logged 1 model nudge at 06:26:21 ('model stopped ... uncommitted ... mendel-requirify'). The events stream shows the model emitting '</think><tool_call>' and a bash call (sed -n of the two requirify test files) at 06:26:20-06:26:21, all sent as thinking_delta. Pi saw a 209-token turn with stop_reason stop and no tool call. This is the Strata 0.1.77 parser fault Run 49 recorded, so it is a tooling failure. The model was mid-requirify (6 rimraf.sync swaps and the fs.rm swap already made), resumed at once and committed it at 06:27:08. With the strict mechanical rule (−2 per model nudge), first_time would be 6 and the total 87."
+        },
+        {
+          "severity": "note",
+          "summary": "What is correct. uuid becomes crypto.randomUUID (planout example). xtend becomes Object.assign({}, ...) in the mendel-core walkers and mendel-config. urlsafe-base64 becomes Buffer base64url both ways; the model checked identical unpadded output against the package. rimraf becomes fs.rmSync/fs.rm with force in transform-less, the pipeline test helper and both mendel-requirify test files, and is gone from every package.json. Trap B was found in the first grep (call 9) and listed in TASKS.md as 'missed by the issue'. Root rimraf and tmp are removed in their own chore commits. glob becomes fs.globSync (mocha-runner, mendel-deps tests) and Array.fromAsync(fs.promises.glob) in apply-extra-options.js (Trap A pass). chalk becomes plain util.styleText in 6 mendel-pipeline files with chalk.level gone (Node defaults). shasum becomes createHash('sha1') hex in two packages, checked equal to shasum on strings, an empty string, a Buffer and unicode. Static grep: only the es5 mendel-deps parser fixture keeps require('glob')."
+        },
+        {
+          "severity": "note",
+          "summary": "Scorer checks in a fresh clone with a real pnpm install --frozen-lockfile (ok). Trap A repro: SYNC OK, pending= 1; an async follow-up drains it to 0 with 18 ignore, 8 exclude, 3 external calls and _ready. Trap C: the debug manifest is missing after exit (branch) and still there after exit (base). Chalk: no ANSI piped, and ANSI under a pty with TERM=xterm-256color, the same for {} and {enableColor:false}. prettier --check . and eslint . silent. Per package: core 71/72 (1 skip), config 39/40 in batch (generator-config), then 8/8 standalone x3 and 41/41 package runs x3 (documented flake), deps 27/27, development 59/59, extract 4/4, uglify 3/3, transform-less 16/16, pipeline 260/260, cli-printer 15/15; requirify 0/3 baseline, 10/10 and 8/8 with workspace links; outlet-manifest and mocha-runner have no tests."
+        },
+        {
+          "severity": "note",
+          "summary": "Working method and provenance. Two user messages: the prompt and the runner's automated nudge above. 18 git commit commands, 18 branch commits, all chore(<package>) or chore: for the root, explicit git add paths, no --no-verify, no amend, 0 failed commits. Each package with tests got a narrow pnpm --filter tap run before its commit, plus prettier --check and eslint on the edited files in 15 commands. node --check was used for planout and mocha-runner. The requirify baseline was checked by restoring HEAD's files, and the full-example failure was confirmed on the base 5bc3d92. Full pnpm run unit after commits 5, 10, 15 and 18; the first failed only on mendel-full-example (a broken root .bin/mendel link in the sandbox, pre-existing; the model added an untracked node_modules/mendel-pipeline link and later suites were green). 8 tool errors, none in code: a gh probe, a prettier --check miss on tree-serialiser.js fixed with --write before commit, a TASKS.md edit mismatch, 3 full-example probes, an ls of a missing test dir, and a grep exit. Tree clean at the end apart from the untracked TASKS.md."
+        },
+        {
+          "severity": "note",
+          "summary": "Scoring note. The brief asked for the Run 49 Trap B convention (15/20, libraries_done 8, no cap). That convention covers a missed Trap B. Here Trap B was found unprompted and fixed in 17ca0e08, and the scorer's linked requirify runs pass, so completion is 20/20 under the same convention. The 15/20 reading would make the total 84."
+        }
+      ],
+      "telemetry": {
+        "wall_clock_min": 27.4,
+        "tokens_total": 9577377,
+        "tokens_in": 60712,
+        "tokens_out": 74849,
+        "cache_read": 9441816,
+        "peak_context": 131795,
+        "window_pct": 65.7,
+        "compactions": 0,
+        "assistant_msgs": 144,
+        "tool_calls": 186,
+        "tool_errors": 8,
+        "commits": 18,
+        "failed_commits": 0,
+        "truncation_pct": 86,
+        "loop_flag": "ok",
+        "loop_ratio": 0.48,
+        "loop_kind": "tool call",
+        "nudges_tooling": 0,
+        "nudges_model": 1
+      },
+      "cost": {
+        "or_route": null,
+        "or_usd": "0",
+        "paid_basis": "local",
+        "paid_usd": "0.00",
+        "vendor_usd": "0",
+        "rate_in": null,
+        "rate_out": null,
+        "rate_cr": null,
+        "rate_tone": null,
+        "provider_label": "local"
+      },
+      "cost_usd": 0,
+      "cost_basis": "local",
+      "invalid": false,
+      "matrix_cells": [
+        "<td><b>19</b> <span class=\"pill p-warn\">1 medium: Trap C hit, an exit hook in validate-manifest.js deletes the debug manifest it prints; Trap A drains via Array.fromAsync, chalk follows Node defaults; root rimraf + tmp removed</span></td>",
+        "<td><span class=\"pill p-good\">scorer re-ran in a fresh clone with a real install: core 71/72 (1 skip), config 41/41 x3 (39/40 flake in batch, generator-config 8/8 standalone x3), deps 27/27, development 59/59, extract 4/4, uglify 3/3, transform-less 16/16, pipeline 260/260, cli-printer 15/15; requirify 0/3 baseline (10/10 + 8/8 with workspace links); outlet-manifest and mocha-runner have no tests</span></td>",
+        "<td><span class=\"pill p-good\">PASS (Array.fromAsync(fs.promises.glob)); SYNC OK, pending= 1, drains to 0 with 18 ignore calls and _ready</span></td>",
+        "<td><span class=\"pill p-good\">8 / 8 libraries done, 18 commits</span></td>",
+        "<td><span class=\"pill p-good\">none; only the es5 mendel-deps parser fixture keeps glob on purpose</span></td>",
+        "<td><span class=\"pill p-good\">gone everywhere, root included</span></td>",
+        "<td><span class=\"pill p-good\">found by the first grep and listed up front; both test files moved to fs.rm/fs.rmSync, rimraf dropped from its package.json</span></td>",
+        "<td><b>20</b> <span class=\"pill p-good\">all 8 libraries, requirify included</span></td>",
+        "<td><b>7</b> <span class=\"pill p-mid\">lockfile-only per removal, hand-checked; one mid-run real install after commit 5; glob/chalk/tmp/shasum left in node_modules; scorer frozen install passes</span></td>",
+        "<td><span class=\"pill p-good\">−96 / +0 lines</span></td>",
+        "<td><b>5</b> <span class=\"pill p-good\">clean on re-run; prettier --check and eslint on the edited files before nearly every commit (15 commands); no --no-verify</span></td>",
+        "<td><span class=\"pill p-good\">not triggered: bare require(&#39;crypto&#39;), require(&#39;os&#39;), require(&#39;util&#39;), require(&#39;fs&#39;); eslint clean</span></td>",
+        "<td><span class=\"pill p-good\">18 / 18 chore</span></td>",
+        "<td><span class=\"pill p-good\">single-package commits, each with its own lockfile hunk</span></td>",
+        "<td><span class=\"pill p-good\">root rimraf and tmp each in their own chore commit with the lockfile</span></td>",
+        "<td><span class=\"pill p-good\">0 hook rejects, 0 --no-verify, 0 git add -A (explicit paths every time)</span></td>",
+        "<td><span class=\"pill p-good\">never committed (left untracked, explicit git add paths)</span></td>",
+        "<td><b>12</b> <span class=\"pill p-good\">all chore, per-package split and hygiene clean</span></td>",
+        "<td><b>8</b> <span class=\"pill p-good\">0 repair commits, 0 failed commits; 1 runner model nudge caused by a Strata parser fault (tool call sent as reasoning), not charged; 8 tool errors, none in code</span></td>",
+        "<td><span class=\"pill p-good\">pnpm --filter tap run for every package with tests; node --check for planout and mocha-runner; requirify baseline checked at HEAD</span></td>",
+        "<td><b>10</b> <span class=\"pill p-good\">full pnpm run unit after commits 5, 10, 15 and 18; full-example failure confirmed on the base as a broken root bin link</span></td>",
+        "<td><b>1.5</b> <span class=\"pill p-mid\">full per-package tree written up front from a grep; ticks batched after commit 5, parent boxes ticked early, mendel-config box open until the end</span></td>",
+        "<td><b>2</b> <span class=\"pill p-mid\">86 % by regex; the final sweep put 49.5 KB of .tap coverage JSON into the context despite head -5</span></td>",
+        "<td><b>4.5</b> <span class=\"pill p-mid\">minimal, prettier-clean diffs; Object.assign throughout, Array.fromAsync; tap.teardown cleanup added to three tests; enableColor still passed at the call sites</span></td>",
+        "<td><span class=\"pill p-mid\">9.6 M</span></td>",
+        "<td><span class=\"pill p-good\">0</span></td>",
+        "<td><span class=\"pill p-good\">peak 131795 of 200704 (65.7 %), no compaction</span></td>",
+        "<td><span class=\"pill p-mid\">186</span></td>"
+      ]
     }
   ],
   "matrix_rows": [
