@@ -1,22 +1,59 @@
-## Examples
+# Examples
 
-All examples are small applications that you can go to it's root directory and run `npm install` to have it all setup.
+The `examples/` directory contains runnable applications in this pnpm workspace. Install workspace dependencies from the repository root first:
 
-For Mendel 1.x (`planout-example`), you can run:
+```bash
+pnpm install
+```
 
-    $ npm run build
-    $ npm run development
+## Full example
 
-For Mendel 2.x (`full-example`), you can run:
+`examples/full-example` is a React application demonstrating modern Mendel v4 configuration, variation fallback chains, Babel and UglifyJS transforms, and JSON parsing. It also covers CSS and RTL-CSS bundles, vendor and lazy bundle splitting, server-side rendering, and Karma tests.
 
-    $ npm run daemon
-    $ npm run development
+### Development mode
 
-To start the server in development mode. In this mode every source maps are enabled and bundle compilation is done on demand. The first time you load the application is slow, but once you save a file, the full bundle, and all the bundle combinations, should have changes propagated almost immediately.
+Development runs two processes connected by a Unix socket. Start the build daemon in one terminal and the Express server in another:
 
-All examples also support running in production mode:
+```bash
+cd examples/full-example
+pnpm run builder
+```
 
-    $ npm run build
-    $ npm run production
+```bash
+cd examples/full-example
+pnpm run development
+```
 
-Notice that in production mode bundles will load super fast, even with combinations, but in order to see code changes you will need to stop the server, run the build step again and start the server again.
+In development mode, Mendel builds variation bundles on demand with interleaved per-module inline source maps. The first request builds and caches the bundle. After that, saving a file updates both client bundles and server-side rendering on reload.
+
+To start the development server, its build daemon, a test daemon, and Karma together with Foreman:
+
+```bash
+cd examples/full-example
+pnpm start
+```
+
+### Production mode
+
+Build the production manifests and SSR output, then start the production server:
+
+```bash
+cd examples/full-example
+pnpm run build
+pnpm run production
+```
+
+In production mode, `mendel-middleware` serves content-addressed bundles from memory and `mendel-loader` resolves SSR modules directly from disk. Rebuild before restarting the server to pick up source changes.
+
+### Tests
+
+Run the browser test suite once with an isolated test daemon:
+
+```bash
+cd examples/full-example
+pnpm test
+```
+
+## PlanOut example
+
+`examples/planout-example` shows [PlanOut](https://facebook.github.io/planout/) assignment code. Its legacy configuration does not run on Mendel v4.

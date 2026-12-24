@@ -1,101 +1,84 @@
-# Mendel Design
+# Mendel design
 
-# Principles
+Mendel is a build pipeline and runtime framework for serving different code to different users from one codebase without accumulating technical debt. Teams use it for gated features, white-label sites, gradual feature rollouts, and large-scale A/B testing. The architecture originated at Yahoo in 2014 to support teams running concurrent experiments on large web applications.
 
-Mendel has some opinionated design principles that serve as strict guidelines on the remainder of this document and on its implementation. Some of those principles are what makes Mendel different from other experimentation or A/B testing frameworks.
+## Principles
 
-- **Variation Performance**
-    - **No payload overhead**: no client-side code for any non-active or alternative variation should be transfered to the client
-    - **Synchronous and fast variation resolution**: no http or file-system access during runtime in order to resolve bundle URLs or bundle payload.
-- **Variation Maintainability**
-    - **Immediately disposable**: disposing of variations should be simple, straightforward - specially for bulk disposal
-    - **No maintenance overhead: **keep variations updated with minimal developer effort
-    - **Mnemonic source-code**: only human-readable and meaningful variation names should be committed to the source-code repository
-    - **Analyzable**: comparison between variations code is essential. Developers should be able to `diff` variations easily – without guesswork or source code parsers
-- **Variation Security**
-    - client-side compiled code should not contain variation information
-    - client-side asset URI should not contain variation information
+Mendel follows strict design principles that govern the rest of this document and its implementation.
 
-# Additional Goals
+- **Variation performance.**
+    - **Zero payload overhead.** No client-side code for any inactive or alternative variation transfers to the browser.
+    - **Synchronous, fast variation resolution.** Production servers perform no HTTP or filesystem I/O at request time to resolve bundle URLs or build payloads.
+- **Variation maintainability.**
+    - **Immediately disposable.** Removing a variation deletes a folder and its configuration entry, including bulk cleanup of many variations at once.
+    - **Low maintenance overhead.** A variation needs an update only when a file it replaces changes in `base`.
+    - **Mnemonic source code.** Developers commit human-readable, meaningful variation folder names to source control.
+    - **Analyzable.** Standard `diff` and `git diff` tools compare variations against `base` without custom parsers or guesswork.
+- **Variation security.**
+    - Compiled production client bundles contain no variation names or inactive feature code.
+    - Production asset URLs contain no variation names, file paths, cookies, or user identifiers.
 
-Those are not mission critical, but go into details of aforementioned principles and add some extra requirements that are also very valuable to be covered.
+## Additional goals
 
-## Development Environment
+### Development environment
 
-When possible, development environment should be the same as production environment, but there are additional challenges and features that need to be supported on development.
+Development mirrors production behavior while optimizing for rapid iteration and clear inspection.
 
-Here are some highlights:
+- **Interleaved per-module source maps.** Development bundles interleave each transformed module with its own inline source map and `mendel://<project>/<path>` script identity. Mendel dropped a separate `.map` URL design because a rebuild between the bundle request and the map request would pair fresh code with a stale map. Production manifests do not inline source maps into public bundles.
+- **Fast incremental rebuilds.** A long-running build daemon caches transformed modules per environment. Saving a file reprocesses only what changed, regardless of how many variations exist in the repository. Both client bundles and server-side rendering reflect the edit on reload.
+- **Local variation selection.** Application middleware selects active variations per request from query strings, cookies, local hostnames, or local config without requiring an external flag or experiment service.
+- **Environment-wide error reporting.** When a build fails in development, the daemon stays running. Every bundle request in that environment returns an error page with a code frame, or an error comment for CSS, until the file is fixed. Serving stale CSS alongside broken JavaScript would hide failures and diverge from production, where a broken build produces no output.
 
-### Development time Mendel features
+### Expected differences between development and production
 
-- Source Maps are required in development
-    - Might be useful in production if we can have it be external and separate routes that can have extra security in case consumer don't want to be available for visiting users
-    - Development source maps are interleaved into the bundle, one per module: each transformed module is served with its own inline map and script identity, settled by design. Serving the bundle's map at a separate URL (a sibling `.map` route) was entertained and dropped: a dev bundle and its map must be loaded in sync — a rebuild between the two requests would pair fresh code with a stale map — and every major bundler interleaves dev maps for the same reason. Do not reintroduce a separate map URL for development.
-- Fast code reload: once one file is saved, regardless of how many implemented variations there are in the project, one should be able to see changes in browser (including server-side rendered markup) in under a second
-- Select/override which variation (as any other configuration) to be loaded in browser via many different methods, including (but not restricted to) query string, developer box local configuration and cookies
-- "Development only variations": When creating a variation, a developer should not need access or try out his new code without resorting to external configuration systems
-- Build errors are reported environment-wide, not per bundle: when a build fails badly enough that the daemon sends the error page to the client, **all** bundles — CSS included — stop rendering and show the error, by design. This mimics a production build: a broken production build fails and nothing renders — no app, so no need for CSS either. Serving stale/last-known-good CSS while the JS is erroring would be inconsistent with that model and is deliberately not pursued. Full analysis, including why general per-bundle scoping is also not cheap: `docs/superpowers/handoff/error-bundle-scope-analysis.md`.
+- In development, browser DevTools show mnemonic variation folder names so developers can distinguish `base` modules from variation overrides.
+- In production, bundle URLs and compiled outputs omit variation names so users and network observers cannot enumerate gated features, white-label sites, or active experiments.
 
-### Expected differences when inspecting code in production or development
+### Performance requirements
 
-- In development it should be easy and straightforward to spot variation code as opposed to **base variation** (the code that exists in all variations)
-- In production we should obscure variations as much as possible, for security and privacy reasons, but this should not happen in development
+#### Production performance
 
-## Performance requirements
+Creating a variation adds zero bytes to the `base` bundle and zero bytes to unrelated variations.
 
-### Production Performance
+Client-side requirements:
 
-Production performance is non-negotiable — we should not make trade-offs sacrificing production performance. Therefore, Mendel implementation should aim to have zero bytes added to client-side code when a variation is created. Any new code or code changes a variation contain should be only delivered to users on this variation and not to the **base variation**. Also we should not have latency increased for users on any variation and any performance optimizations, like SSR (server-side rendering).
+- Zero byte overhead from inactive variations.
+- Zero extra network requests when a user receives one or more variations.
 
-Those are the important performance goals for client side:
+Server-side requirements:
 
-- No byte size overhead
-- No extra network requests when the user is on a variation
+- No disk or network I/O after server startup for variation resolution.
+- Consistent server-side rendering per request so server HTML and client hydration execute the same variation tree.
 
-Those are the important goals for server-side:
+#### Development performance
 
-- Close to zero milliseconds variation resolution time in production
-    - no network or file system operations after application startup/warm up
-    - any runtime configuration update should be done with background polling/fetching/push to not impact request time
-- Server-side rendering should work correctly when switching variations
-    - server needs to serve isomorphic code on a per-request basis
+- Saving a file reprocesses only the modified entries in the daemon cache.
+- Browser DevTools preserve original source paths under mnemonic variation folder names so developers can inspect which variation supplied any line of code.
 
-### Development Performance
+### Security
 
-Developer Productivity is also important for any team and is proportionally more important with team size — The more people, the greater saves for the company if we invest in build-time and other quality of life improvements for developers.
+A user or network observer must not be able to inspect client code or URLs to discover gated admin interfaces, paid-tier tools, unreleased rollouts, private white-label sites, or experiment hypotheses.
 
-Here are some important goals for development cycle:
+Keeping variation logic out of runtime conditionals ensures inactive code never enters the compiled bundle. Content-addressed hashes replace variation names in production URLs, so automated scripts cannot guess or enumerate other bundles.
 
-- Mendel should avoid slowing down development server startup time
-    - It is OK to increase CI/CD timings, although it would be ideal to keep the same
-- When saving a file, it is expected that the developer is able to see the changes within 300 milliseconds or less, be it client-side or server side changes.
-    - Also, although a full automated refresh is not required, in case the developer reloads the page manually, server-side rendering must match and work as intended within this boundary
-- Live-reload or hot-loading is desirable, as well as keeping application state if possible
-- When using the Web-Inspector (browser tools) it is desirable to be able to tell apart code that is default from code that is on a given experiment
+## Methodology
 
-## Security
+Mendel resolves variations through filesystem folders instead of runtime conditionals.
 
-The main goal for security is to make sure a user is not able to understand the extent of experiments she is assigned to. Although hiding the variation completely is impossible, the user, or intentional bad actors on the network, should not be able to tell the differences apart from each variation and infer business goals from it. So avoiding conditionals and mnemonic IDs to be part of the source code will be the main goal for security.
+### Conditionals versus separate built packages
 
-Avoiding variation names on URLs will prevent sizable download of different bundles by scripts, so hashing will be used instead of variation names/numbers.
+Web applications serve different code to different audiences for four common reasons:
 
-# Methodology
+- **Gated features.** Role-based interfaces, paid-tier tools, and invite-only screens served only to authorized accounts.
+- **White-label sites.** Per-customer branding, layouts, copy, themes, and custom modules layered over one shared product codebase.
+- **Feature rollouts and feature toggles.** Staged releases moving from internal staff to selected accounts to percentage rollouts.
+- **Experiments at scale.** Long-running A/B tests, year-long holdbacks, and large codebases running many concurrent experiments across teams.
 
-Mendel uses file system folders for variation resolution. The first part of this section is a preamble to why we reached this design, and the second part is dedicated to how the resolution should work.
-
-## Conditional versus separate built packages
-
-There are different cases in which code may differ from the **base variation** or "default" experience:
-
-- Experiments, also know as variations (ofter referred as "buckets" or A/B tests)
-- Conditional features (configuration based "feature flipper")
-- Partners customization (white labeling)
-
-There are mainly two ways of creating this differences for such variations: Conditionals to be evaluated in runtime and code selection at build time.
-
-**Conditional versus separate built packages flowchart**
+Teams implement these differences in one of two ways. They either evaluate conditionals at runtime inside one shared bundle, or they select modules at build time into separate packages.
 
 ```
+Runtime conditionals (one shared package):
+
                                            +------------------+
 +----------+     +---------------+         |Production Package|
 |          |     |               |         |                  |
@@ -103,6 +86,8 @@ There are mainly two ways of creating this differences for such variations: Cond
 |          |     |               |         |Code A| OR |Code B|
 +----------+     +---------------+         |      |    |      |
                                            +------+----+------+
+
+Build-time selection (separate packages):
 
                                            +-----------+
                                            |           |
@@ -117,106 +102,78 @@ There are mainly two ways of creating this differences for such variations: Cond
                                            +-----------+
 ```
 
-There is also two parts of Front-End responsibilities for an isomorphic project to serve features to users, the server-side and client-side portions. In React applications we have a lot of code that is isomorphic and will be used in both environments.
+Isomorphic applications execute shared UI code in both Node.js and the browser, so both runtimes must apply the same selection model.
 
-### Client-side Design
+### Client-side design
 
-> Important note: This section is outdated. Mendel design was conceived before we decided to have manifests with each file as a module. We expected to have some sort of grouping of those modules on the initial design and this section needs to be revised to convey the actual implementation. None of the principles changed.
+Downloading unused JavaScript and CSS directly hurts client performance. Shipping conditional branches forces every user to download code paths their session can never execute, plus any flag evaluation library used to branch at runtime.
 
-For client-side transferring (downloading) the code is very costly to user perceived performance. Shipping conditional code would mean client downloading code-paths that are impossible to be executed in the client given the variation a user is assigned to, adding unnecessary payload overhead.
+Mendel separates client code at the module level during the build. Each bundle that uses `mendel-outlet-manifest` writes a manifest containing every module's pre-transformed source and dependencies across all variations that touch it. Applications split code into multiple bundles, such as `vendor`, `main`, `lazy`, and `css`, so rarely changing dependencies retain high cache hit rates across frequent deploys.
 
-Therefore, the only viable approach is to have separate bundles (or modules) for each variation.
-
-For performance reasons each client might receive more than one bundle, usually optimized for caching. A bundle with modules that rarely changes provides more cache-hits than the main application bundle in CI/CD environments. So for each experiment, all bundles that have code differences will need a new bundle version.
-
-**Simplified Client-side packaging flowchart**
+When variation A overrides files that belong only to Bundle D, users on variation A still share identical content-addressed URLs for Bundles A, B, and C. They receive a distinct bundle only for Bundle D. Variation A's Bundle D also contains the untouched `base` modules that Bundle D needs, so the browser downloads one bundle with no extra requests.
 
 ```
-"BUCKET A" (or variation A) has files that only affect "Bundle D"
+Variation A overrides files that only affect Bundle D
 
-                                          +-------------------+
-                                    +---> | Default Bundle A  |
-                                    |     +-------------------+
-                                    |     +-------------------+
-                                    +---> | Default Bundle B  |
-+----------+     +---------------+  |     +-------------------+
-|          |     |               |  |     +-------------------+
-| Codebase +---> | Build Process +--+---> | Default Bundle C  |
-|          |     |               |  |     +-------------------+
-+----------+     +---------------+  |     +-------------------+
-                                    +---> | Default Bundle D  |
-                                    |     +-------------------+
-                                    |     +-------------------+
-                                    +---> | BUCKET A Bundle D |
-                                          +-------------------+
-
-Colors:
-  * Code shipped to all users
-  * Code shipped to users in control (default) variation
-  * Code shipped only to users in BUCKET A
-
-
-Notes:
-The above flowchart does not discuss transport. This simplification allows for better understanding of how the build process separates bundles/modules for each user variation. Also important to note is the fact that "BUCKET A Bundle D" most likely include some of the code on "Default Bundle D", but it is bundled together for performance.
-During implementation we might also choose to have a common package that does not contain any conditionals or any experiment code. The only benefit of this approach is caching, allowing a user that is assigned to a bucket to be unassigned and avoiding a whole application package to be re-fetched.
-Since we have continuous deployment, this will be a minor consideration, since every deploy will invalidate a number of packages. We will aim for being able to deploy daily and experiments usually run for at least 5 days, any performance improvements regarding deployment cache will benefit bucket testing caching strategies directly.
+                                          +--------------------+
+                                    +---> | Base Bundle A      | (shared by all users)
+                                    |     +--------------------+
+                                    |     +--------------------+
+                                    +---> | Base Bundle B      | (shared by all users)
++----------+     +---------------+  |     +--------------------+
+|          |     |               |  |     +--------------------+
+| Codebase +---> | Build Process +--+---> | Base Bundle C      | (shared by all users)
+|          |     |               |  |     +--------------------+
++----------+     +---------------+  |     +--------------------+
+                                    +---> | Base Bundle D      | (users without Variation A)
+                                    |     +--------------------+
+                                    |     +--------------------+
+                                    +---> | Variation A BundleD| (users with Variation A)
+                                          +--------------------+
 ```
 
-### Server-side Design
+Production bundles are assembled on demand from the manifest and identified by content hash. Editing a file inside one variation invalidates only the bundles that include that file. Adding or removing an override can also change the URL of other bundles that contain that module.
 
-Performance concerns for server-side are different from client side. Server-side is about how much time application spend in memory and CPU or internal networking/file system operations before it flushes results to the client.
+### Server-side design
 
-For this reason, server side performance is split into two parts:
+Server performance depends on CPU time, memory footprint, and avoiding blocking I/O during request handling. Mendel splits server responsibilities into two categories.
 
-#### Isomorphic Code and Server Side Rendering (SSR)
+#### Isomorphic code, SSR, and server-rendered modules
 
-Since client-side code will be separated in build time in different bundles, the isomorphic part of the server-side code should match exactly the client-side code and will need to follow the same strategy.
+Server-rendered HTML must match the client bundle that hydrates it. Mendel compiles server-side entries through `mendel-outlet-server-side-render`, which writes a server manifest alongside per-file transformed modules. At request time, `mendel-loader` in production or `mendel-exec` in development resolves `require()` calls through the active variation chain. In production, Node must recognize the extension of every relative module that SSR loads. If any of them use `.jsx`, register the extension at server startup with `require.extensions['.jsx'] = require.extensions['.js']`.
 
-For isomorphic code, we need to adopt the same source code design as client-side code. For this reason Mendel provides a resolver so NodeJS applications can "require" the modules with the same variations.
+The same server bundle can resolve both React SSR entry points and other server-rendered modules such as variation-specific email templates. Every branded or gated output then uses the same folder tree.
 
-#### Server only code
+#### Server-only code
 
-Mendel is not opinionated for server only code. Any application using Mendel can continue to use their configuration systems and resolve variations in their own way.
+Mendel does not overlay backend routes, API handlers, or database logic. Applications choose active variations in server middleware using their own session, hostname, billing, or assignment logic, and always enforce server-side authorization independently of UI variations.
 
-## Isomorphic Source Code: Variations as file system folders
+### Variations as filesystem folders
 
-On the source code, we will aim to fulfill all maintainability goals.
-
-To understand how a developer would create, maintain and remove variations, let's assume the following application structure:
-
-**Sample application file system tree**
+Take an application whose shared client and SSR modules live under `src/ui/`:
 
 ```
-bash> tree
 .
-├── BuildToolFile.js
-├── lib
-│   └── crypto.js
 ├── package.json
+├── .mendelrc
 ├── src
 │   ├── server
 │   │   ├── app.js
 │   │   ├── index.js
-│   │   ├── middleware.js
-│   │   └── utils.js
+│   │   └── middleware.js
 │   └── ui
 │       ├── controllers
 │       │   ├── main.js
 │       │   ├── settings.js
 │       │   └── sidebar.js
 │       ├── main_bundle.js
-│       ├── vendor
-│       │   ├── calendar_widget.js
-│       │   ├── ember.js
-│       │   ├── jquery.js
-│       │   └── react.js
 │       └── views
 │           ├── admin.js
 │           ├── ads.js
+│           ├── header.js
 │           ├── list-item.js
 │           ├── list.js
 │           ├── login.js
-│           ├── new_item.js
 │           └── sidebar_item.js
 └── tests
     ├── server
@@ -228,80 +185,60 @@ bash> tree
             └── list.test.js
 ```
 
-For each client-side (or isomorphic) file that will have code differences between control and a particular variation, we will create a folder with duplicate of files for each file that we need differences. For this particular application, all isomorphic code is on the /ui/ folder, therefore we will replicate the /ui/ folder structure and only controllers/sidebar.js and views/ads.js will have differences, we will create the following tree:
-
-**Sample new bucket filesystem tree**
+To build a variation that changes only `controllers/sidebar.js` and `views/ads.js`, create a sparse folder mirroring only those paths:
 
 ```
-bash> tree
-...
-├── experiments
-│   └── new_ad_format
-│       ├── controllers
-│       │   └── sidebar.js
-│       └── views
-│           └── ads.js
-...
+variations
+└── new_ad_format
+    ├── controllers
+    │   └── sidebar.js
+    └── views
+        └── ads.js
 ```
 
-Note: "experiments" is just an arbitrary name, but “features”, “buckets” or “variations”, etc are good choices as well.
+The root variation directory name is configurable under `variation-dirs` as `variations`, `experiments`, `features`, or multiple roots. Files identical to `base` are never duplicated.
 
-**IMPORTANT**: No files that will be exactly the same as the default experience will need to be duplicated. The build process and development server will take care of reusing the files.
+#### Filesystem variation tree resolution
 
-### File system variation tree resolution
-
-Since the experiments tree should follow exactly the same folder structure as the reference tree, any missing file is used from the default folder.
-
-**Schema for filesystem experiments tree resolution**
+Mendel merges the sparse variation directory over `base` virtually without writing a merged tree to disk. Every missing path falls through to `base`:
 
 ```
-src/ui/                    experiments/new_ad_format/  resolved/new_ad_format/
+src/ui/                    variations/new_ad_format/   resolved/new_ad_format/
 ├── controllers            ├── controllers      +-+    ├── controllers
 │   ├── main.js            │   │                  |    │   ├── main.js
 │   ├── settings.js        │   │                  |    │   ├── settings.js
 │   └── sidebar.js -----> X│   └── sidebar.js     |    │   └── sidebar.js
-├── main_bindle.js         │                      |    ├── main_bindle.js
-├── vendor                 │                      |    ├── vendor
-│   ├── calendar_widget.js │                      |    │   ├── calendar_widget.js
-│   ├── ember.js           │                      |    │   ├── ember.js
-│   ├── jquery.js          │                      +--> │   ├── jquery.js
-│   └── react.js           │                      |    │   └── react.js
-└── views                  └── views              |    └── views
+├── main_bundle.js         │                      |    ├── main_bundle.js
+└── views                  └── views              +--> └── views
     ├── admin.js               │                  |        ├── admin.js
     ├── ads.js -------------> X└── ads.js         |        ├── ads.js
+    ├── header.js                                 |        ├── header.js
     ├── list-item.js                              |        ├── list-item.js
     ├── list.js                                   |        ├── list.js
     ├── login.js                                  |        ├── login.js
-    ├── new_item.js                               |        ├── new_item.js
     └── sidebar_item.js                         +-+        └── sidebar_item.js
 ```
 
-Notice that all files that don’t exist on the /experiments/new_ad_format/ folder will be used from the default paths. The /resolved/ tree is not part of the code base, it only exists during runtime.
+#### Fulfilling the maintainability goals
 
-### Fulfilling the Maintainability goals
+- **Disposable by deletion.** Delete `variations/new_ad_format/` and its `.mendelrc` entry, and the variation is gone.
+- **Upfront visibility.** Unit and browser tests can target one variation before any user receives it.
+- **Mnemonic source code.** Folder names describe the feature, white-label site, or experiment in plain language, such as `admin_tools`, `partner_acme`, or `logo_short`.
+- **Analyzable.** Standard `diff` tools compare any variation against `base`, and counting files inside a variation folder shows its footprint at a glance.
 
-Let’s go over our Design Principles to understand why this design achieves all the required traits so far.
-
-- **Immediately disposable:** Delete the /new_ad_format/ folder and the experiment is gone.
-- **Upfront costs:** It is possible to write tests against different variations (more on that later on this document). Also conflicts can be detected and solved at development time, as opposed to runtime exceptions and combinations developers forgot, or were time constrained to test
-- **Mnemonic source-code:** The folder name can be mnemonic (new_ad_format as example above or logo_short below)
-- **Analyzable:**
-    - There are many folder diff tools available (and we can include some on our build tools)
-    - By spotting the number of files in a folder any developer can have a grasp of how complex this experiment is.
+The screenshots below come from a production variation on Yahoo Mobile Search in 2015, showing how development source maps expose variation folders alongside base files in browser DevTools:
 
 ![visualization of development tree and source maps in different browsers](design_0.png)
 
-The above image was taken from a real production variation on Yahoo Mobile Search code base (experiment run mid 2015) and developer environment using source maps.
-
-Also, there are additional developer benefits of using this pattern. On the developer tools you can open/list all the files that affect the experiment:
+In DevTools quick-open, typing a mnemonic variation name lists every file that variation touches:
 
 ![source maps auto completion in chrome based on mnemonic variation name](design_1.png)
 
-Also, here is a window comparison viewing default experience (base, or control variation) versus the implementation of a different logo.
+Side-by-side comparison of the `base` experience and a variation changing the logo, with source maps pointing directly to each tree:
 
 ![visual outcome of a variation and source maps tree comparison](design_2.png)
 
-And here is a diff comparison of one variation to the other.
+Standard `diff` compares the variation directly against `base`:
 
 ```diff
 diff src/client/default/less/searchbox.less src/client/logo_short/less/searchbox.less
@@ -333,192 +270,158 @@ diff src/client/default/less/searchbox.less src/client/logo_short/less/searchbox
 >   100%    { transform: translateX(0);width:@sboxwidth; }
 ```
 
-### Extra benefits of file system folder based approach
+#### Extra benefits of the filesystem folder approach
 
-Besides or design principles, let’s go over some additional benefits of experiments on a folder:
+- **Isolates complexity.** Reading a `base` component shows only the default implementation, free of nested conditionals and interleaved permutations.
+- **Composable layers.** Shared layers, such as a custom-domain foundation, a dark theme, a regional notice, or a base feature, compose declaratively through fallback chains.
+- **Works with standard developer tools.** Engineers can `grep` `base` without reading variation branches, or `grep` `variations/` to find every variation touching a component.
+- **Covers every file type.** JavaScript, JSX, CSS, Less, JSON configuration, copy overrides, plaintext templates, and server-rendered modules all follow one uniform resolution rule. Runtime conditionals only work in JavaScript.
+- **Deterministic precedence.** Inline conditionals can evaluate in different orders across different files. Declarative fallback chains and `.mendelrc` declaration order enforce one consistent precedence across the dependency graph in production.
 
-- **Separates complexity:** When understanding a component, source code will not be mixed up with different implementations, and permutations are kept away.
-    - Decreases "fear of a file being complex" as compared to conditionals in the code
-    - Decreases the "this component will be hard to maintain, as there are other combinations already" if we nest files in the same tree
-- **Composable experiments:** A large new feature might be implemented as a folder, and extra experiments can *inherit *code in a declarative chain. More on that on "Variation Inheritance" later.
-- **Friendly to developer tools:** Any developer can "grep" the main src/ui/ tree to find uses of a class, get ideas for refactor, and generally reason about the application without dealing with conditionals or duplicated similar files on the same tree. The experiment folder can be hidden in code editor when giving talks and many small quality of life sugar for developers.
-- **Any filetype:** Conditionals are great for Javascript, but CSS and other files would need extra syntax for creating variations, with the file system approach even JSON configuration can be tweaked per variation
-- **Predictable combinations:** When dealing with multiple variations, if the same file is used for many experiments, more than one conditional will be introduced and the order they are implemented might not be consistent with other files that also have multiple variations. With file system folders, there is always only one predictable file that will be used.
+#### Small boundaries and stub modules
 
-### Variation Inheritance (or: sharing experiment code)
+When a variation needs to add a UI element inside a large parent component, copying the whole parent creates unnecessary duplication. Instead, place a minimal stub module in `base`, such as a React component returning `null`, render it from the parent, and put the real implementation at the same logical path in the variation. Every supporting helper stays inside the variation folder. `base` stays small and bundle size stays unchanged for users outside the variation. Give stub modules neutral names because `base` retains the `require()` path literal. See [Variations.md](Variations.md) for practical boundary guidelines.
 
-It is very often needed to introduce a new feature as an experiment so we can first measure engagement, fix immediate issues not detected during initial testing, and eventually enable to all users. But it is also becoming a best practice, to test small UI variations of the new feature in order to enable only the optimal version to the user.
+### Variation fallback chains
 
-For example, let's assume our new_ads_format/ example above comes from a new provider and they have a library to fetch ads asynchronously. Our example now is slightly more complex:
+Variations often share code with one another. Two common cases illustrate how fallback chains prevent duplication.
+
+#### Shared layers for white-label sites
+
+Hundreds of white-label sites can share a common custom-domain layer named `custom_domain`, while subsets share a dark theme named `theme_dark` or a regional notice named `regional_notice`. Each customer folder then overrides only what differs for that site.
+
+```yaml
+base-config:
+    id: base
+    dir: ./src/client/base
+    outdir: ./build
+
+variation-config:
+    variation-dirs:
+        - ./src/client/variations
+    variations:
+        custom_domain:
+        theme_dark:
+        regional_notice:
+        acme_corp:
+            - theme_dark
+            - custom_domain
+        globex_eu:
+            - regional_notice
+            - custom_domain
+```
+
+Resolution follows the declared order:
+
+- `acme_corp` resolves `acme_corp`, then `theme_dark`, then `custom_domain`, then `base`.
+- `globex_eu` resolves `globex_eu`, then `regional_notice`, then `custom_domain`, then `base`.
+
+#### Sub-variations over a shared feature
+
+A new feature variation named `new_ad_format_main` can introduce a controller, a sidebar update, and a vendor adapter, while three sub-variations each override only `views/ads.js`:
 
 ```
-bash> tree experiments/
-experiments/
-└── new_ad_format
-    ├── controllers
-    │   ├── more_money.js
-    │   └── sidebar.js
-    ├── vendor
-    │   └── more_money_platform.js
-    └── views
-        └── ads.js
-```
-
-If we now want to make slight variations on top of this experiment, we should not need to duplicate again the new controller, the sidebar placement or the vendor library. We should be able for variations to declare only the differences over a main implementation variation. We will only need to duplicate the views/ads.js file across all variations, for that, lets rename the full implementation to "new_ad_format_main":
-
-```
-bash> tree experiments/
-experiments/
+variations/
+├── new_ad_format_main
+│   ├── controllers
+│   │   ├── more_money.js
+│   │   └── sidebar.js
+│   ├── vendor
+│   │   └── more_money_platform.js
+│   └── views
+│       └── ads.js
 ├── new_ad_format_big
 │   └── views
 │       └── ads.js
 ├── new_ad_format_colorful
 │   └── views
 │       └── ads.js
-├── new_ad_format_discreet
-│   └── views
-│       └── ads.js
-└── new_ad_format_main
-    ├── controllers
-    │   ├── more_money.js
-    │   └── sidebar.js
-    ├── vendor
-    │   └── more_money_platform.js
+└── new_ad_format_discreet
     └── views
         └── ads.js
 ```
 
-> Note: This section needs reviewing. This is now covered by .mendelrc file, package.json with "mendel" key or the browserify plugin command-line params. The resolution is unchanged.
-
-In order for this to work, we will need to configure the chain of inheritance, which can be done in application level configuration or in a Mendel configuration file, but eventually we want to achieve the following combination:
-
-- default (baseline)
-- new_ad_format_main → default
-- new_ad_format_big → new ad_format_main → default
-- new_ad_format_colorful → new ad_format_main → default
-- new_ad_format_discreet → new ad_format_main → default
-
-Tree resolution would work the same way, where all files present on each step of inheritance takes precedence over files on the folder it is inheriting from:
-
 ```yaml
-# Initial design
-{
-    "new_ad_format_discreet": {
-        folders: ["new_add_format_discreet", "new_ad_format_main", "default"]
-    },
-}
-# .mendelrc implementation:
-base: default
-variations:
-  new_ad_format_discreet:
-    - new_add_format_discreet
-    - new_ad_format_main
-    # base is assumed as last item in all variations
+variation-config:
+    variation-dirs:
+        - ./src/client/variations
+    variations:
+        new_ad_format_main:
+        new_ad_format_big:
+            - new_ad_format_main
+        new_ad_format_colorful:
+            - new_ad_format_main
+        new_ad_format_discreet:
+            - new_ad_format_main
 ```
 
-As explained before, since inheritance order is declared explicitly, there is no inconsistency for resolving which file is being loaded, as opposed to conditionals that can be implemented in different order across different files.
+Three rules govern fallback chains:
 
-A more complex example:
+1. **Declare shared folders above their dependents.** Declare each shared folder as its own entry in `variations`, above every variation that lists it in a fallback chain.
+2. **Fallback chains are not recursive.** Listing `theme_dark` in `acme_corp`'s chain adds only the `theme_dark` folder. It does not import `theme_dark`'s own configured fallback list. Every shared layer a variation needs is listed explicitly, so a variation never inherits an unintended dependency silently.
+3. **Mendel appends `base` last.** `base-config.dir` is always the final fallback in every chain.
+
+The same explicit composition handles multi-module combinations across product sections:
 
 ```yaml
-# as originally designed
-{
-  "new_ads" {
-    folders: ["new_ads"]
-  },
-  "sports": {
-    folders: ["sports", "new_news_module", "new_video_module", "new_ads"],
-  },
-  "news_only": {
-    folders: ["new_news_module", "new_ads"],
-  },
-  "video_only": {
-    folders: ["new_video_module"],
-  },
-  "news_and_video": {
-    folders: ["new_news_module", "new_video_module"],
-  },
-}
-
-#
-# variations resolution schema:
-#  sports           = sports -> new_news_module -> new_video_module -> new_ads -> default
-#  new_news_module  = new_news_module -> new_ads -> default
-#  new_video_module = new_video_module -> default
-#  news_and_video   = new_news_module -> new_video_module -> default
-#
-
-# .mendelrc format
-base: default
-variations:
-  new_ads:
-    - new_ads
-  sports:
-    - sports
-    - new_news_module
-    - new_video_module
-    - new_ads
-  news_only:
-    - new_news_module
-    - new_ads
-  video_only:
-    - new_video_module
-  news_and_video:
-    - new_news_module
-    - new_video_module
+variation-config:
+    variation-dirs:
+        - ./src/client/variations
+    variations:
+        new_ads:
+        new_news_module:
+        new_video_module:
+        sports:
+            - new_news_module
+            - new_video_module
+            - new_ads
+        news_only:
+            - new_news_module
+            - new_ads
+        video_only:
+            - new_video_module
+        news_and_video:
+            - new_news_module
+            - new_video_module
 ```
 
-Notice that news_and_video won't receive new_ads implicitly. This is very important to create complex scenarios, and the above example is a simplification of real use cases that happened in Yahoo Search products before. This is a code sharing pattern intended for developers, it was a consequence of multivariate test requirements that had this complex graph as outcome.
+Here `news_and_video` resolves `new_news_module`, then `new_video_module`, then `base`, without pulling in `new_ads` implicitly.
 
-### Comparison to other strategies and designs
+### Comparison to other strategies
 
-> Note: This was a bullet list compiled from a series of Q&A sessions internally held at Yahoo. This section is here for historical purposes and will be removed once this design is revised to convey the current architecture in Mendel
+Three alternatives are common for serving different code to different users. Each trades away core principles.
 
-- conditional in the code
-    - would deliver more code to the client
-    - even conditionals with async loaders would have some more code (including the loader) and then add more requests for scripts/css async. with 20 layers, 20 small files/requests would be required
-    - unmanageable in the long run
-    - not immediately disposable
-    - scary to open 1 file with dozens of conditionals because of buckets
-    - conditional precedence is not predictable and consistent across files, with file system tree merge, it is impossible to have any ambiguity, since even with bucket inheritance, there is no way a developer will be able to change precedence arbitrarily in different files
-- conditional removal (Esprima or other Javascript parsers and transformations)
+- **Runtime conditionals (`if (hasFeature)`).**
+    - Conditionals ship every variant's code to every user, which bloats bundles and leaks gated or unreleased features.
+    - Even with dynamic `import()`, runtime branching ships the flag loader, exposes variant chunk names in network requests, and adds extra network round trips as concurrent variations grow.
+    - Scattered branches across shared files make cleanup error-prone and turn heavily branched files hard to read.
+    - Developers can order `if` blocks differently in different files, creating inconsistent precedence.
+- **Build-time conditional stripping.**
+    - AST parsing and dead-code removal eliminate unused payload, but they keep every maintainability flaw of inline conditionals.
+    - Stripping complicates the build toolchain, slows compilation, and still requires manual code edits to remove old flags.
+    - Inline flags break simple `grep` and `diff` analysis and retain per-file conditional ordering ambiguity.
+- **Git branches per variation.**
+    - Every commit to the main branch causes every variation branch to drift across the whole repository. A sparse folder only needs attention when one of its few replaced files changes in `base`.
+    - When a parent branch rebases, every child branch built on it becomes outdated and requires extra merge work.
+    - Branches cannot serve multiple variations per request from one running Node.js server process for SSR.
+    - Branches cannot compose multiple independent variations declaratively or declare multi-parent fallback chains.
+    - Adding one long-lived branch per variation makes `grep` across active variations impossible from one working tree.
 
-    - same drawbacks as above maintainability wise, but would achieve "no payload overhead"
-    - harder build system to implement
-    - build times increase
-    - it is not easily disposable (unless the same parser/exclusion is used for disposal, but this would increase even more how hard it is to implement)
-    - not easy to analyze differences, since searching the codebase with grep and similar tools is harder with conditionals
-    - lead to implicit precedence per file, where declarative merge/inheritance is consistent (example of if block, some statements execution, followed by another if block)
-    - might be overridden "if(foo) feature2 = true"
+## Composing multiple variations and multilayer architecture
 
-- branches for each experiment
-    - get outdated for every single commit on master while duplicating files on folders only potentially get outdated for the handful of forked files
-        - which means the cost is not paid upfront, but also maintained over time
-    - can’t be used for server-side, only for client-side (or isomorphic) and code that is required per-request on the server
-    - can diff branches but it’s not easy to grep the codebase and see that a given function is also used on an experiment, among other analysis problems
-    - regular branches would need to be disambiguated with experiment branches, confusion, naming convention, dirty codebase
-    - inheritance problems
-        - cannot have multiple inheritance by declarative configuration, only direct inheritance
-        - if parent branch is rebased, child branch is still outdated or will incur extra development time to update
+A request often activates more than one variation at the same time:
 
-## Multivariate and Multi Layer Testing
+- A white-label site variation active alongside a gated feature or workspace rollout.
+- A site refresh variation layered temporarily over an existing white-label site variation during preview.
+- Multiple independent A/B experiment layers running in parallel.
 
-When implementing multiple experiments, the most simple and naive approach would be: all tests are mutually exclusive, meaning, a user can only be part of one experiment at a time (or no experiment at all). A more complex approach is to allow permutations of experiments to happen.
+In production, Mendel searches the full chain of the variation declared first in `.mendelrc`, then the chain of the next one. Precedence stays uniform across every module in the build.
 
-### Multivariate
+### Multivariate and multilayer experimentation
 
-> Multivariate testing is a technique for testing a hypothesis in which multiple variables are modified. The goal of multivariate testing is to determine which combination of variations performs the best out of all of the possible combinations.
->
-> [Comparing a Multivariate Test to an A/B Test](https://www.optimizely.com/resources/multivariate-test-vs-ab-test/)
+In simple A/B testing, experiments are mutually exclusive. A user belongs to at most one experiment at a time, and product teams must divide 100% of traffic among themselves.
 
-There is two approaches for multivariate testing:
-
-1. Build all experiments combinations upfront and allocate users evenly to each experiment
-2. Have runtime resolution in order to make possible to allocate users to 2+ different experiments that were developed separately
-
-### Multilayer
-
-One of the tools we use at Yahoo to do Multivariate experiments is the use of "Layers". A user is always present in all active layers, and all layers can divide 100% of the users as it sees fit. In the example below, there are two layers and one particular user is assigned to two different experiments, each experiment in one layer.
+Multilayer experimentation divides traffic independently inside separate layers so every user participates in every layer at once:
 
 ```
 +------------------+-----------------+------------------+
@@ -527,152 +430,144 @@ One of the tools we use at Yahoo to do Multivariate experiments is the use of "L
 +------------------+-----------------+------------------+
 
 +-------------+-------------+-------------+-------------+
-| Bucket L2-A | Bucket L2-B | Bucket L2-C | Bucket L2-C |
+| Bucket L2-A | Bucket L2-B | Bucket L2-C | Bucket L2-D |
 | 25% of L2   | 25% of L2   | 25% of L2   | 25% of L2   |  Layer 2
 +-------------+-------------+-------------+-------------+
 
-Note: all permutations are possible
+Note: all permutations are possible.
 ```
 
-Layers can be used to create multivariate tests, but at Yahoo this is rarely (or never) the case.
+Yahoo used layers to increase parallel experimentation capacity across teams. Different teams ran experiments on different areas of the application independently without dividing a single 100% traffic pool. Each layered variation is compared with its own control group rather than analyzed as a cross-layer combination. Multivariate tests that measure interactions between two variables stay within one layer for statistical clarity.
 
-**The main goal of implementing layers is to increase experiment space for parallel experimentation.** A secondary goal is to assign different components of a complex application to different teams.
+### The permutation cost
 
-This means that the combination of experiments L1B and L2C (or any permutation for that matter) will not be analyzed as the combination being the factor of success, but instead, each variation will usually be compared to it's own control set of users.
+Combining variations freely multiplies the number of distinct bundles an application can serve. Forty variations spread evenly across five layers, plus a control in each layer, yield `9^5 = 59,049` combinations. Running browser integration tests across 59,049 combinations is impractical. Pre-building 59,049 static bundles at CI time is slow and fails when external campaign tools reassign layers dynamically.
 
-In Mendel we implement layers because it allows different teams to work on different components, UI areas or responsibilities of the application independently. Multivariate experiments are usually developed on the same layer for measurement accuracy.
+Most cross-layer errors appear only in production monitoring. Thrown JavaScript exceptions are straightforward to detect and fix, while visual regressions across overlapping layers are hard to detect and expensive to debug.
 
-**Without multi-layer support, all experimentation teams must work together to wisely divide 100% of users into experiments and control groups.**
+Teams face a clear trade-off:
 
-### Multilayer complexity
+1. Allow overlapping variations across layers and accept the engineering discipline required to keep variations isolated and monitor production.
+2. Restrict variations to mutually exclusive pools and pay the product-coordination cost of sharing limited traffic.
 
-As we stated before, multilayer support can be used for multivariate testing. One could implement variable A (i.e. button color) and variable B (i.e. button placement) and allocate all variations of each variable in one layer (i.e. Layer 1: A1, A2, A3, A4; Layer 2: B1, B2, B3, B4). Permutation would happen evenly assuming all experiments have the same size.
+Mendel's static outlets build `base`. Serving variations in production, whether single-variation or multi-variation, uses `mendel-outlet-manifest` and `mendel-middleware` to assemble any requested combination at runtime from pre-transformed modules, with zero payload overhead and full CDN caching.
 
-Dynamic allocation for experiments targeting the same subset of components of an application imposes interesting technical challenges:
+## Implementation: build pipeline and runtime
 
-- Are all combinations thoroughly tested?
-- How to automate such a combination of builds?
-- How to automate tests?
-- Is is easy to monitor errors in production?
-- Does it lead to a chaotic code base in the long run?
+Mendel runs as a modular two-process build pipeline in `mendel-pipeline`, paired with a lightweight production runtime in `mendel-core`, `mendel-middleware`, and `mendel-loader`.
 
-Multi Layer increases exponentially the number of \***\*potential errors\*\*** a developer can inadvertently cause in production.
+### Build pipeline
 
-It brings Testability and Maintainability issues to the project.
+The daemon, started with `mendel --watch` or embedded inside one-shot `mendel`, watches files, maintains per-environment caches, and processes every entry through five stages:
 
-With 40 experiments in production, organized in 5 layers there are 6,720 permutations to be accounted for. At built time, it is not practical to run integration/UI tests against 40 experiments (in 3 browsers), let alone the 6,720 permutations. We can add a few specific tests to each isolated experiment, but there is no practical way of automating tests for all permutations.
+1. **Initialize and FileReader.** Watches paths under `base-config.dir` and `variation-dirs`, reads source bytes, and prioritizes `package.json` files so browser-field mappings are indexed early.
+2. **IST (Independent Source Transform).**
+    - Runs per-file transforms in parallel worker processes using plugins such as `mendel-transform-babel`, `mendel-transform-inline-env`, `mendel-transform-uglify`, `mendel-transform-less`, `mendel-parser-json`, and `mendel-parser-plaintext`.
+    - Parses `require`, `import`, and CSS `@import` edges with `mendel-deps`.
+    - Resolves multi-runtime targets across `main`, `browser`, and `module`, including conditional `exports`, `imports`, and `node-stdlib-browser` shims, using `mendel-resolver`.
+3. **Waiter.** Holds entries until the full dependency graph for the active wave completes IST.
+4. **GST (Graph Source Transform).** Executes graph-level transforms that inspect the assembled dependency graph. No built-in transform uses GST.
+5. **End and CacheServer.** Marks entries complete and broadcasts updates over a Unix socket to connected clients, including CLI builds, `mendel-development-middleware`, and test runners.
 
-Therefore, most Multi Layer errors are only caught by monitoring production. Thrown programmatic errors are easy to catch and fix, but UI errors are virtually undetectable and costly to fix if they are ever detected.
+On the client side, **generators** walk the registry to split vendor and lazy bundles with `mendel-generator-extract`, `mendel-generator-node-modules`, and `mendel-generator-prune`. **Outlets** emit final artifacts with `mendel-outlet-browser-pack`, `mendel-outlet-css`, `mendel-outlet-manifest`, and `mendel-outlet-server-side-render`.
 
-From all the research and design we did before creating Mendel, it becomes clear it's a question to where we want the long term continuous cost to go:
+### Mendel manifest
 
-1. We enable Multi Layer, we have higher **development costs** in the long run as we progress, with potential of affecting real users inadvertently, and increasing FE architecture complexity and maintainability significantly.
-2. We go back to the \***\*product management costs\*\*\*** of having teams competing and organizing to use smaller experiments space.
-
-Mendel does not choose for you. If you decide to use Mendel only at build time, it will generate all variations of bundles, you can upload to your CDN and use the bundles as is, with no multi-layer support.
-
-If you want to support multi-layering (or an array of variations enabled in production for a single user), you can use mendel-middleware and the exported manifests and server generated files to achieve all the combinations in an isomorphic fashion, while keeping all performance traits discussed above.
-
-## Implementation: Build tools and runtime libraries
-
-Mendel is implemented using Browserify. Regardless of recent popularity of WebPack as a front-end build tool, Browserify is still state of the art and provided a stable foundation that is way more modular than WebPack and allowed the team to develop Mendel with high quality standards and in a timely manner.
-
-### Mendel Manifest: Building Front-End assets with thousands of possible permutations in each deployment
-
-In previous iterations of this bucket system design, used in the Mobile Search codebase, for each experiment a single client-side bundle was generated. This practice becomes prohibitive for multi-layer scenarios where thousands of permutations are created per deployment (i.e. 40 experiments evenly distributed in 5 layers generate 6.700 permutations).
-
-During the **Browserify pipeline**, there is an internal package format that contains source-code and extra metadata. When creating the Mendel manifest, we decided to reuse this representation, wrapped in a Mendel specific object. Here is a simplified manifest:
+Pre-building one static bundle per permutation does not scale when an application has hundreds of white-label sites or thousands of multilayer combinations. Instead, `mendel-outlet-manifest` writes a JSON manifest per bundle containing each module's pre-transformed source, dependency map, variation directory, and content SHA-1, indexed by `normalizedId` and sorted by file path:
 
 ```json
 {
-  "indexes": {
-    "components/button.js": 0,
-    ...
-  },
-  "bundles": [
-    {
-      "variations": [
-        "src/base",
-        "src/variations/new_add_button",
-        "sec/variations/new_add_button_red"
-      ],
-      "data": [
-        { /* browserify payload for base */ },
-        { /* browserify payload for new_add_button */ },
-        { /* browserify payload for new_add_button_red */ }
-      ],
-      "id": "components/button.js",
-      "index": 0
+    "indexes": {
+        "./components/button": 0
     },
-    ...
-  ]
+    "bundles": [
+        {
+            "id": "./components/button",
+            "index": 0,
+            "variations": [
+                "src/client/base",
+                "src/client/variations/partner_acme",
+                "src/client/variations/partner_shared"
+            ],
+            "data": [
+                {
+                    "id": "./components/button",
+                    "deps": { "react": "react" },
+                    "file": "./src/client/base/components/button.jsx",
+                    "variation": "src/client/base",
+                    "source": "/* transformed and minified source for base */",
+                    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4"
+                },
+                {
+                    "id": "./components/button",
+                    "deps": { "react": "react" },
+                    "file": "./src/client/variations/partner_acme/components/button.jsx",
+                    "variation": "src/client/variations/partner_acme",
+                    "source": "/* transformed and minified source for partner_acme */",
+                    "sha": "4e07408562bedb8b60ce05c1decfe3ad16b72230"
+                },
+                {
+                    "id": "./components/button",
+                    "deps": { "react": "react" },
+                    "file": "./src/client/variations/partner_shared/components/button.jsx",
+                    "variation": "src/client/variations/partner_shared",
+                    "source": "/* transformed and minified source for partner_shared */",
+                    "sha": "2c26b46b68ffc68ff99b453c1d30413413422d70"
+                }
+            ]
+        }
+    ]
 }
 ```
 
-The manifest is generated at build time, and based on entry points for an application, will traverse the dependency graph based on Javascript `import` or `require` statements. All javascript payload is already transformed, and minified at this point.
+At server startup, `mendel-core` loads the manifests into memory once. Production servers only need `mendel-config`, `mendel-core`, `mendel-middleware`, and `mendel-loader`. Build-time transform, generator, and outlet packages do not need to be installed in production.
 
-At runtime, the manifest is loaded in memory once, and we are now able to dynamically serve all possible permutations in request time, which we explain in the following sections.
+### Mendel hash and runtime bundle serving
 
-### Mendel Hash - Resolving bundles at runtime
+Once manifests are in memory, `mendel-core` resolves any combination of active variations synchronously and assigns each resolved bundle a deterministic content hash.
 
-Once the manifest is loaded by a production server, Mendel runtime libraries will be able to serve all permutations required for a particular deployment.
+The hash design optimizes CDN caching. When a deployment modifies one file inside one variation, only bundles that include that file receive a new hash. Adding or removing an override can also change the URL of other bundles that contain that module. Bundles that contain none of the changed modules keep their URLs.
 
-Our hash algorithm takes caching into consideration. If a small deployment changes only one particular file inside a variation, only a subset of users users should receive a new bundle. All other users should continue to use their cached versions -- even across multiple deployments.
+#### Four variations across two layers
 
-Since Mendel is based on file system we can understand the potential bundles and how hashing needs to be done, by analyzing the following scenario:
+![Four variations across two layers](Mendel-4-buckets-2-layers.svg)
 
-#### 4 experiments, divided in 2 layers, 2 experiments in each layer
+In the graph above:
 
-[![4 experiments in 2 layers graph](https://cdn.rawgit.com/yahoo/mendel/master/docs/Mendel-4-buckets-2-layers.svg)](Mendel-4-buckets-2-layers.svg)
+1. Four variations across two layers yield nine possible bundle combinations.
+2. Changing file `F6` between deployments invalidates only the three bundles that include `F6`. The other six keep identical URLs.
 
-The image above can be used to understand a number of Mendel responsibilities. Here are the ones relevant to bundle hashing and caching:
+Bundle URLs satisfy four requirements:
 
-1. With 4 experiments in those layers Mendel can potentially generate 9 bundles.
-2. If file `F6` is changed in your application between one version and the other, it should only affects 3 bundles
+- Identical URL for every user receiving the same resolved modules.
+- Cookie-less, so CDNs cache responses globally without `Vary` headers.
+- Opaque, revealing no variation names, file paths, or user attributes.
+- Compact.
 
-This scenario is easy to understand, but large applications can yield a huge number of variations, for instance, 40 experiments evenly distributed in 8 layers will yield 6.700 permutations. Those permutations are not static at build time. Enabling and disabling permutations, organizing variations into layers are responsibilities of campaign management tools and external systems, so creating all permutations in build time would not only be slow, but also impossible by the nature of A/B testing best practices.
+`mendel-core` generates a version-2 binary hash encoded in URL-safe Base64. Each hash encodes five fields, like a Git tree hash evaluated dynamically at request time:
 
-Also, in order to cache and serve those bundles, we need consistent URLs:
+- The 6-byte `"mendel"` header.
+- Version byte `2`.
+- Integer branch indices for modules that have more than one variation entry, supporting over 65,000 variation entries per module.
+- The 16-bit resolved file count.
+- A 20-byte SHA-1 digest over the concatenated content hashes of every resolved module in walk order.
 
-- URLs must be the same to multiple users
-- URLs must be cookie-less, so we can use CDN caching
-- URLs should benefit from enhanced security, by obfuscating experiment names
-- URLs should be small enough
+Source code and binary serialization details live in [packages/mendel-core](../packages/mendel-core).
 
-For that reason, `mendel-core` generates a hash for each bundle. The hash is based in the file list for a bundle (or what we call a tree representation), and the content of each file. This is very similar to how `git` works internally -- each blob has a hash, and each tree has a hash based on file names and blob hashes -- but it is meant to be evaluated dynamically in production.
+#### A. Resolving bundle URLs on an HTML request
 
-Using hashes guarantees that we will cache bust only the required bundle on every deployment. It is very common for large applications to split the logic into multiple bundles and also common to do heavy development in variations. This allows developers to use Continuous Integration, Continuous Deployment and Continuous Delivery and rest assured that most users are not getting cache busted constantly.
+1. A page request arrives at the application server.
+2. Application middleware determines the active variation IDs for the request from the hostname, user role, billing tier, account config, or experiment assignment service, then calls `req.mendel.setVariations(['partner_acme', 'admin_tools'])`.
+3. `mendel-core` expands those IDs into ordered fallback chains in `.mendelrc` declaration order, walks the in-memory manifest for each bundle, and computes the bundle hash, such as `bWVuZGVsAgAA_woAXorelKkTdpi858lasbIQRS6SCfw`.
+4. `req.mendel.getURL('main')` formats the asset route configured in `route-config.hash`, defaulting to `/mendel/:hash/:bundle`:
+    - `/mendel/bWVuZGVsAgAA_woAXorelKkTdpi858lasbIQRS6SCfw/main`
+    - Lazy-loaded bundles receive their own hashed URLs in the same way.
+5. The HTML response references the initial bundle URLs directly or behind a CDN origin. Your application embeds a map of lazy bundle names to their hashed URLs for on-demand loading, and renders matching SSR markup via `req.mendel.resolver(...)`.
 
-Source code and details on Mendel Hashing is available at:
-https://github.com/considerinc/mendel/tree/master/packages/mendel-core
+#### B. Serving the bundle
 
-#### **A) Resolving bundle URL on HTML request:**
-
-1. Request comes in for regular routes (Inbox, Compose, etc) with a bucket-cookie
-    1. bucket-cookie is an opaque blob, further represented as `[bucket-cookie-hash]`
-2. Resolve bucket-cookie to a list of experiments
-    1. `parse([bucket-cookie-hash]) → ['experimentA', 'experimentB']`
-3. Mendel gets an array of experiments, walks the manifest and outputs a hash to be used to generate a URL
-    1. `mendel(manifest, ['experimentA', 'experimentB']) → [Mendel-hash]`
-    2. Example mendel hash: `bWVuZGVsAQAA_woAXorelKkTdpi858lasbIQRS6SCfw`
-4. Application will have a route to serve this asset (using mendel-middleware):
-    1. `/mendel/bWVuZGVsAQAA_woAXorelKkTdpi858lasbIQRS6SCfw/main_app.js`
-    2. On-demand bundles will have similar URLs and a list of potential bundles is served to the user
-5. We get a CDN URL to cache this resource and serve in the HTML
-    1. `cdnFunction(/mendel/bWVuZGVsAQAA_woAXorelKkTdpi858lasbIQRS6SCfw/mail_app.js) → https://your.cdn/some_route/some_hash.js`
-    2. `<head><script src="https://your.cdn/some_route/some_hash.js” />`
-    3. `<script>/* on-demand bundles */ var lazyBundles = {…}`
-    4. `lazyBundles` object contains an map for entry points on the app and URLs like 4.1. above.
-
-#### **B) Serving the bundle:**
-
-1. User browser requests CDN url
-    1. `https://your.cdn/some_route/some_hash.js`
-2. CDN fetch contents from Application URL
-    1. `https://yourapp.com/mendel/bWVuZGVsAQAA_woAXorelKkTdpi858lasbIQRS6SCfw/main_app.js`
-3. Mendel uses manifest and hash to generate a list of dependencies for this user
-    1. `[Mendel-hash] + [Manifest] → [dep1, dep2, dep3, …]`
-    2. Current implementation gives a `404` if the hash is not a Mendel hash and `404` if the hash don’t match and validates against the current manifest.
-4. Mendel packages a bundle for this user
-    1. `[dep1, dep2, dep3, ...] → [javascript payload]` (with `browser_pack`)
-5. CDN gets the response, caches the URL for a period of time (based on headers and how frequently the asset is requested). and serves to any user requesting the same combination of experiments
+1. The browser requests the CDN URL for the asset.
+2. On a cache miss, the CDN fetches the asset from the application server's Mendel route at `/mendel/<hash>/main`.
+3. `mendel-middleware` decodes the hash, reconstructs the resolved module list against the in-memory manifest, and verifies the content digest. Any invalid hash or mismatched digest returns `404`.
+4. For JavaScript bundles, `mendel-middleware` packs the resolved modules with `browser-pack`, dropping file and variation metadata and rewriting internal module IDs to integers while keeping `require()` path literals and exposed IDs. For CSS bundles configured with `serveAs: css`, it concatenates the resolved CSS entries in order.
+5. The server responds with `Cache-Control: public, max-age=31536000`. The CDN caches the bundle and serves it to every user with the same resolved module tree.
