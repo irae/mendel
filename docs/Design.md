@@ -76,30 +76,24 @@ Web applications serve different code to different audiences for four common rea
 
 Teams implement these differences in one of two ways. They either evaluate conditionals at runtime inside one shared bundle, or they select modules at build time into separate packages.
 
-```
-Runtime conditionals (one shared package):
+```mermaid
+flowchart LR
+    subgraph runtime["Runtime conditionals (one shared package)"]
+        direction LR
+        rc_code["Codebase"] --> rc_build["Build process"]
+        rc_build --> rc_pkg["Production package: Code A OR Code B"]
+    end
 
-                                           +------------------+
-+----------+     +---------------+         |Production Package|
-|          |     |               |         |                  |
-| Codebase +---> | Build Process +-------> +------+    +------+
-|          |     |               |         |Code A| OR |Code B|
-+----------+     +---------------+         |      |    |      |
-                                           +------+----+------+
+    subgraph buildtime["Build-time selection (separate packages)"]
+        direction LR
+        bt_code["Codebase"] --> bt_build["Build process"]
+        bt_build --> bt_a["Package A"]
+        bt_build --> bt_b["Package B"]
+    end
 
-Build-time selection (separate packages):
-
-                                           +-----------+
-                                           |           |
-                                     +---> | Package A |
-+----------+     +---------------+   |     |           |
-|          |     |               |   |     +-----------+
-| Codebase +---> | Build Process +---+
-|          |     |               |   |     +-----------+
-+----------+     +---------------+   |     |           |
-                                     +---> | Package B |
-                                           |           |
-                                           +-----------+
+    style rc_pkg fill:#fee2e2,stroke:#fca5a5,color:#991b1b
+    style bt_a fill:#dbeafe,stroke:#93c5fd,color:#1e3a8a
+    style bt_b fill:#d1fae5,stroke:#6ee7b7,color:#064e3b
 ```
 
 Isomorphic applications execute shared UI code in both Node.js and the browser, so both runtimes must apply the same selection model.
@@ -112,24 +106,20 @@ Mendel separates client code at the module level during the build. Each bundle t
 
 When variation A overrides files that belong only to Bundle D, users on variation A still share identical content-addressed URLs for Bundles A, B, and C. They receive a distinct bundle only for Bundle D. Variation A's Bundle D also contains the untouched `base` modules that Bundle D needs, so the browser downloads one bundle with no extra requests.
 
-```
-Variation A overrides files that only affect Bundle D
+```mermaid
+flowchart LR
+    code["Codebase"] --> build["Build process"]
+    build --> ba["Base Bundle A (all users)"]
+    build --> bb["Base Bundle B (all users)"]
+    build --> bc["Base Bundle C (all users)"]
+    build --> bd["Base Bundle D (users without Variation A)"]
+    build --> vd["Variation A Bundle D (users with Variation A)"]
 
-                                          +--------------------+
-                                    +---> | Base Bundle A      | (shared by all users)
-                                    |     +--------------------+
-                                    |     +--------------------+
-                                    +---> | Base Bundle B      | (shared by all users)
-+----------+     +---------------+  |     +--------------------+
-|          |     |               |  |     +--------------------+
-| Codebase +---> | Build Process +--+---> | Base Bundle C      | (shared by all users)
-|          |     |               |  |     +--------------------+
-+----------+     +---------------+  |     +--------------------+
-                                    +---> | Base Bundle D      | (users without Variation A)
-                                    |     +--------------------+
-                                    |     +--------------------+
-                                    +---> | Variation A BundleD| (users with Variation A)
-                                          +--------------------+
+    style ba fill:#f1f5f9,stroke:#cbd5e1,color:#1e293b
+    style bb fill:#f1f5f9,stroke:#cbd5e1,color:#1e293b
+    style bc fill:#f1f5f9,stroke:#cbd5e1,color:#1e293b
+    style bd fill:#dbeafe,stroke:#93c5fd,color:#1e3a8a
+    style vd fill:#d1fae5,stroke:#6ee7b7,color:#064e3b
 ```
 
 Production bundles are assembled on demand from the manifest and identified by content hash. Editing a file inside one variation invalidates only the bundles that include that file. Adding or removing an override can also change the URL of other bundles that contain that module.
@@ -202,22 +192,7 @@ The root variation directory name is configurable under `variation-dirs` as `var
 
 Mendel merges the sparse variation directory over `base` virtually without writing a merged tree to disk. Every missing path falls through to `base`:
 
-```
-src/ui/                    variations/new_ad_format/   resolved/new_ad_format/
-├── controllers            ├── controllers      +-+    ├── controllers
-│   ├── main.js            │   │                  |    │   ├── main.js
-│   ├── settings.js        │   │                  |    │   ├── settings.js
-│   └── sidebar.js -----> X│   └── sidebar.js     |    │   └── sidebar.js
-├── main_bundle.js         │                      |    ├── main_bundle.js
-└── views                  └── views              +--> └── views
-    ├── admin.js               │                  |        ├── admin.js
-    ├── ads.js -------------> X└── ads.js         |        ├── ads.js
-    ├── header.js                                 |        ├── header.js
-    ├── list-item.js                              |        ├── list-item.js
-    ├── list.js                                   |        ├── list.js
-    ├── login.js                                  |        ├── login.js
-    └── sidebar_item.js                         +-+        └── sidebar_item.js
-```
+![Filesystem variation tree resolution for new_ad_format](single-variation-resolution.svg)
 
 #### Fulfilling the maintainability goals
 
@@ -423,19 +398,7 @@ In simple A/B testing, experiments are mutually exclusive. A user belongs to at 
 
 Multilayer experimentation divides traffic independently inside separate layers so every user participates in every layer at once:
 
-```
-+------------------+-----------------+------------------+
-|   Bucket L1-A    |   Bucket L1-B   |   Bucket L1-C    |
-|   30% of L1      |   30% of L1     |   30% of L1      |  Layer 1
-+------------------+-----------------+------------------+
-
-+-------------+-------------+-------------+-------------+
-| Bucket L2-A | Bucket L2-B | Bucket L2-C | Bucket L2-D |
-| 25% of L2   | 25% of L2   | 25% of L2   | 25% of L2   |  Layer 2
-+-------------+-------------+-------------+-------------+
-
-Note: all permutations are possible.
-```
+![Multilayer traffic allocation across two independent layers](multilayer-layers.svg)
 
 Yahoo used layers to increase parallel experimentation capacity across teams. Different teams ran experiments on different areas of the application independently without dividing a single 100% traffic pool. Each layered variation is compared with its own control group rather than analyzed as a cross-layer combination. Multivariate tests that measure interactions between two variables stay within one layer for statistical clarity.
 

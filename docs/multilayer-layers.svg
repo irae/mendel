@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 248" width="820" height="248" role="img" aria-labelledby="title desc">
+  <title id="title">Multilayer traffic allocation across two independent layers</title>
+  <desc id="desc">Two horizontal traffic bars showing Layer 1 split into L1-A, L1-B, L1-C, and control, and Layer 2 split into L2-A, L2-B, L2-C, and L2-D, with an example user assigned to both L1-B and L2-C.</desc>
+
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1; }
+      .layer-label { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12.5px; font-weight: 700; fill: #0f172a; }
+      .layer-sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 11px; fill: #64748b; }
+      .bucket-title { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-size: 12.5px; font-weight: 700; }
+      .bucket-pct { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 11px; }
+      .callout { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 11.5px; font-weight: 600; fill: #0f172a; }
+      .note { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 11.5px; fill: #475569; }
+
+      .l1 { fill: #dbeafe; stroke: #93c5fd; stroke-width: 1.25; }
+      .l1-active { fill: #bfdbfe; stroke: #2563eb; stroke-width: 2; }
+      .l1-ctrl { fill: #e2e8f0; stroke: #cbd5e1; stroke-width: 1.25; }
+      .l2 { fill: #d1fae5; stroke: #6ee7b7; stroke-width: 1.25; }
+      .l2-active { fill: #a7f3d0; stroke: #059669; stroke-width: 2; }
+    </style>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="819" height="247" rx="10" class="bg"/>
+
+  <!-- Bar X span: x=120..780 (width=660px = 100%)
+       Layer 1 (y=36..94, h=58):
+         L1-A: 30% = 198px (x=120..318)
+         L1-B: 30% = 198px (x=318..516)
+         L1-C: 30% = 198px (x=516..714)
+         Ctrl: 10% = 66px  (x=714..780)
+       Layer 2 (y=124..182, h=58):
+         L2-A: 25% = 165px (x=120..285)
+         L2-B: 25% = 165px (x=285..450)
+         L2-C: 25% = 165px (x=450..615)
+         L2-D: 25% = 165px (x=615..780)
+  -->
+
+  <!-- Layer 1 label -->
+  <text x="24" y="61" class="layer-label">Layer 1</text>
+  <text x="24" y="77" class="layer-sub">100% of users</text>
+
+  <!-- Layer 1 buckets -->
+  <rect x="120" y="36" width="198" height="58" rx="6" class="l1"/>
+  <text x="219" y="61" text-anchor="middle" class="bucket-title" fill="#1e3a8a">Bucket L1-A</text>
+  <text x="219" y="78" text-anchor="middle" class="bucket-pct" fill="#1e40af">30% of Layer 1</text>
+
+  <rect x="318" y="36" width="198" height="58" rx="6" class="l1-active"/>
+  <text x="417" y="61" text-anchor="middle" class="bucket-title" fill="#1e3a8a">Bucket L1-B</text>
+  <text x="417" y="78" text-anchor="middle" class="bucket-pct" fill="#1e40af">30% of Layer 1</text>
+
+  <rect x="516" y="36" width="198" height="58" rx="6" class="l1"/>
+  <text x="615" y="61" text-anchor="middle" class="bucket-title" fill="#1e3a8a">Bucket L1-C</text>
+  <text x="615" y="78" text-anchor="middle" class="bucket-pct" fill="#1e40af">30% of Layer 1</text>
+
+  <rect x="714" y="36" width="66" height="58" rx="6" class="l1-ctrl"/>
+  <text x="747" y="61" text-anchor="middle" class="bucket-title" fill="#334155">Base</text>
+  <text x="747" y="78" text-anchor="middle" class="bucket-pct" fill="#475569">10%</text>
+
+  <!-- Layer 2 label -->
+  <text x="24" y="149" class="layer-label">Layer 2</text>
+  <text x="24" y="165" class="layer-sub">100% of users</text>
+
+  <!-- Layer 2 buckets -->
+  <rect x="120" y="124" width="165" height="58" rx="6" class="l2"/>
+  <text x="202.5" y="149" text-anchor="middle" class="bucket-title" fill="#064e3b">Bucket L2-A</text>
+  <text x="202.5" y="166" text-anchor="middle" class="bucket-pct" fill="#065f46">25% of Layer 2</text>
+
+  <rect x="285" y="124" width="165" height="58" rx="6" class="l2"/>
+  <text x="367.5" y="149" text-anchor="middle" class="bucket-title" fill="#064e3b">Bucket L2-B</text>
+  <text x="367.5" y="166" text-anchor="middle" class="bucket-pct" fill="#065f46">25% of Layer 2</text>
+
+  <rect x="450" y="124" width="165" height="58" rx="6" class="l2-active"/>
+  <text x="532.5" y="149" text-anchor="middle" class="bucket-title" fill="#064e3b">Bucket L2-C</text>
+  <text x="532.5" y="166" text-anchor="middle" class="bucket-pct" fill="#065f46">25% of Layer 2</text>
+
+  <rect x="615" y="124" width="165" height="58" rx="6" class="l2"/>
+  <text x="697.5" y="149" text-anchor="middle" class="bucket-title" fill="#064e3b">Bucket L2-D</text>
+  <text x="697.5" y="166" text-anchor="middle" class="bucket-pct" fill="#065f46">25% of Layer 2</text>
+
+  <!-- Vertical user slice connector through overlap of L1-B (318..516) and L2-C (450..615), placed at x=468 clear of labels -->
+  <text x="468" y="18" text-anchor="middle" class="callout">Example user</text>
+  <line x1="468" y1="24" x2="468" y2="202" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <circle cx="468" cy="65" r="4" fill="#2563eb"/>
+  <circle cx="468" cy="153" r="4" fill="#059669"/>
+
+  <!-- Bottom annotation -->
+  <text x="24" y="222" class="note">Every user is assigned independently in each layer, so all combinations are possible.</text>
+  <text x="780" y="222" text-anchor="end" class="callout">Example user: L1-B + L2-C</text>
+</svg>

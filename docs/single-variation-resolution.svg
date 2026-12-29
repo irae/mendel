@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 426" width="820" height="426" role="img" aria-labelledby="title desc">
+  <title id="title">Filesystem variation tree resolution for new_ad_format</title>
+  <desc id="desc">Three columns showing how src/ui and variations/new_ad_format merge virtually into the resolved new_ad_format tree without writing to disk.</desc>
+
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1; }
+      .col-base-bg { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1; }
+      .col-var-bg { fill: #ecfdf5; stroke: #a7f3d0; stroke-width: 1; }
+      .col-out-bg { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.5; }
+
+      .hdr-base { fill: #e2e8f0; }
+      .hdr-var { fill: #a7f3d0; }
+      .hdr-out { fill: #1e293b; }
+
+      .hdr-text { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-size: 12.5px; font-weight: 700; fill: #0f172a; }
+      .hdr-text-inv { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-size: 12.5px; font-weight: 700; fill: #f8fafc; }
+      .dir { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-size: 12px; font-weight: 700; fill: #334155; }
+      .file { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-size: 12px; fill: #1e293b; }
+      .file-muted { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-size: 12px; fill: #991b1b; }
+      .file-var { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-size: 12px; font-weight: 600; fill: #065f46; }
+      .step { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #64748b; }
+      .legend { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 11.5px; fill: #475569; }
+
+      .tree { stroke: #94a3b8; stroke-width: 1.25; fill: none; }
+      .pill-replaced { fill: #fee2e2; rx: 4; ry: 4; }
+      .pill-var { fill: #d1fae5; rx: 4; ry: 4; }
+
+      .arrow-replaced { stroke: #dc2626; stroke-width: 1.5; stroke-dasharray: 4 3; fill: none; }
+      .arrow-var { stroke: #059669; stroke-width: 1.75; fill: none; }
+      .x-mark { stroke: #dc2626; stroke-width: 2; stroke-linecap: round; }
+    </style>
+
+    <marker id="head-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <marker id="head-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="819" height="425" rx="10" class="bg"/>
+
+  <!-- Top labels -->
+  <text x="128" y="25" text-anchor="middle" class="step">Base application</text>
+  <text x="410" y="25" text-anchor="middle" class="step">Sparse variation</text>
+  <text x="688" y="25" text-anchor="middle" class="step">Virtual resolved tree</text>
+
+  <line x1="186" y1="21" x2="348" y2="21" stroke="#64748b" stroke-width="1.25" marker-end="url(#head-slate)"/>
+  <line x1="472" y1="21" x2="618" y2="21" stroke="#64748b" stroke-width="1.25" marker-end="url(#head-slate)"/>
+
+  <!-- 3 Columns:
+    Col 1 (base):     x=20,  w=216 (right=236)
+    Col 2 (var):      x=296, w=228 (right=524)
+    Col 3 (resolved): x=576, w=224 (right=800)
+    Height: y=38..378 (h=340)
+  -->
+  <rect x="20"  y="38" width="216" height="340" rx="8" class="col-base-bg"/>
+  <rect x="296" y="38" width="228" height="340" rx="8" class="col-var-bg"/>
+  <rect x="576" y="38" width="224" height="340" rx="8" class="col-out-bg"/>
+
+  <!-- Headers -->
+  <path d="M 28 38 h 200 a 8 8 0 0 1 8 8 v 22 h -216 v -22 a 8 8 0 0 1 8 -8 z" class="hdr-base"/>
+  <text x="34" y="57" class="hdr-text">src/ui/</text>
+
+  <path d="M 304 38 h 212 a 8 8 0 0 1 8 8 v 22 h -228 v -22 a 8 8 0 0 1 8 -8 z" class="hdr-var"/>
+  <text x="310" y="57" class="hdr-text">variations/new_ad_format/</text>
+
+  <path d="M 584 38 h 208 a 8 8 0 0 1 8 8 v 22 h -224 v -22 a 8 8 0 0 1 8 -8 z" class="hdr-out"/>
+  <text x="590" y="57" class="hdr-text-inv">resolved: new_ad_format</text>
+
+  <!-- Row Y grid:
+    y=86  controllers/
+    y=108   main.js
+    y=130   settings.js
+    y=152   sidebar.js         (replaced)
+    y=176 main_bundle.js
+    y=200 views/
+    y=222   admin.js
+    y=244   ads.js             (replaced)
+    y=266   header.js
+    y=288   list-item.js
+    y=310   list.js
+    y=332   login.js
+    y=354   sidebar_item.js
+  -->
+
+  <!-- ==================== COLUMN 1: base ==================== -->
+  <path class="tree" d="M 34 68 V 200"/>
+  <path class="tree" d="M 34 86 H 46"/>
+  <path class="tree" d="M 34 176 H 46"/>
+  <path class="tree" d="M 34 200 H 46"/>
+
+  <path class="tree" d="M 54 94 V 152"/>
+  <path class="tree" d="M 54 108 H 66"/>
+  <path class="tree" d="M 54 130 H 66"/>
+  <path class="tree" d="M 54 152 H 66"/>
+
+  <path class="tree" d="M 54 208 V 354"/>
+  <path class="tree" d="M 54 222 H 66"/>
+  <path class="tree" d="M 54 244 H 66"/>
+  <path class="tree" d="M 54 266 H 66"/>
+  <path class="tree" d="M 54 288 H 66"/>
+  <path class="tree" d="M 54 310 H 66"/>
+  <path class="tree" d="M 54 332 H 66"/>
+  <path class="tree" d="M 54 354 H 66"/>
+
+  <text x="50" y="90"  class="dir">controllers/</text>
+  <text x="72" y="112" class="file">main.js</text>
+  <text x="72" y="134" class="file">settings.js</text>
+  <rect x="66" y="142" width="156" height="20" class="pill-replaced"/>
+  <text x="72" y="156" class="file-muted">sidebar.js</text>
+
+  <text x="50" y="180" class="file">main_bundle.js</text>
+
+  <text x="50" y="204" class="dir">views/</text>
+  <text x="72" y="226" class="file">admin.js</text>
+  <rect x="66" y="234" width="156" height="20" class="pill-replaced"/>
+  <text x="72" y="248" class="file-muted">ads.js</text>
+  <text x="72" y="270" class="file">header.js</text>
+  <text x="72" y="292" class="file">list-item.js</text>
+  <text x="72" y="314" class="file">list.js</text>
+  <text x="72" y="336" class="file">login.js</text>
+  <text x="72" y="358" class="file">sidebar_item.js</text>
+
+  <!-- ==================== COLUMN 2: new_ad_format ==================== -->
+  <path class="tree" d="M 310 68 V 200"/>
+  <path class="tree" d="M 310 86 H 322"/>
+  <path class="tree" d="M 310 200 H 322"/>
+
+  <path class="tree" d="M 330 94 V 152"/>
+  <path class="tree" d="M 330 152 H 342"/>
+
+  <path class="tree" d="M 330 208 V 244"/>
+  <path class="tree" d="M 330 244 H 342"/>
+
+  <text x="326" y="90"  class="dir">controllers/</text>
+  <rect x="342" y="142" width="166" height="20" class="pill-var"/>
+  <text x="348" y="156" class="file-var">sidebar.js</text>
+
+  <text x="326" y="204" class="dir">views/</text>
+  <rect x="342" y="234" width="166" height="20" class="pill-var"/>
+  <text x="348" y="248" class="file-var">ads.js</text>
+
+  <!-- ==================== COLUMN 3: resolved ==================== -->
+  <path class="tree" d="M 590 68 V 200"/>
+  <path class="tree" d="M 590 86 H 602"/>
+  <path class="tree" d="M 590 176 H 602"/>
+  <path class="tree" d="M 590 200 H 602"/>
+
+  <path class="tree" d="M 610 94 V 152"/>
+  <path class="tree" d="M 610 108 H 622"/>
+  <path class="tree" d="M 610 130 H 622"/>
+  <path class="tree" d="M 610 152 H 622"/>
+
+  <path class="tree" d="M 610 208 V 354"/>
+  <path class="tree" d="M 610 222 H 622"/>
+  <path class="tree" d="M 610 244 H 622"/>
+  <path class="tree" d="M 610 266 H 622"/>
+  <path class="tree" d="M 610 288 H 622"/>
+  <path class="tree" d="M 610 310 H 622"/>
+  <path class="tree" d="M 610 332 H 622"/>
+  <path class="tree" d="M 610 354 H 622"/>
+
+  <text x="606" y="90"  class="dir">controllers/</text>
+  <text x="628" y="112" class="file">main.js</text>
+  <text x="628" y="134" class="file">settings.js</text>
+  <rect x="622" y="142" width="164" height="20" class="pill-var"/>
+  <text x="628" y="156" class="file-var">sidebar.js</text>
+
+  <text x="606" y="180" class="file">main_bundle.js</text>
+
+  <text x="606" y="204" class="dir">views/</text>
+  <text x="628" y="226" class="file">admin.js</text>
+  <rect x="622" y="234" width="164" height="20" class="pill-var"/>
+  <text x="628" y="248" class="file-var">ads.js</text>
+  <text x="628" y="270" class="file">header.js</text>
+  <text x="628" y="292" class="file">list-item.js</text>
+  <text x="628" y="314" class="file">list.js</text>
+  <text x="628" y="336" class="file">login.js</text>
+  <text x="628" y="358" class="file">sidebar_item.js</text>
+
+  <!-- ==================== ARROWS & X MARKS ==================== -->
+  <!-- sidebar.js -->
+  <line x1="222" y1="152" x2="279" y2="152" class="arrow-replaced"/>
+  <path class="x-mark" d="M 280 147 L 289 157 M 289 147 L 280 157"/>
+  <line x1="508" y1="152" x2="618" y2="152" class="arrow-var" marker-end="url(#head-green)"/>
+
+  <!-- ads.js -->
+  <line x1="222" y1="244" x2="279" y2="244" class="arrow-replaced"/>
+  <path class="x-mark" d="M 280 239 L 289 249 M 289 239 L 280 249"/>
+  <line x1="508" y1="244" x2="618" y2="244" class="arrow-var" marker-end="url(#head-green)"/>
+
+  <!-- ==================== LEGEND ==================== -->
+  <rect x="24" y="392" width="14" height="14" rx="3" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="45" y="403" class="legend">From base</text>
+
+  <rect x="138" y="392" width="14" height="14" rx="3" fill="#d1fae5" stroke="#6ee7b7"/>
+  <text x="159" y="403" class="legend">From new_ad_format</text>
+
+  <rect x="308" y="392" width="14" height="14" rx="3" fill="#fee2e2" stroke="#fca5a5"/>
+  <text x="329" y="403" class="legend">Replaced by variation</text>
+
+  <text x="798" y="403" text-anchor="end" class="legend">Virtual merge, not written to disk</text>
+</svg>
