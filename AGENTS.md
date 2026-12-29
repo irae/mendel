@@ -15,6 +15,8 @@ Runtime: **`mendel-middleware`** + **`mendel-core`** (manifest trees). Dev: **`m
 
 Production builds resolve through a manifest and deterministic hashes, so secret experiments never leak to unintended audiences.
 
+Deep codebase reference for agents working on this repo: [docs/agents/architecture.md](docs/agents/architecture.md) and [docs/agents/known-gaps.md](docs/agents/known-gaps.md).
+
 ## Tooling (current)
 
 Assume the developer left the repo in working condition. Escalate or offer to help the user follow [DEVELOPMENT.md](DEVELOPMENT.md).
@@ -67,4 +69,4 @@ Never create a GitHub issue yourself, in any session — interactive, unattended
 - Daemon + app (or karma) both need the same **`MENDEL_IPC`** socket; start the builder first.
 - Production outlets usually switch to **manifest** per bundle env; missing one leaves a bundle in the wrong mode.
 - GST has a long-standing **main vs browser** graph FIXME; do not “fix” browser field behavior without reading `gst/index.js` and cache dep serialization.
-- Some source **TODO/FIXME** and `docs/Design.md` outdated banners are still open; check code before trusting comments.
+- Some source **TODO/FIXME** comments are still open; see [docs/agents/known-gaps.md](docs/agents/known-gaps.md) and verify in code before assuming behavior.

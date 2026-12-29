@@ -72,6 +72,11 @@ Mendel builds and serves variation bundles. Your application owns variation sele
 
 Teams use this architecture for gated features, white-label sites, staged rollouts, and large-scale experimentation. The pattern originated at Yahoo in 2014 to support teams of 3 to 30 developers shipping concurrent experiments on large web applications.
 
+## Roadmap
+
+- **Agent skills for consumer apps.** Reusable skills that help coding agents create, review, promote, and remove Mendel variations in applications built with Mendel.
+- **Hot module replacement.** Browser-side module hot-swapping driven by the existing incremental daemon cache and file watcher.
+
 ## Developing Mendel and contributions
 
 Mendel is a pnpm and lerna monorepo targeting Node 22.22.2 or later. Install workspace dependencies with `pnpm install`. To point a consumer application at a local checkout, run `scripts/link-into-project.sh` from the consumer app directory. That script replaces each installed `mendel-*` and `karma-mendel` package with a symlink to `packages/<name>` here. See [DEVELOPMENT.md](DEVELOPMENT.md) for the full workflow and [docs/Tests.md](docs/Tests.md) for running tests.

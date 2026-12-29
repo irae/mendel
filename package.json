@@ -1,16 +1,19 @@
 {
   "name": "mendel-monorepo",
   "private": true,
-  "description": "Build toolchain for experimentation on isomorphic web applications with tree-inheritance and multivariate support.",
+  "description": "Build tool and runtime framework for serving per-user code variations from one codebase without technical debt.",
   "keywords": [
-    "testing",
-    "a/b",
-    "bucket",
-    "multivariate",
-    "experiments",
-    "evaluation",
-    "build-tools",
-    "build"
+    "mendel",
+    "variations",
+    "white-label",
+    "feature-flags",
+    "feature-rollout",
+    "gated-features",
+    "a/b-testing",
+    "ssr",
+    "isomorphic",
+    "bundler",
+    "build-tools"
   ],
   "author": "Irae Carvalho <irae@irae.pro.br>",
   "contributors": [

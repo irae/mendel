@@ -289,17 +289,17 @@ Let’s go over our Design Principles to understand why this design achieves all
     - There are many folder diff tools available (and we can include some on our build tools)
     - By spotting the number of files in a folder any developer can have a grasp of how complex this experiment is.
 
-![visualization of development tree and source maps in different browsers](design_0.png)
+![visualization of development tree and source maps in different browsers](../design_0.png)
 
 The above image was taken from a real production variation on Yahoo Mobile Search code base (experiment run mid 2015) and developer environment using source maps.
 
 Also, there are additional developer benefits of using this pattern. On the developer tools you can open/list all the files that affect the experiment:
 
-![source maps auto completion in chrome based on mnemonic variation name](design_1.png)
+![source maps auto completion in chrome based on mnemonic variation name](../design_1.png)
 
 Also, here is a window comparison viewing default experience (base, or control variation) versus the implementation of a different logo.
 
-![visual outcome of a variation and source maps tree comparison](design_2.png)
+![visual outcome of a variation and source maps tree comparison](../design_2.png)
 
 And here is a diff comparison of one variation to the other.
 
@@ -623,7 +623,7 @@ Since Mendel is based on file system we can understand the potential bundles and
 
 #### 4 experiments, divided in 2 layers, 2 experiments in each layer
 
-[![4 experiments in 2 layers graph](https://cdn.rawgit.com/yahoo/mendel/master/docs/Mendel-4-buckets-2-layers.svg)](Mendel-4-buckets-2-layers.svg)
+![4 experiments in 2 layers graph](../Mendel-4-buckets-2-layers.svg)
 
 The image above can be used to understand a number of Mendel responsibilities. Here are the ones relevant to bundle hashing and caching:
 
@@ -644,7 +644,7 @@ For that reason, `mendel-core` generates a hash for each bundle. The hash is bas
 Using hashes guarantees that we will cache bust only the required bundle on every deployment. It is very common for large applications to split the logic into multiple bundles and also common to do heavy development in variations. This allows developers to use Continuous Integration, Continuous Deployment and Continuous Delivery and rest assured that most users are not getting cache busted constantly.
 
 Source code and details on Mendel Hashing is available at:
-https://github.com/considerinc/mendel/tree/master/packages/mendel-core
+https://github.com/irae/mendel/tree/master/packages/mendel-core
 
 #### **A) Resolving bundle URL on HTML request:**
 
