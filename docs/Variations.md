@@ -91,6 +91,26 @@ module.exports = function ExtraAction({ projectId }) {
 
 Keep the stub minimal and put supporting modules inside the variation folder so none of the feature code ships in `base`. For a directly rendered React component, export a function that returns `null` rather than exporting `null` directly. Give stub modules neutral names because `base` retains the `require()` path literal.
 
+The same pattern keeps shared routers out of variations. Have `base/router.jsx` spread a stub module such as `base/router-admin-link.js` that exports `[]`, then replace `router-admin-link.js` in the variation to require and register the variation's views:
+
+```js
+// src/client/base/router-admin-link.js
+module.exports = [];
+```
+
+```js
+// src/client/variations/admin/router-admin-link.js
+const AdminPanel = require('./views/admin-panel');
+const AdminUsers = require('./views/admin-users');
+
+module.exports = [
+    { path: '/admin', component: AdminPanel },
+    { path: '/admin/users', component: AdminUsers },
+];
+```
+
+`router.jsx` stays untouched in `base`, and users without the variation never download the admin views.
+
 ## Common variation patterns
 
 One mechanism supports several distinct product workflows.
