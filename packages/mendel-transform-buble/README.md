@@ -1,5 +1,5 @@
 # mendel-transform-buble
 
-Mendel transform ES6+ converting using bublé
+Mendel IST transform plugin that compiles modern JavaScript syntax using Bublé.
 
-https://buble.surge.sh
+Configure under `transforms` in `.mendelrc`. See [docs/Configuration.md](../../docs/Configuration.md).

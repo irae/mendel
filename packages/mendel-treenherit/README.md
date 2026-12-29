@@ -1,6 +1,6 @@
 # Mendel tree inheritance
 
-`mendel-treenherit` is a browserify transform that resolves module dependencies using file system variations. In most cases, it is better to use `mendel-browserify` or the Mendel command line tool to generate your bundles, but if you just need to generate a bundle for a particular variation, you can use `mendel-treenherit` alone with browserify to accomplish that.
+`mendel-treenherit` is a legacy Browserify transform that resolves module dependencies using file system variations. For current Mendel v4 builds, use `mendel-pipeline` instead. If you want to generate a Browserify bundle for a single variation directly, `mendel-treenherit` exercises the same filesystem tree-inheritance mental model standalone.
 
 You can find all about file system variations on the Mendel documentation, but here is quick recap as visual representation:
 
@@ -15,7 +15,7 @@ src/                       experiments/new_ad_format/  resolved/new_ad_format/
 │   ├── main.js            │   │                       │   ├── main.js
 │   ├── settings.js        │   │                       │   ├── settings.js
 │   └── sidebar.js -----> X│   └── sidebar.js ------------>└── sidebar.js **
-├── main_bindle.js         │                           ├── main_bindle.js
+├── main_bundle.js         │                           ├── main_bundle.js
 ├── vendor                 │                           ├── vendor
 │   ├── calendar.js        │                           │   ├── calendar.js
 │   ├── ember.js           │                           │   ├── ember.js
@@ -43,17 +43,17 @@ To generate `base_bundle.js`, you don't need any transforms, plain old browserif
 In order to generate the new add format you can use `mendel-treenherit` as follows:
 
 ```bash
-browserify src/main_bindle.js                                      \
-        --output build/new_add_format_bundle.js                    \
-        --transform [ mandel-treenherit                            \
+browserify src/main_bundle.js                                      \
+        --output build/new_ad_format_bundle.js                     \
+        --transform [ mendel-treenherit                            \
                       --dirs [ experiments/new_ad_format/ src/ ]   \
-                    ]                                              \
+                    ]
 ```
 
 If you pass in multiple directories you can also do multiple variation inheritance. Take the following source tree:
 
-[![multiple folder inheritance diagram](https://cdn.rawgit.com/yahoo/mendel/master/docs/Multiple-folder-inheritance-source-tree.svg)](../../docs/Multiple-folder-inheritance-source-tree.svg)
+![multiple folder inheritance source tree](../../docs/Multiple-folder-inheritance-source-tree.svg)
 
 This is the resulting resolution:
 
-[![multiple folder inheritance diagram](https://cdn.rawgit.com/yahoo/mendel/master/docs/Multiple-folder-inheritance-resolution.svg)](../../docs/Multiple-folder-inheritance-resolution.svg)
+![multiple folder inheritance resolution](../../docs/Multiple-folder-inheritance-resolution.svg)

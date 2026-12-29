@@ -1,227 +1,42 @@
-# Mendel Core - Production resolution of file system based experiments
+# mendel-core
 
-Mendel Core is the brain behind `mendel-middleware`. It is used to resolve hundreds or even thousands of potential permutations of "application trees". It uses deterministic hashing to provide a two step resolving:
+`mendel-core` is the production manifest resolver behind `mendel-middleware`. It loads pre-built [Mendel manifests](../../docs/Design.md) into memory at server startup and resolves any combination of active variations synchronously with no disk or network I/O.
 
-1. Given a variation array, it resolves which files should be used for a given user session. It outputs an "application tree" and a deterministic hash.
-2. Given a hash generated in step 1, it can recover all file dependencies for the same user session, resulting in the same exact "application tree" as step 1.
+It supports a two-step resolution flow:
 
-Mendel Core works by loading [Mendel Manifests](../../docs/Design.md) on a per-process basis, and resolves "application trees" on a per request (or per user session) basis.
+1. Given an array of active variation IDs, `mendel-core` resolves the matching dependency tree and computes a deterministic content-addressed hash.
+2. Given a hash from step 1, `mendel-core` reconstructs and validates the exact same dependency list from the in-memory manifest.
 
-```
-+-----------------------------------------------+
-|                                               |
-|  Mendel Core long running  instance           |
-|                                               |
-|          (contains all variations of          |
-|            all pre-compiled files)            |
-|                                               |
-+----+--------------+------------+----------+---+
-     |              |            |          |
-     v              v            v          |
-                                            |
-+-----------+ +-----------+ +-----------+   v
-| Tree for  | | Tree for  | | Tree for  |
-| variations| | variations| | variations|  etc
-| A         | | B, C      | | A, C      |
-+-----------+ +-----------+ +-----------+
-```
+## Hash format (v2)
 
-Each tree representation can be used to server-side render, to hash generation or to resolve a bundle for a particular set of variations.
+Each Mendel hash is a URL-safe Base64 string (RFC 4648 section 5) encoding six fields:
 
-### Request Cycle: Variation resolution
+1. **ID**: the 6-byte ASCII string `"mendel"`.
+2. **Version**: `uint8(2)`.
+3. **Variation indices**: for each walked module with more than one variation entry, `uint8(index)` for values `0` to `253`, or `uint8(254)` followed by `uint16(index)` for values up to `65535`.
+4. **Delimiter**: `uint8(255)` marking the end of the variation index array.
+5. **File count**: `uint16` count of walked modules.
+6. **Content hash**: 20-byte SHA-1 digest over the concatenated module SHA-1 hashes in walk order.
 
-When the user first visits the application, Mendel Core use a variation array to resolve the application code:
+The hash contains no variation names, file paths, cookies, or user identifiers. CDNs can cache responses globally with no `Vary` header.
 
-```
-                         +--------------------+
-                         |                    |
-                         |  Mendel Manifests  |
-                         |                    |
-                         +---------+----------+
-                                   |
-                                   v
-                      +---------------------------+
-                      |                           |
-                      |  Mendel Core per process  |
-                      |          instance         |
-                      |                           |
-                      +------------------+--------+
-                            ^            |
-NodeJS Process              |            |
-+------------------------------------------------------------------+
-HTTP Request                |            |
-                            |            |
-   +------------+           |            |              +--------------+
-   |            |           |            |              |              |
-   | variations +-----------+            +------------> | dependencies |
-   |            |                        |              |              |
-   +------------+                        |              +--------------+
-                                         |
-                                         |              +--------------+
-                                         |              |              |
-                                         +------------> | hash         |
-                                                        |              |
-                                                        +--------------+
-```
+## Reference usage
 
-Dependencies are a list of filenames and their content. Dependencies can than be used to server-side render and the hash can be used to generate bundle URLs that are safe for CDN caching.
+Most applications use [mendel-middleware](../mendel-middleware) instead of calling `mendel-core` directly. See [examples/full-example](../../examples/full-example/) for a complete server setup.
 
-### Request Cycle: Hash resolution
-
-When a request comes in with a hash, Mendel Core is able to safely recover all the dependencies from the manifest:
-
-```
-                         +--------------------+
-                         |                    |
-                         |  Mendel Manifests  |
-                         |                    |
-                         +---------+----------+
-                                   |
-                                   v
-                      +---------------------------+
-                      |                           |
-                      |  MendelCore per process  |
-                      |          instance         |
-                      |                           |
-                      +------------------+--------+
-                            ^            |
-NodeJS Process              |            |
-+------------------------------------------------------------------+
-HTTP Request                |            |
-                            |            |
-   +------------+           |            |              +--------------+
-   |            |           |            |              |              |
-   | hash       +-----------+            +------------> | dependencies |
-   |            |                                       |              |
-   +------------+                                       +--------------+
-```
-
-This request will usually be used to serve a bundle. The request can come from a user or from a CDN or any other proxy/caching layers. It does not need cookies and won't need a "Vary" header to prevent it to be cached incorrectly by proxies. The hash is sufficient to consistently resolve the dependencies.
-
-#### Mendel Hashing algorithm
-
-The Mendel hash is a binary format encoded in URLSafeBase64 (RFC4648 section 5). The binary has the format below, where each number in parenthesis is the number of bytes used for a particular information:
-
-```
-      1           2           3           4          5          6
-+------------+---------+--------------+---------+----------+---------+
-| ascii(6*8) | uint(8) | loop uint(8) | uint(8) | uint(16) | bin(20) |
-| === mendel |         | !== 255      | == 255  |          |         |
-+------------+---------+--------------+---------+----------+---------+
-```
-
-The 6 pieces stand for:
-
-1. ID: The string “mendel” (lowercase) in ascii encoding
-2. VERSION: The version of this binary, right now it is version 1, we reserved this for future compatibility
-3. VARIATIONS_ARRAY: 0+ segments of 8 bit unsigned integers, that are different than 255
-4. VARIATIONS_LIMITER: Integer with value 255 that marks end of file variations
-5. FILE_COUNT: The number of total files that were hashed during tree walking
-6. CONTENT_HASH: 20 byte sha1 binary
-
-Mendel starts with ID and VERSION and will walk the manifest, starting in the entry points of the package. Each "dep" is a browserify-like payload and has a sha1 of the source code, and also the dependencies of this file. Mendel will collect sha1 of all files and count how many files were walked.
-
-Every time Mendel finds a file with variations, it uses a one of two desired method for choosing a variation (discussed below), and it will then push **the index of the chosen variation** to the **variation index array**. The numbers are also appended to VARIATIONS_ARRAY of the binary.
-
-Once walking is done, Mendel adds VARIATIONS_LIMITER, to the binary, adds FILE_COUNT with the number of files walked, and computes CONTENT_HASH, the sha1 of all walked sha1 of the bundle. The final binary is than encoded with URLSafeBase64.
-
-The variations can be resolved in two ways: By an array of desired **variation names**. This is useful for generating the hash for the first time. The second way, is when we decode a hash binary, and walk the manifest to collect and bundle source code, using the **variation index array**.
-
-Because we need to make sure the contents are the same requested by user, the hash is calculated both when generating it for the first time (when generating HTML request) and when collecting the source code payload (when dynamically serving the bundle). If it is a match, the source code can be concatenated using `browser_pack`.
-
-#### Mendel hashing update to v2
-
-The mendel v1 algorithm had a limitation: If a project has more than 254 variations for a single file, it would never resolve the bundle correctly, giving a 500 error. We updated the algorithm as follows:
-
-```
-      1           2           3               4          5          6
-+------------+---------+------------------+---------+----------+---------+
-| ascii(6*8) | uint(8) | loop uint(8)     | uint(8) | uint(16) | bin(20) |
-| === mendel |         | <= 253           | == 255  |          |         |
-|            |         | == 254 +uint(16) |         |          |         |
-+------------+---------+------------------+---------+----------+---------+
-```
-
-The updated 6 pieces stand for:
-
-1. ID: The string “mendel” (lowercase) in ascii encoding
-2. VERSION: The version of this binary, **bumped to 2**
-3. VARIATIONS_ARRAY: 0+ segments of 8 bit unsigned integers, that are different than 255. When integer is 254, read next 16 bit and return its value as uint16(), instead of the reserved 254 value.
-4. VARIATIONS_LIMITER: Integer with value 255 that marks end of file variations
-5. FILE_COUNT: The number of total files that were hashed during tree walking
-6. CONTENT_HASH: 20 byte sha1 binary
-
-Updating the loop to support signalling a 16 bit integer bumps the 255 variation limits to over 65k variations. But any files with over 253 variations will add 3 bytes to the final hash instead of 1.
-
-## Reference Usage
-
-Usually, you can use the `mendel-middleware` instead of using `mendel-core` directly. We also provide a [reference implementation](../../examples/full-example/) for the middleware use. In case you need advanced use of Mendel, the minimal server bellow should be enough for you to start your custom implementation.
+To call `mendel-core` directly:
 
 ```js
-// we call it MendelTrees because it is like a seed that will grow many
-// different trees depending on variations and bundles. It is almost a
-// tree factory, if you must :wink:
 const MendelTrees = require('mendel-core');
+const trees = new MendelTrees();
 
-const trees = MendelTrees(); // if no options passed, will read .mendelrc
+const { lookupChains } = trees.variationsAndChains(['admin', 'acme']);
+const tree = trees.findTreeForVariations('main', lookupChains);
+// tree.hash -> content-addressed hash for the bundle URL
+// tree.deps -> resolved module records
 
-function requestHandler(request, response) {
-    // bundle should match .mendelrc bundle and can be multiple bundles
-    const bundle = 'main';
-
-    if (/index.html/.test(request.url)) {
-        // variations can come from request cookie
-        const variations = ['base'];
-        // if you have multiple bundles you need to find one tree per bundle
-        const tree = trees.findTreeForVariations(bundle, variations);
-        // bundle url can be wrapped in a cookie-less CDN url
-        const src = '/' + bundle + '.' + tree.hash + '.js';
-        const script = '<script src="' + src + '"></script>';
-        response.end('<html><head>' + script + '</head></html>');
-    } else {
-        // if you have multiple bundles you will need routes based on bundle
-        const jsPath = new RegExp('/' + bundle + '.(.*).js');
-        if (jsPath.test(request.url)) {
-            // your CDN can safely cache this url without cookies
-            // and without "Vary" header
-            const hash = request.url.match(jsPath)[1];
-            const tree = trees.findTreeForHash(bundle, hash);
-            response.end(JSON.stringify(tree)); // use your bundler
-        } else {
-            response.end('Not found');
-        }
-    }
-}
-
-const http = require('http');
-const server = http.createServer(requestHandler);
-
-server.listen(3000);
+const resolved = trees.findTreeForHash('main', tree.hash);
+// resolved.deps -> validated module records ready to pack
 ```
 
-Usually, you won't be serving a JSON representation for your bundle, you will instead add error control, conflict detection and etc and eventually pack your bundle using UMD, browser-pack, rollup or even just concatenating all sources on global scope. Here is a minimal example of using browser pack:
-
-```js
-// on the example above, add this line at the top of the file
-
-const bpack = require('browser-pack');
-
-// and replace the line `response.end(JSON.stringify(tree));` by:
-
-if (!tree || tree.error || tree.conflicts) {
-    return response.end(('Error ' + tree && tree.error) || tree.conflictList);
-}
-
-const pack = bpack({ raw: true, hasExports: true });
-pack.pipe(response);
-
-const modules = tree.deps.filter(Boolean);
-for (var i = 0; i < modules.length; i++) {
-    pack.write(modules[i]);
-}
-pack.end();
-```
-
-Please, see `mendel-middlware` for a production ready implementation of mendel-core with an express compatible API.
-
-Please, see `mendel-development-middleware` for a viable implementation of development bundles without using `mendel-core` and with cached re-bundling based on source file changes.
+For development serving with incremental rebuilds, see [mendel-development-middleware](../mendel-development-middleware).

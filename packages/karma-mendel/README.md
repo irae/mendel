@@ -1,1 +1,5 @@
-This is a fork of https://github.com/karma-runner/karma-commonjs/ with modifications to use in mendel projects.
+# karma-mendel
+
+Karma plugin (forked from `karma-commonjs`) that serves Mendel-transformed modules and variation graphs directly from a running Mendel daemon to browser test runs.
+
+For setup examples, see [examples/full-example](../../examples/full-example) and [docs/Tests.md](../../docs/Tests.md).

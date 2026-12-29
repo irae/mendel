@@ -1,3 +1,3 @@
-### Mendel Development
+# mendel-development
 
-`mendel-development` is an internal package so we can share code across multiple packages on the Mendel monorepo. Those files are not needed for production, therefore it will only be added as sub-dependencies of mendel packages meant to be `package.json:devDependencies`.
+Internal utility package shared across Mendel build, pipeline, and development packages, including variation folder matching, fallback chain resolution, and development helpers. Not required in production runtimes.
