@@ -22,7 +22,7 @@ In `packages/mendel-development-middleware/index.js` and `packages/mendel-exec/i
 
 ### `include-node_modules` uses an underscore, not a hyphen
 
-`packages/mendel-config/src/types-config.js:62` reads `type['include-node_modules']`. Writing `include-node-modules` (with a hyphen) is silently ignored. `examples/full-example/.mendelrc` currently has the hyphenated typo on `types.json`, `env.test.types.not-covered-js`, and `env.test.types.json`.
+`packages/mendel-config/src/types-config.js:62` reads `type['include-node_modules']`. Writing `include-node-modules` (with a hyphen) is silently ignored.
 
 ## Architectural caveats and TODOs in source
 
