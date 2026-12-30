@@ -2,7 +2,7 @@
 
 Mendel is a build tool and runtime framework that serves different code to different users from one codebase without accumulating technical debt.
 
-Standard bundlers such as webpack, Vite, and Rollup build one version of an application and leave per-user code differences to runtime conditionals or feature-flag SDKs. Those conditionals spread across files, ship unused code to every user, expose unreleased feature names in client bundles, and linger after a feature ships or ends. Mendel puts each variation in its own sparse directory tree that mirrors the base source tree. At build time Mendel compiles each variation into its own dependency graph. At request time Mendel selects the right modules for each user and serves a dedicated bundle with zero bytes of inactive code.
+Standard bundlers such as webpack, Vite, and Rollup build one version of an application and leave per-user code differences to runtime conditionals or feature-flag SDKs. Those conditionals spread across files, ship unused code to every user, expose unreleased feature names in client bundles, and linger after a feature ships or ends. Mendel puts each variation in its own sparse directory tree that mirrors the base source tree. At build time Mendel transforms each file once. At request time Mendel selects the right modules for each user and serves a dedicated bundle with zero bytes of inactive code.
 
 ## What Mendel is for
 
@@ -37,11 +37,10 @@ Mendel builds, transforms, and compresses each file individually rather than com
 At server startup, Mendel loads those manifests into memory. On each request:
 
 1. Your application selects the user's active variations from the hostname, user role, billing tier, account configuration, or an assignment service.
-2. Mendel resolves the variation tree synchronously in memory with no disk or network I/O and computes a content-addressed hash URL such as `/mendel/<hash>/main`.
-3. The hash encodes the resolved module tree and a SHA-1 digest of the module contents. It contains no variation names, file paths, cookies, or user identifiers.
-4. The first request for a given variation combination merges the already-compressed modules into one bundle and serves it with `Cache-Control: public, max-age=31536000`. The CDN or cache then serves that same bundle to every subsequent user with the same combination, with no `Vary` header.
+2. Mendel resolves the variation tree synchronously in memory, with no disk or network I/O, and computes a content-addressed bundle URL such as `/mendel/<hash>/main`. The hash encodes the resolved module tree and a SHA-1 digest of the module contents, with no variation names, file paths, cookies, or user identifiers.
+3. The browser requests that URL. The first request for a given variation combination merges the already-compressed modules into one bundle and serves it with `Cache-Control: public, max-age=31536000`. The CDN or cache then serves that same bundle to every subsequent user with the same combination, with no `Vary` header.
 
-Because bundle URLs use consistent content hashing, deploys do not bust caches for untouched bundles. When a deploy edits a file, bundles that contain none of the changed modules keep the same URL and stay cached across deployments. Adding or removing an override can also change the URL of bundles that contain that module.
+Because bundle URLs use consistent content hashing, deploys do not bust caches for untouched bundles. Bundles that contain none of the changed modules keep the same URL and stay cached across deployments.
 
 ### Server-side rendering
 
@@ -49,28 +48,26 @@ Server-side rendering and other server-rendered modules such as email templates 
 
 ### Development workflow
 
-Development runs a long-lived build daemon alongside your application server. The daemon watches source files, transforms changed files in parallel workers, and caches each file in memory while the dev server assembles requested variation bundles on demand. Development bundles interleave an inline source map and mnemonic variation path for each module in browser DevTools, and build errors render a code-frame error page in the browser until fixed.
+Development runs a long-lived build daemon alongside your application server. The daemon watches source files, transforms changed files in parallel workers, and caches each file in memory while the dev server assembles requested variation bundles on demand. Development bundles carry an inline source map per module, so browser DevTools show every file under its mnemonic variation path. Build errors render a code-frame error page in the browser until fixed.
 
 ### Scope boundary
 
-Mendel builds and serves variation bundles. Your application owns variation selection and any analytics or measurement. Variations can come from a hostname table, a database flag, a user role, a rollout service, or an experimentation library such as [PlanOut](https://facebook.github.io/planout/). Mendel takes the resolved list of variation names and delivers the matching code.
+Mendel builds and serves variation bundles. Your application owns variation selection and any analytics or measurement. Variations can come from a hostname table, a database flag, a user role, a rollout service, or an experimentation library such as [PlanOut](https://facebookarchive.github.io/planout/). Mendel takes the resolved list of variation names and delivers the matching code.
 
 ## Documentation
 
 - [Design document](docs/Design.md) explains the principles, performance and security guarantees, variation composition, manifest format, and hashing algorithm.
 - [Variations guide](docs/Variations.md) covers day-to-day authoring, replacement boundaries, stub modules, code review diffs, promotion into `base`, and removal.
 - [Configuration reference](docs/Configuration.md) documents `.mendelrc` keys, fallback chains, transforms, types, generators, outlets, bundles, and environment overrides.
-- [Manifest validation](docs/ManifestValidation.md) explains module identity rules and deterministic transform requirements.
-- [Dual ESM/CJS packages](docs/DualPackageCjs.md) covers `.cjs` and `.mjs` dependency resolution.
 - [Examples](examples/README.md) shows how to run `examples/full-example` in development and production.
-- [Development guide](DEVELOPMENT.md) and [Tests](docs/Tests.md) cover working inside this monorepo, linking packages into a consumer app, running tests, and publishing.
+- [Development guide](DEVELOPMENT.md) and [Tests](docs/agents/tests.md) cover working inside this monorepo, linking packages into a consumer app, running tests, and publishing.
 - [Release notes](RELEASE_NOTES.md) summarizes recent releases.
 
 ## Why it is called Mendel
 
 [Gregor Mendel](https://en.wikipedia.org/wiki/Gregor_Mendel) established the foundations of genetics by studying observable traits across pea plants, such as seed shape, flower color, pod shape, and plant height. Mendel builds different application traits from one shared codebase.
 
-Teams use this architecture for gated features, white-label sites, staged rollouts, and large-scale experimentation. The pattern originated at Yahoo in 2014 to support teams of 3 to 30 developers shipping concurrent experiments on large web applications.
+The architecture originated at Yahoo in 2014 to support teams of 3 to 30 developers shipping concurrent experiments on large web applications.
 
 ## Roadmap
 
@@ -79,7 +76,7 @@ Teams use this architecture for gated features, white-label sites, staged rollou
 
 ## Developing Mendel and contributions
 
-Mendel is a pnpm and lerna monorepo targeting Node 22.22.2 or later. Install workspace dependencies with `pnpm install`. To point a consumer application at a local checkout, run `scripts/link-into-project.sh` from the consumer app directory. That script replaces each installed `mendel-*` and `karma-mendel` package with a symlink to `packages/<name>` here. See [DEVELOPMENT.md](DEVELOPMENT.md) for the full workflow and [docs/Tests.md](docs/Tests.md) for running tests.
+Mendel is a pnpm and lerna monorepo targeting Node 22.22.2 or later. Install workspace dependencies with `pnpm install`. To point a consumer application at a local checkout, run `scripts/link-into-project.sh` from the consumer app directory. That script replaces each installed `mendel-*` and `karma-mendel` package with a symlink to `packages/<name>` here. See [DEVELOPMENT.md](DEVELOPMENT.md) for the full workflow and [docs/agents/tests.md](docs/agents/tests.md) for running tests.
 
 Whitespace settings live in [.editorconfig](.editorconfig) and formatting rules in [.prettierrc.yml](.prettierrc.yml).
 

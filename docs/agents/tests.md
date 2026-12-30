@@ -1,7 +1,5 @@
 # Mendel tests
 
-Unit tests and linting run locally with no private repository access.
-
 ## File organization
 
 - Package tests live under each package's `test/` directory, and legacy root tests live under root `test/`.
@@ -11,7 +9,7 @@ Unit tests and linting run locally with no private repository access.
 
 ## Test fixtures
 
-Mendel is a bundler, so most tests need a small project on disk rather than a mock. Prefer a few realistically shaped fixtures over one fixture per assertion. A fixture that combines several related shapes the way a real application does covers more behavior and stays recognizable to a reader. `examples/full-example` is the reference for a realistic project.
+Mendel is a bundler, so most tests need a small project on disk rather than a mock. Prefer a few realistic fixtures over one fixture per assertion. A fixture that combines several related shapes the way a real application does covers more behavior and stays recognizable to a reader. `examples/full-example` is the reference for a realistic project.
 
 ### Where a fixture lives
 
@@ -121,7 +119,7 @@ Verify fixes for event-order bugs with a red-green functional test driving a rea
 
 ## Running tests
 
-When developing against a consumer app, link local packages using the symlink script in [DEVELOPMENT.md](../DEVELOPMENT.md).
+When developing against a consumer app, link local packages using the symlink script in [DEVELOPMENT.md](../../DEVELOPMENT.md).
 
 Run tests from the monorepo root:
 

@@ -1,6 +1,6 @@
 # Mendel codebase architecture (for agents)
 
-Technical reference for agents modifying or debugging the Mendel monorepo. Read alongside `packages/mendel-pipeline/src/` and `packages/mendel-core/`. Human-facing design and user guides live in [../Design.md](../Design.md), [../Variations.md](../Variations.md), and [../Configuration.md](../Configuration.md).
+Technical reference for agents modifying or debugging the Mendel monorepo. Read alongside `packages/mendel-pipeline/src/` and `packages/mendel-core/`. Human-facing design and user guides live in [../Design.md](../Design.md), [../Variations.md](../Variations.md), and [../Configuration.md](../Configuration.md). Test conventions are in [tests.md](tests.md) and dual ESM/CJS resolution in [dual-package-cjs.md](dual-package-cjs.md).
 
 ## Process and data flow
 
@@ -16,24 +16,24 @@ Daemon (mendel-pipeline)                    Client(s)
                                               karma-mendel, mendel-mocha-runner)
 ```
 
-One daemon owns filesystem watching, transforms, dependency resolution, and per-environment caches. Multiple clients (CLI builds, dev server, Karma, Mocha) connect over the Unix socket (`MENDEL_IPC`, default `.mendelipc`).
+One daemon owns filesystem watching, transforms, dependency resolution, and per-environment caches. Multiple clients (CLI builds, dev server, Karma, Mocha) connect over the Unix socket (`MENDEL_IPC`, default `.mendelipc`). Each environment (`MENDEL_ENV`) gets its own pipeline and cache, because an entry holds one transformed `source` and environments transform differently.
 
 ## Pipeline stages (`packages/mendel-pipeline/src/step/`)
 
-Each environment creates a `MendelPipeline` (`packages/mendel-pipeline/src/pipeline.js`) chaining six steps via `done` events:
+Each environment creates a `MendelPipeline` (`packages/mendel-pipeline/src/pipeline.js`) chaining six steps via `done` events. Entries advance independently and never move backward; a newly discovered dependency enters as a new entry at step 1. From the Waiter on, entries move together, because a graph transform can add or remove dependencies.
 
 1. **Initialize** (`step/initialize.js`): listens to `MendelCache.entryAdded` and enqueues entry IDs with `setImmediate`.
-2. **FileReader** (`step/file-reader.js`): reads raw bytes from disk (honoring `isBinary`). Skips entries that already carry `rawSource` (virtual entries).
+2. **FileReader** (`step/fs-reader/index.js`): reads raw bytes from disk (honoring `isBinary`). Skips entries that already carry `rawSource` (virtual entries).
 3. **IST** (`step/ist.js`):
-    - Resolves transform IDs for the entry's type, including parser type conversions (`parser-to-type`) and `node_modules` opt-ins (`include-node_modules` with an underscore, read at `packages/mendel-config/src/types-config.js`).
-    - Runs `mode === 'ist'` transforms via `TransformManager` (`max(2, min(4, cpus))` workers, deduplicating identical `(filename, transforms)` jobs).
+    - Resolves transform IDs for the entry's type, including parser type conversions (`parser-to-type`) and `node_modules` opt-ins (`include-node_modules` with an underscore, read at `packages/mendel-config/src/types-config.js`; the hyphenated spelling is silently ignored). A type with a parser runs its own transforms, then the parser, then the destination type's transforms.
+    - Runs `mode === 'ist'` transforms via `TransformManager` (`max(2, min(4, cpus))` workers).
     - Runs `DepsManager` (2 workers, intentionally capped to keep `mendel-resolver`'s in-process resolution cache hot): `mendel-deps` parses JS/JSX/CJS/MJS (`@babel/parser` + `@babel/traverse`) and CSS `@import` (PostCSS), then `mendel-resolver` resolves each literal to `{ main, browser, module }`.
     - Calls `registry.addTransformedSource()`, requesting newly discovered dependencies from `cache` so the dependency graph self-assembles. Snapshots `istSource` and `istDeps`.
 4. **Waiter** (`step/waiter.js`): holds entries until all known entries finish IST or error, tracking `waited` and `errored` sets. Drops changed IDs on `entryRemoved` so unchanged entries remain complete in `MendelCache`.
 5. **GST** (`step/gst/index.js`): runs `mode === 'gst'` transforms once per entry per variation via `registry.getDependencyGraph()` and `explorePermutation()`. No active package ships a built-in GST transform.
 6. **End** (`step/end.js`): marks `entry.done = true` and emits `doneEntry`; `CacheServer` broadcasts serialized entries (`addEntry`, `removeEntry`, `errorEntry`) with `totalEntries` to connected clients of that environment.
 
-`FsWatcher` (`packages/mendel-pipeline/src/fs-watcher/index.js`) sorts initial entries largest-first and prioritizes `package.json` files so browser-field and `exports` maps are indexed before modules that depend on them.
+`FsWatcher` (`packages/mendel-pipeline/src/fs-watcher/index.js`) queues `package.json` files first, then other initial entries largest-first.
 
 ## Client sync states and error handling
 
@@ -56,7 +56,7 @@ Fields accumulate through the pipeline:
 
 ### `normalizedId`
 
-Logical module path stripped of variation prefix, file extension, and trailing `/index`. `./src/base/square.js`, `./src/base/square.jsx`, and `./src/variations/blue/square/index.js` all normalize to `./square`.
+Logical module path stripped of variation prefix, file extension, and trailing `/index`. `./src/base/square.js`, `./src/base/square.jsx`, and `./src/variations/blue/square/index.js` all normalize to `./square`. A `package.json` `main` or `browser` pointer maps its target to the package directory's ID (`_packageMap`). Grouping by `normalizedId` collects every file one `require()` literal can reach, which is how the walker spots a conflict: two active variations overriding the same module, a combination neither author tested (see [known-gaps.md](known-gaps.md)).
 
 ### `MendelCache` indices (`packages/mendel-pipeline/src/cache/index.js`)
 
@@ -75,14 +75,7 @@ Logical module path stripped of variation prefix, file extension, and trailing `
 
 `mendel-outlet-manifest` writes `{ indexes, bundles }` JSON manifests with `{ id, deps, file, variation, source, sha, entry, expose, order, needsBrowserGlobal }`, sorted by file path.
 
-`mendel-core` loads manifests at startup and encodes resolved trees into URL-safe Base64 v2 hashes (`tree-serialiser.js`, `tree-deserialiser.js`):
-
-1. `"mendel"` (6 ASCII bytes)
-2. Version byte `uint8(2)`
-3. Branch indices for modules with `data.length > 1`: `uint8(index)` for `0..253`, or `uint8(254)` followed by `uint16(index)` (up to 65,535)
-4. Delimiter `uint8(255)`
-5. `uint16(fileCount)`
-6. 20-byte SHA-1 over concatenated 20-byte module SHA-1s in DFS walk order
+`mendel-core` loads manifests at startup and encodes resolved trees into URL-safe Base64 v2 hashes (`tree-serialiser.js`, `tree-deserialiser.js`). The byte layout is in [packages/mendel-core/README.md](../../packages/mendel-core/README.md).
 
 ## Active package map (`packages/`)
 
@@ -103,7 +96,7 @@ Logical module path stripped of variation prefix, file extension, and trailing `
 | `mendel-core`                   | In-memory manifest loader, variation/hash/server walkers, v2 binary hash | `trees.js`, `tree-variation-walker.js`, `tree-hash-walker.js` |
 | `mendel-middleware`             | Express production middleware: `req.mendel`, hashed JS/CSS serving       | `index.js`                                                    |
 | `mendel-development-middleware` | Express dev middleware backed by `BuildOnDemand`                         | `index.js`                                                    |
-| `mendel-loader`                 | Production SSR `require()` hook over emitted `build/server/` files       | `loader.js`, `resolver.js`                                    |
+| `mendel-loader`                 | Production SSR `require()` hook over emitted SSR files                   | `loader.js`, `resolver.js`                                    |
 | `mendel-exec`                   | Development SSR via Node `vm` context over live client registry          | `index.js`                                                    |
 
 ### Generators and outlets
@@ -120,10 +113,10 @@ Logical module path stripped of variation prefix, file extension, and trailing `
 
 ### Transforms, parsers, and test runners
 
-- Transforms (all IST): `mendel-transform-babel`, `mendel-transform-buble`, `mendel-transform-inline-env`, `mendel-transform-istanbul`, `mendel-transform-less`, `mendel-transform-uglify`.
-- Parsers: `mendel-parser-json`, `mendel-parser-plaintext`.
+- Transforms (all IST): `mendel-transform-babel`, `mendel-transform-buble`, `mendel-transform-inline-env`, `mendel-transform-istanbul`, `mendel-transform-uglify`.
+- Parsers: `mendel-parser-json`, `mendel-parser-plaintext`, `mendel-transform-less`.
 - Test runners: `karma-mendel`, `mendel-mocha-runner`.
-- Legacy packages still in `packages/`: `mendel-treenherit` (Browserify variation transform), `mendel-manifest-extract-bundles` (v1 post-process utility), `mendel-manifest-uglify` (used internally by `mendel-outlet-manifest`). Frozen legacy: `legacy-packages/mendel-requirify`.
+- Legacy packages still in `packages/`: `mendel-treenherit` (Browserify variation transform), `mendel-manifest-extract-bundles` (v1 post-process utility), `mendel-manifest-uglify` (used by `mendel-outlet-manifest`). Frozen legacy: `legacy-packages/mendel-requirify`.
 
 ## Default browser shims
 

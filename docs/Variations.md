@@ -21,18 +21,18 @@ variation-config:
     variation-dirs:
         - ./src/client/variations
     variations:
-        brand_shared:
-        brand_dark:
-        partner_alpha:
-            - brand_dark
-            - brand_shared
+        custom_domain:
+        theme_dark:
+        acme_corp:
+            - theme_dark
+            - custom_domain
 ```
 
-For `partner_alpha`, Mendel looks up every logical module in `partner_alpha`, then `brand_dark`, then `brand_shared`, then `base`.
+For `acme_corp`, Mendel looks up every logical module in `acme_corp`, then `theme_dark`, then `custom_domain`, then `base`.
 
 Declare each shared folder as its own entry above every variation that lists it.
 
-Listing another variation in a chain adds only that folder. It does not pull in that folder's own configured chain. If `brand_dark` had its own fallback list, `partner_alpha` would not inherit that list automatically. Keep shared layers explicit in every variation that depends on them.
+Listing another variation in a chain adds only that folder, not that folder's own configured chain. List every shared layer explicitly in each variation that depends on it.
 
 ### Module resolution rules
 
@@ -41,7 +41,7 @@ Imports and `require()` calls resolve inside the selected variation chain:
 - A file in `base` must require a path that resolves in `base`. A variation can replace that dependency at the same logical path without copying the base parent.
 - A file in a variation can require a file from its own folder, from any folder in its configured chain, or from `base`. A variation-only helper needs no base counterpart as long as a bundle entry reaches it.
 - Always require logical module paths rather than physical variation paths such as `require('../../variations/my_feature/widget')`. Mendel normalizes physical paths to their logical path, so they do not pin a specific variation.
-- Mendel identifies modules by logical path without the file extension or a trailing `/index`. `widget.js`, `widget.jsx`, and `widget/index.js` all share the normalized ID `./widget`. Keep only one of them in any single variation folder. See [ManifestValidation.md](ManifestValidation.md).
+- Mendel identifies modules by logical path without the file extension or a trailing `/index`. `widget.js`, `widget.jsx`, and `widget/index.js` all share the normalized ID `./widget`. Keep only one of them in any single variation folder, because Mendel keeps the first and drops the other without an error.
 
 ### Multiple active variations and priority
 
@@ -51,14 +51,14 @@ Inspect overlapping modules and verify intended combinations instead of reorderi
 
 ### Keeping replacements current with base
 
-Changes to a file in `base` do not automatically flow into existing variation copies of that file.
+Changes to a file in `base` do not flow into existing variation copies of that file.
 
 - When editing a `base` file that also exists in one or more variations, check those variations and port any bug fixes or contract changes they need.
 - When updating an existing variation, diff its file against the current effective fallback in the chain so you keep recent fixes instead of overwriting them with stale code.
 
 ## Choosing the replacement boundary
 
-Small, well-chosen replacement boundaries keep variations cheap to maintain and easy to delete or promote.
+Small replacement boundaries keep variations cheap to maintain and easy to delete or promote.
 
 1. Read the current effective implementation and check for existing extension points.
 2. Replace an existing small module when your change matches its boundary.
@@ -89,7 +89,7 @@ module.exports = function ExtraAction({ projectId }) {
 };
 ```
 
-Keep the stub minimal and put supporting modules inside the variation folder so none of the feature code ships in `base`. For a directly rendered React component, export a function that returns `null` rather than exporting `null` directly. Give stub modules neutral names because `base` retains the `require()` path literal.
+Keep the stub minimal and put supporting modules inside the variation folder so none of the feature code ships in `base`. For a directly rendered React component, export a function that returns `null` rather than exporting `null` directly. Give stub modules neutral names, because `base` retains the `require()` path literal and would otherwise reveal a gated feature's name.
 
 The same pattern keeps shared routers out of variations. Have `base/router.jsx` spread a stub module such as `base/router-admin-link.js` that exports `[]`, then replace `router-admin-link.js` in the variation to require and register the variation's views:
 
@@ -113,13 +113,11 @@ module.exports = [
 
 ## Common variation patterns
 
-One mechanism supports several distinct product workflows.
-
 ### Gated features
 
 Use a variation for role-restricted or paid-tier interfaces. Application middleware checks the authenticated user's role or entitlement on the server and adds the variation name only for eligible requests.
 
-In production, Mendel builds a separate content-addressed bundle for that variation. Other users do not receive the feature code, and neither bundle URLs nor compiled bundles contain variation names. Give stub modules neutral names so their path literals do not reveal gated feature names in `base`.
+In production, Mendel builds a separate content-addressed bundle for that variation. Other users do not receive the feature code, and neither bundle URLs nor compiled bundles contain variation names.
 
 ### White-label sites
 
@@ -148,13 +146,13 @@ Because the variation is isolated from `base`, shipping an unfinished or partial
 
 ### A/B testing at scale
 
-Short, isolated experiments work anywhere. Long-running experiments with year-long holdbacks, also called back-buckets, and large codebases running many concurrent experiments accumulate scattered conditionals and dead code under flag-based tools.
+Short, isolated experiments work anywhere. Long-running experiments with year-long holdbacks and large codebases running many concurrent experiments accumulate scattered conditionals and dead code under flag-based tools.
 
 Assign users with your external assignment tool, pass the resulting variation IDs to `req.mendel.setVariations()`, and let Mendel compose the matching client and SSR bundles per request from the pre-built manifest.
 
 ## CSS, JSON, and server-side code
 
-- **CSS and Less.** Styles participate in the same fallback tree as JavaScript. A variation can override a `theme.css` or component stylesheet at the same logical path. When editing shared CSS classes outside a variation, check consumers across other variations that rely on those selectors.
+- **CSS and Less.** Styles use the same fallback tree as JavaScript. A variation can override a `theme.css` or component stylesheet at the same logical path. When editing shared CSS classes outside a variation, check consumers across other variations that rely on those selectors.
 - **JSON and plaintext.** Configuration files, copy maps, and Markdown or template files configured with `mendel-parser-json` or `mendel-parser-plaintext` resolve through the same variation chain.
 - **Server-side rendering and templates.** Modules included in the `mendel-outlet-server-side-render` bundle resolve through the same variation selection on the server. That covers both React SSR entry points and other server-rendered modules such as variation-specific email templates.
 - **Server-only logic and authorization.** Mendel overlays client and isomorphic modules, not general backend routes or database handlers. Gate server endpoints explicitly in ordinary server code, and always enforce permissions independently of UI visibility or client query parameters.
@@ -163,10 +161,10 @@ Assign users with your external assignment tool, pass the resulting variation ID
 
 Because variations are plain directories, standard diff tools work without parsers or plugins.
 
-Compare a variation directly against `base`:
+Compare a variation against `base`:
 
 ```bash
-diff -ru src/client/base/components/header.jsx src/client/variations/partner_acme/components/header.jsx
+diff -ru src/client/base/components/header.jsx src/client/variations/acme_corp/components/header.jsx
 ```
 
 During code review on a branch, split the diff so reviewers inspect variation files separately from shared `base`, `.mendelrc`, and server changes:

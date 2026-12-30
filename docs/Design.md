@@ -22,7 +22,7 @@ Mendel follows strict design principles that govern the rest of this document an
 
 ### Development environment
 
-Development mirrors production behavior while optimizing for rapid iteration and clear inspection.
+Development matches production wherever possible, with these additions:
 
 - **Interleaved per-module source maps.** Development bundles interleave each transformed module with its own inline source map and `mendel://<project>/<path>` script identity. Mendel dropped a separate `.map` URL design because a rebuild between the bundle request and the map request would pair fresh code with a stale map. Production manifests do not inline source maps into public bundles.
 - **Fast incremental rebuilds.** A long-running build daemon caches transformed modules per environment. Saving a file reprocesses only what changed, regardless of how many variations exist in the repository. Both client bundles and server-side rendering reflect the edit on reload.
@@ -34,9 +34,7 @@ Development mirrors production behavior while optimizing for rapid iteration and
 - In development, browser DevTools show mnemonic variation folder names so developers can distinguish `base` modules from variation overrides.
 - In production, bundle URLs and compiled outputs omit variation names so users and network observers cannot enumerate gated features, white-label sites, or active experiments.
 
-### Performance requirements
-
-#### Production performance
+### Production performance requirements
 
 Creating a variation adds zero bytes to the `base` bundle and zero bytes to unrelated variations.
 
@@ -50,11 +48,6 @@ Server-side requirements:
 - No disk or network I/O after server startup for variation resolution.
 - Consistent server-side rendering per request so server HTML and client hydration execute the same variation tree.
 
-#### Development performance
-
-- Saving a file reprocesses only the modified entries in the daemon cache.
-- Browser DevTools preserve original source paths under mnemonic variation folder names so developers can inspect which variation supplied any line of code.
-
 ### Security
 
 A user or network observer must not be able to inspect client code or URLs to discover gated admin interfaces, paid-tier tools, unreleased rollouts, private white-label sites, or experiment hypotheses.
@@ -67,14 +60,7 @@ Mendel resolves variations through filesystem folders instead of runtime conditi
 
 ### Conditionals versus separate built packages
 
-Web applications serve different code to different audiences for four common reasons:
-
-- **Gated features.** Role-based interfaces, paid-tier tools, and invite-only screens served only to authorized accounts.
-- **White-label sites.** Per-customer branding, layouts, copy, themes, and custom modules layered over one shared product codebase.
-- **Feature rollouts and feature toggles.** Staged releases moving from internal staff to selected accounts to percentage rollouts.
-- **Experiments at scale.** Long-running A/B tests, year-long holdbacks, and large codebases running many concurrent experiments across teams.
-
-Teams implement these differences in one of two ways. They either evaluate conditionals at runtime inside one shared bundle, or they select modules at build time into separate packages.
+Teams serve different code to different audiences in one of two ways. They either evaluate conditionals at runtime inside one shared bundle, or they select modules at build time into separate packages.
 
 ```mermaid
 flowchart LR
@@ -100,7 +86,7 @@ Isomorphic applications execute shared UI code in both Node.js and the browser, 
 
 ### Client-side design
 
-Downloading unused JavaScript and CSS directly hurts client performance. Shipping conditional branches forces every user to download code paths their session can never execute, plus any flag evaluation library used to branch at runtime.
+Downloading unused JavaScript and CSS slows the client. Shipping conditional branches forces every user to download code paths their session can never execute, plus any flag evaluation library used to branch at runtime.
 
 Mendel separates client code at the module level during the build. Each bundle that uses `mendel-outlet-manifest` writes a manifest containing every module's pre-transformed source and dependencies across all variations that touch it. Applications split code into multiple bundles, such as `vendor`, `main`, `lazy`, and `css`, so rarely changing dependencies retain high cache hit rates across frequent deploys.
 
@@ -122,7 +108,7 @@ flowchart LR
     style vd fill:#d1fae5,stroke:#6ee7b7,color:#064e3b
 ```
 
-Production bundles are assembled on demand from the manifest and identified by content hash. Editing a file inside one variation invalidates only the bundles that include that file. Adding or removing an override can also change the URL of other bundles that contain that module.
+Mendel assembles production bundles on demand from the manifest and identifies them by content hash. Editing a file inside one variation invalidates only the bundles that include that file.
 
 ### Server-side design
 
@@ -130,7 +116,7 @@ Server performance depends on CPU time, memory footprint, and avoiding blocking 
 
 #### Isomorphic code, SSR, and server-rendered modules
 
-Server-rendered HTML must match the client bundle that hydrates it. Mendel compiles server-side entries through `mendel-outlet-server-side-render`, which writes a server manifest alongside per-file transformed modules. At request time, `mendel-loader` in production or `mendel-exec` in development resolves `require()` calls through the active variation chain. In production, Node must recognize the extension of every relative module that SSR loads. If any of them use `.jsx`, register the extension at server startup with `require.extensions['.jsx'] = require.extensions['.js']`.
+Server-rendered HTML must match the client bundle that hydrates it. Mendel compiles server-side entries through `mendel-outlet-server-side-render`, which writes a server manifest alongside per-file transformed modules. At request time, `mendel-loader` in production or `mendel-exec` in development resolves `require()` calls through the active variation chain.
 
 The same server bundle can resolve both React SSR entry points and other server-rendered modules such as variation-specific email templates. Every branded or gated output then uses the same folder tree.
 
@@ -198,7 +184,7 @@ Mendel merges the sparse variation directory over `base` virtually without writi
 
 - **Disposable by deletion.** Delete `variations/new_ad_format/` and its `.mendelrc` entry, and the variation is gone.
 - **Upfront visibility.** Unit and browser tests can target one variation before any user receives it.
-- **Mnemonic source code.** Folder names describe the feature, white-label site, or experiment in plain language, such as `admin_tools`, `partner_acme`, or `logo_short`.
+- **Mnemonic source code.** Folder names describe the feature, white-label site, or experiment in plain language, such as `admin_tools`, `acme_corp`, or `logo_short`.
 - **Analyzable.** Standard `diff` tools compare any variation against `base`, and counting files inside a variation folder shows its footprint at a glance.
 
 The screenshots below come from a production variation on Yahoo Mobile Search in 2015, showing how development source maps expose variation folders alongside base files in browser DevTools:
@@ -213,7 +199,7 @@ Side-by-side comparison of the `base` experience and a variation changing the lo
 
 ![visual outcome of a variation and source maps tree comparison](design_2.png)
 
-Standard `diff` compares the variation directly against `base`:
+Standard `diff` compares the variation against `base`:
 
 ```diff
 diff src/client/default/less/searchbox.less src/client/logo_short/less/searchbox.less
@@ -255,7 +241,7 @@ diff src/client/default/less/searchbox.less src/client/logo_short/less/searchbox
 
 #### Small boundaries and stub modules
 
-When a variation needs to add a UI element inside a large parent component, copying the whole parent creates unnecessary duplication. Instead, place a minimal stub module in `base`, such as a React component returning `null`, render it from the parent, and put the real implementation at the same logical path in the variation. Every supporting helper stays inside the variation folder. `base` stays small and bundle size stays unchanged for users outside the variation. Give stub modules neutral names because `base` retains the `require()` path literal. See [Variations.md](Variations.md) for practical boundary guidelines.
+When a variation needs to add a UI element inside a large parent component, copying the whole parent creates unnecessary duplication. Instead, place a minimal stub module in `base`, such as a React component returning `null`, render it from the parent, and put the real implementation at the same logical path in the variation. Every supporting helper stays inside the variation folder. `base` stays small and bundle size stays unchanged for users outside the variation. See [Variations.md](Variations.md) for practical boundary guidelines.
 
 ### Variation fallback chains
 
@@ -333,8 +319,8 @@ variation-config:
 Three rules govern fallback chains:
 
 1. **Declare shared folders above their dependents.** Declare each shared folder as its own entry in `variations`, above every variation that lists it in a fallback chain.
-2. **Fallback chains are not recursive.** Listing `theme_dark` in `acme_corp`'s chain adds only the `theme_dark` folder. It does not import `theme_dark`'s own configured fallback list. Every shared layer a variation needs is listed explicitly, so a variation never inherits an unintended dependency silently.
-3. **Mendel appends `base` last.** `base-config.dir` is always the final fallback in every chain.
+2. **Fallback chains are not recursive.** Listing `theme_dark` in `acme_corp`'s chain adds only the `theme_dark` folder, not `theme_dark`'s own fallback list. Every shared layer a variation needs is listed explicitly, so a variation never inherits an unintended dependency.
+3. **`base` comes last.** Mendel appends `base-config.dir` as the final fallback in every chain.
 
 The same explicit composition handles multi-module combinations across product sections:
 
@@ -360,7 +346,7 @@ variation-config:
             - new_video_module
 ```
 
-Here `news_and_video` resolves `new_news_module`, then `new_video_module`, then `base`, without pulling in `new_ads` implicitly.
+Here `news_and_video` resolves `new_news_module`, then `new_video_module`, then `base`, without pulling in `new_ads`.
 
 ### Comparison to other strategies
 
@@ -413,26 +399,28 @@ Teams face a clear trade-off:
 1. Allow overlapping variations across layers and accept the engineering discipline required to keep variations isolated and monitor production.
 2. Restrict variations to mutually exclusive pools and pay the product-coordination cost of sharing limited traffic.
 
-Mendel's static outlets build `base`. Serving variations in production, whether single-variation or multi-variation, uses `mendel-outlet-manifest` and `mendel-middleware` to assemble any requested combination at runtime from pre-transformed modules, with zero payload overhead and full CDN caching.
+Mendel does not choose for you. `mendel-outlet-manifest` and `mendel-middleware` assemble any requested combination, exclusive or overlapping, at runtime from pre-transformed modules, with zero payload overhead and full CDN caching.
 
 ## Implementation: build pipeline and runtime
 
-Mendel runs as a modular two-process build pipeline in `mendel-pipeline`, paired with a lightweight production runtime in `mendel-core`, `mendel-middleware`, and `mendel-loader`.
+Mendel runs as a modular two-process build pipeline in `mendel-pipeline`, paired with a production runtime in `mendel-core`, `mendel-middleware`, and `mendel-loader`.
 
 ### Build pipeline
+
+![Build daemon with one pipeline and cache per environment, serving development, production, and test clients](daemon-architecture.svg)
 
 The daemon, started with `mendel --watch` or embedded inside one-shot `mendel`, watches files, maintains per-environment caches, and processes every entry through five stages:
 
 1. **Initialize and FileReader.** Watches paths under `base-config.dir` and `variation-dirs`, reads source bytes, and prioritizes `package.json` files so browser-field mappings are indexed early.
 2. **IST (Independent Source Transform).**
-    - Runs per-file transforms in parallel worker processes using plugins such as `mendel-transform-babel`, `mendel-transform-inline-env`, `mendel-transform-uglify`, `mendel-transform-less`, `mendel-parser-json`, and `mendel-parser-plaintext`.
+    - Runs per-file transform and parser plugins in parallel worker processes.
     - Parses `require`, `import`, and CSS `@import` edges with `mendel-deps`.
     - Resolves multi-runtime targets across `main`, `browser`, and `module`, including conditional `exports`, `imports`, and `node-stdlib-browser` shims, using `mendel-resolver`.
-3. **Waiter.** Holds entries until the full dependency graph for the active wave completes IST.
+3. **Waiter.** Holds entries until every known entry completes IST.
 4. **GST (Graph Source Transform).** Executes graph-level transforms that inspect the assembled dependency graph. No built-in transform uses GST.
 5. **End and CacheServer.** Marks entries complete and broadcasts updates over a Unix socket to connected clients, including CLI builds, `mendel-development-middleware`, and test runners.
 
-On the client side, **generators** walk the registry to split vendor and lazy bundles with `mendel-generator-extract`, `mendel-generator-node-modules`, and `mendel-generator-prune`. **Outlets** emit final artifacts with `mendel-outlet-browser-pack`, `mendel-outlet-css`, `mendel-outlet-manifest`, and `mendel-outlet-server-side-render`.
+On the client side, **generators** walk the registry to split vendor and lazy bundles, and **outlets** emit browser bundles, CSS, production manifests, and SSR modules. [Configuration.md](Configuration.md) lists the built-in plugins.
 
 ### Mendel manifest
 
@@ -449,8 +437,7 @@ Pre-building one static bundle per permutation does not scale when an applicatio
             "index": 0,
             "variations": [
                 "src/client/base",
-                "src/client/variations/partner_acme",
-                "src/client/variations/partner_shared"
+                "src/client/variations/acme_corp"
             ],
             "data": [
                 {
@@ -464,18 +451,10 @@ Pre-building one static bundle per permutation does not scale when an applicatio
                 {
                     "id": "./components/button",
                     "deps": { "react": "react" },
-                    "file": "./src/client/variations/partner_acme/components/button.jsx",
-                    "variation": "src/client/variations/partner_acme",
-                    "source": "/* transformed and minified source for partner_acme */",
+                    "file": "./src/client/variations/acme_corp/components/button.jsx",
+                    "variation": "src/client/variations/acme_corp",
+                    "source": "/* transformed and minified source for acme_corp */",
                     "sha": "4e07408562bedb8b60ce05c1decfe3ad16b72230"
-                },
-                {
-                    "id": "./components/button",
-                    "deps": { "react": "react" },
-                    "file": "./src/client/variations/partner_shared/components/button.jsx",
-                    "variation": "src/client/variations/partner_shared",
-                    "source": "/* transformed and minified source for partner_shared */",
-                    "sha": "2c26b46b68ffc68ff99b453c1d30413413422d70"
                 }
             ]
         }
@@ -489,7 +468,7 @@ At server startup, `mendel-core` loads the manifests into memory once. Productio
 
 Once manifests are in memory, `mendel-core` resolves any combination of active variations synchronously and assigns each resolved bundle a deterministic content hash.
 
-The hash design optimizes CDN caching. When a deployment modifies one file inside one variation, only bundles that include that file receive a new hash. Adding or removing an override can also change the URL of other bundles that contain that module. Bundles that contain none of the changed modules keep their URLs.
+The hash design optimizes CDN caching. When a deployment modifies one file inside one variation, only bundles that include that file receive a new hash. Adding or removing an override can also change the URL of other bundles that contain that module.
 
 #### Four variations across two layers
 
@@ -507,7 +486,7 @@ Bundle URLs satisfy four requirements:
 - Opaque, revealing no variation names, file paths, or user attributes.
 - Compact.
 
-`mendel-core` generates a version-2 binary hash encoded in URL-safe Base64. Each hash encodes five fields, like a Git tree hash evaluated dynamically at request time:
+`mendel-core` generates a version-2 binary hash encoded in URL-safe Base64. Each hash encodes five fields, like a Git tree hash computed at request time:
 
 - The 6-byte `"mendel"` header.
 - Version byte `2`.
@@ -520,7 +499,7 @@ Source code and binary serialization details live in [packages/mendel-core](../p
 #### A. Resolving bundle URLs on an HTML request
 
 1. A page request arrives at the application server.
-2. Application middleware determines the active variation IDs for the request from the hostname, user role, billing tier, account config, or experiment assignment service, then calls `req.mendel.setVariations(['partner_acme', 'admin_tools'])`.
+2. Application middleware determines the active variation IDs for the request from the hostname, user role, billing tier, account config, or experiment assignment service, then calls `req.mendel.setVariations(['acme_corp', 'admin_tools'])`.
 3. `mendel-core` expands those IDs into ordered fallback chains in `.mendelrc` declaration order, walks the in-memory manifest for each bundle, and computes the bundle hash, such as `bWVuZGVsAgAA_woAXorelKkTdpi858lasbIQRS6SCfw`.
 4. `req.mendel.getURL('main')` formats the asset route configured in `route-config.hash`, defaulting to `/mendel/:hash/:bundle`:
     - `/mendel/bWVuZGVsAgAA_woAXorelKkTdpi858lasbIQRS6SCfw/main`

@@ -8,7 +8,7 @@ pnpm install
 
 ## Full example
 
-`examples/full-example` is a React application demonstrating modern Mendel v4 configuration, variation fallback chains, Babel and UglifyJS transforms, and JSON parsing. It also covers CSS and RTL-CSS bundles, vendor and lazy bundle splitting, server-side rendering, and Karma tests.
+`examples/full-example` is a React application demonstrating Mendel v4 configuration, variation fallback chains, Babel and UglifyJS transforms, and JSON parsing. It also covers CSS and RTL-CSS bundles, vendor and lazy bundle splitting, server-side rendering, and Karma tests.
 
 ### Development mode
 
@@ -56,4 +56,4 @@ pnpm test
 
 ## PlanOut example
 
-`examples/planout-example` shows [PlanOut](https://facebook.github.io/planout/) assignment code. Its legacy configuration does not run on Mendel v4.
+`examples/planout-example` shows [PlanOut](https://facebookarchive.github.io/planout/) assignment code. Its legacy configuration does not run on Mendel v4.

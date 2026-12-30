@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 554" width="820" height="554" role="img" aria-labelledby="title desc">
+  <title id="title">Mendel build daemon and clients</title>
+  <desc id="desc">One build daemon runs a pipeline of FileReader, IST, Waiter, GST, and End stages with its own cache for each environment. A cache server sends finished entries over a Unix socket to clients, which each hold a cache replica and run generators and outlets.</desc>
+
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1; }
+      .panel { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.5; }
+      .hdr-base { fill: #e2e8f0; }
+      .hdr-dev { fill: #a7f3d0; }
+      .hdr-prod { fill: #bfdbfe; }
+      .hdr-test { fill: #e2e8f0; }
+      .col-dev { fill: #ecfdf5; stroke: #a7f3d0; stroke-width: 1; }
+      .col-prod { fill: #eff6ff; stroke: #bfdbfe; stroke-width: 1; }
+      .col-test { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1; }
+      .server { fill: #1e293b; }
+
+      .box { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1; }
+      .row { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1; }
+      .cache-dev { fill: #d1fae5; stroke: #059669; stroke-width: 1.5; }
+      .cache-prod { fill: #dbeafe; stroke: #2563eb; stroke-width: 1.5; }
+      .cache-test { fill: #f1f5f9; stroke: #64748b; stroke-width: 1.5; }
+
+      .panel-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12.5px; font-weight: 700; fill: #0f172a; }
+      .hdr-text { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-size: 12.5px; font-weight: 700; fill: #0f172a; }
+      .server-text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12.5px; font-weight: 700; fill: #f8fafc; }
+      .server-sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 11.5px; fill: #cbd5e1; }
+      .label { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 600; fill: #1e293b; }
+      .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 10.5px; fill: #64748b; }
+      .step { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #64748b; }
+      .legend { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 11.5px; fill: #475569; }
+      .cache-text-dev { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #065f46; }
+      .cache-text-prod { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #1e40af; }
+      .cache-text-test { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #334155; }
+
+      .tree { stroke: #94a3b8; stroke-width: 1.25; fill: none; }
+      .flow { stroke: #64748b; stroke-width: 1.5; fill: none; }
+    </style>
+
+    <marker id="head-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#64748b"/>
+    </marker>
+    <marker id="head-tree" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="819" height="553" rx="10" class="bg"/>
+
+  <!-- ==================== DAEMON ==================== -->
+  <rect x="20" y="20" width="780" height="336" rx="8" class="panel"/>
+  <path d="M 28 20 h 764 a 8 8 0 0 1 8 8 v 22 h -780 v -22 a 8 8 0 0 1 8 -8 z" class="hdr-base"/>
+  <text x="34" y="40" class="panel-title">Build daemon</text>
+
+  <!-- Shared workers -->
+  <text x="34" y="80" class="step">Shared by all environments</text>
+  <rect x="34" y="96" width="160" height="40" rx="6" class="box"/>
+  <text x="46" y="113" class="label">File watcher</text>
+  <text x="46" y="128" class="sub">source and variation folders</text>
+  <rect x="34" y="146" width="160" height="40" rx="6" class="box"/>
+  <text x="46" y="163" class="label">Transform workers</text>
+  <text x="46" y="178" class="sub">parallel, one file at a time</text>
+  <rect x="34" y="196" width="160" height="40" rx="6" class="box"/>
+  <text x="46" y="213" class="label">Dependency workers</text>
+  <text x="46" y="228" class="sub">require, import, @import</text>
+  <text x="34" y="274" class="legend">One pipeline and one cache</text>
+  <text x="34" y="290" class="legend">per environment</text>
+
+  <!-- ==================== development ==================== -->
+  <rect x="214" y="62" width="180" height="240" rx="8" class="col-dev"/>
+  <path d="M 222 62 h 164 a 8 8 0 0 1 8 8 v 16 h -180 v -16 a 8 8 0 0 1 8 -8 z" class="hdr-dev"/>
+  <text x="228" y="79" class="hdr-text">development</text>
+  <path class="tree" d="M 228 86 V 260" marker-end="url(#head-tree)"/>
+  <path class="tree" d="M 228 109 H 240"/>
+  <rect x="240" y="96" width="144" height="26" rx="4" class="row"/>
+  <text x="252" y="113" class="label">FileReader</text>
+  <path class="tree" d="M 228 141 H 240"/>
+  <rect x="240" y="128" width="144" height="26" rx="4" class="row"/>
+  <text x="252" y="145" class="label">IST</text>
+  <path class="tree" d="M 228 173 H 240"/>
+  <rect x="240" y="160" width="144" height="26" rx="4" class="row"/>
+  <text x="252" y="177" class="label">Waiter</text>
+  <path class="tree" d="M 228 205 H 240"/>
+  <rect x="240" y="192" width="144" height="26" rx="4" class="row"/>
+  <text x="252" y="209" class="label">GST</text>
+  <path class="tree" d="M 228 237 H 240"/>
+  <rect x="240" y="224" width="144" height="26" rx="4" class="row"/>
+  <text x="252" y="241" class="label">End</text>
+  <rect x="224" y="264" width="160" height="30" rx="6" class="cache-dev"/>
+  <text x="304" y="283" text-anchor="middle" class="cache-text-dev">Cache</text>
+  <line x1="304" y1="294" x2="304" y2="310" class="flow" marker-end="url(#head-slate)"/>
+
+  <!-- ==================== production ==================== -->
+  <rect x="410" y="62" width="180" height="240" rx="8" class="col-prod"/>
+  <path d="M 418 62 h 164 a 8 8 0 0 1 8 8 v 16 h -180 v -16 a 8 8 0 0 1 8 -8 z" class="hdr-prod"/>
+  <text x="424" y="79" class="hdr-text">production</text>
+  <path class="tree" d="M 424 86 V 260" marker-end="url(#head-tree)"/>
+  <path class="tree" d="M 424 109 H 436"/>
+  <rect x="436" y="96" width="144" height="26" rx="4" class="row"/>
+  <text x="448" y="113" class="label">FileReader</text>
+  <path class="tree" d="M 424 141 H 436"/>
+  <rect x="436" y="128" width="144" height="26" rx="4" class="row"/>
+  <text x="448" y="145" class="label">IST</text>
+  <path class="tree" d="M 424 173 H 436"/>
+  <rect x="436" y="160" width="144" height="26" rx="4" class="row"/>
+  <text x="448" y="177" class="label">Waiter</text>
+  <path class="tree" d="M 424 205 H 436"/>
+  <rect x="436" y="192" width="144" height="26" rx="4" class="row"/>
+  <text x="448" y="209" class="label">GST</text>
+  <path class="tree" d="M 424 237 H 436"/>
+  <rect x="436" y="224" width="144" height="26" rx="4" class="row"/>
+  <text x="448" y="241" class="label">End</text>
+  <rect x="420" y="264" width="160" height="30" rx="6" class="cache-prod"/>
+  <text x="500" y="283" text-anchor="middle" class="cache-text-prod">Cache</text>
+  <line x1="500" y1="294" x2="500" y2="310" class="flow" marker-end="url(#head-slate)"/>
+
+  <!-- ==================== test ==================== -->
+  <rect x="606" y="62" width="180" height="240" rx="8" class="col-test"/>
+  <path d="M 614 62 h 164 a 8 8 0 0 1 8 8 v 16 h -180 v -16 a 8 8 0 0 1 8 -8 z" class="hdr-test"/>
+  <text x="620" y="79" class="hdr-text">test</text>
+  <path class="tree" d="M 620 86 V 260" marker-end="url(#head-tree)"/>
+  <path class="tree" d="M 620 109 H 632"/>
+  <rect x="632" y="96" width="144" height="26" rx="4" class="row"/>
+  <text x="644" y="113" class="label">FileReader</text>
+  <path class="tree" d="M 620 141 H 632"/>
+  <rect x="632" y="128" width="144" height="26" rx="4" class="row"/>
+  <text x="644" y="145" class="label">IST</text>
+  <path class="tree" d="M 620 173 H 632"/>
+  <rect x="632" y="160" width="144" height="26" rx="4" class="row"/>
+  <text x="644" y="177" class="label">Waiter</text>
+  <path class="tree" d="M 620 205 H 632"/>
+  <rect x="632" y="192" width="144" height="26" rx="4" class="row"/>
+  <text x="644" y="209" class="label">GST</text>
+  <path class="tree" d="M 620 237 H 632"/>
+  <rect x="632" y="224" width="144" height="26" rx="4" class="row"/>
+  <text x="644" y="241" class="label">End</text>
+  <rect x="616" y="264" width="160" height="30" rx="6" class="cache-test"/>
+  <text x="696" y="283" text-anchor="middle" class="cache-text-test">Cache</text>
+  <line x1="696" y1="294" x2="696" y2="310" class="flow" marker-end="url(#head-slate)"/>
+
+  <!-- ==================== CACHE SERVER ==================== -->
+  <rect x="34" y="312" width="752" height="30" rx="6" class="server"/>
+  <text x="48" y="331" class="server-text">Cache server</text>
+  <text x="772" y="331" text-anchor="end" class="server-sub">sends finished entries to clients over a Unix socket</text>
+
+  <!-- ==================== CLIENTS ==================== -->
+  <text x="24" y="404" class="panel-title">Clients</text>
+  <text x="24" y="424" class="legend">One per task. Each syncs one</text>
+  <text x="24" y="440" class="legend">environment's cache, then</text>
+  <text x="24" y="456" class="legend">runs generators and outlets.</text>
+
+  <line x1="304" y1="342" x2="304" y2="384" class="flow" marker-end="url(#head-slate)"/>
+  <rect x="214" y="386" width="180" height="148" rx="8" class="col-dev"/>
+  <path d="M 222 386 h 164 a 8 8 0 0 1 8 8 v 16 h -180 v -16 a 8 8 0 0 1 8 -8 z" class="hdr-dev"/>
+  <text x="228" y="403" class="panel-title">Development server</text>
+  <rect x="224" y="420" width="160" height="26" rx="4" class="cache-dev"/>
+  <text x="236" y="437" class="cache-text-dev">Cache replica</text>
+  <rect x="224" y="452" width="160" height="26" rx="4" class="row"/>
+  <text x="236" y="469" class="label">Generators</text>
+  <rect x="224" y="484" width="160" height="26" rx="4" class="row"/>
+  <text x="236" y="501" class="label">Outlets</text>
+  <text x="304" y="526" text-anchor="middle" class="legend">Bundles on demand</text>
+
+  <line x1="500" y1="342" x2="500" y2="384" class="flow" marker-end="url(#head-slate)"/>
+  <rect x="410" y="386" width="180" height="148" rx="8" class="col-prod"/>
+  <path d="M 418 386 h 164 a 8 8 0 0 1 8 8 v 16 h -180 v -16 a 8 8 0 0 1 8 -8 z" class="hdr-prod"/>
+  <text x="424" y="403" class="panel-title">Production build</text>
+  <rect x="420" y="420" width="160" height="26" rx="4" class="cache-prod"/>
+  <text x="432" y="437" class="cache-text-prod">Cache replica</text>
+  <rect x="420" y="452" width="160" height="26" rx="4" class="row"/>
+  <text x="432" y="469" class="label">Generators</text>
+  <rect x="420" y="484" width="160" height="26" rx="4" class="row"/>
+  <text x="432" y="501" class="label">Outlets</text>
+  <text x="500" y="526" text-anchor="middle" class="legend">Manifests and SSR modules</text>
+
+  <line x1="696" y1="342" x2="696" y2="384" class="flow" marker-end="url(#head-slate)"/>
+  <rect x="606" y="386" width="180" height="148" rx="8" class="col-test"/>
+  <path d="M 614 386 h 164 a 8 8 0 0 1 8 8 v 16 h -180 v -16 a 8 8 0 0 1 8 -8 z" class="hdr-test"/>
+  <text x="620" y="403" class="panel-title">Test runners</text>
+  <rect x="616" y="420" width="160" height="26" rx="4" class="cache-test"/>
+  <text x="628" y="437" class="cache-text-test">Cache replica</text>
+  <rect x="616" y="452" width="160" height="26" rx="4" class="row"/>
+  <text x="628" y="469" class="label">Generators</text>
+  <rect x="616" y="484" width="160" height="26" rx="4" class="row"/>
+  <text x="628" y="501" class="label">Outlets</text>
+  <text x="696" y="526" text-anchor="middle" class="legend">Test bundles</text>
+
+</svg>

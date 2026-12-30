@@ -17,7 +17,7 @@ pnpm install
 ```
 
 Use the same Node major as your consumer app when linking (this monorepo
-targets Node ≥ 20; `v22.13.1` via nvm is fine).
+requires Node ≥ 22.22.2).
 
 ## Linking a consumer project
 

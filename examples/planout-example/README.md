@@ -1,6 +1,6 @@
 # PlanOut assignment example (legacy)
 
-> **Legacy example.** This example uses Mendel's legacy v1 `.mendelrc` configuration format and does not run on Mendel v4. It remains in the repository as a reference for integrating [PlanOut](https://facebook.github.io/planout/) assignment logic with Mendel. For a runnable Mendel v4 application, see [examples/full-example](../full-example).
+> **Legacy example.** This example uses Mendel's legacy v1 `.mendelrc` configuration format and does not run on Mendel v4. It remains in the repository as a reference for integrating [PlanOut](https://facebookarchive.github.io/planout/) assignment logic with Mendel. For a runnable Mendel v4 application, see [examples/full-example](../full-example).
 
 This example uses [PlanOut.js](https://github.com/HubSpot/PlanOut.js), a JavaScript implementation of PlanOut, to assign visitors across two independent experiment layers.
 
